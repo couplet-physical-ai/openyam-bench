@@ -1,0 +1,65 @@
+name: release
+
+# A v* tag builds the portal's install bundle (portal/ops/build-archive.sh) and attaches install.sh, bench.tar.gz and
+# bench.tar.gz.sha256 to the GitHub Release of that tag. The attached install.sh has this release's archive URL
+# stamped in, so `curl -fsSL .../releases/latest/download/install.sh | bash` installs exactly that release.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # create the release and upload its assets (GITHUB_TOKEN, this job only)
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_PROMPT_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the bundle
+        run: |
+          set -euo pipefail
+          portal/ops/build-archive.sh --slim --ref "$GITHUB_SHA" --out dist \
+            --base-url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          (cd dist && sha256sum -c bench.tar.gz.sha256)
+          ls -l dist
+      - name: Check the bundle
+        run: |
+          set -euo pipefail
+          bash -n dist/install.sh
+          grep -q "releases/download/${TAG}/bench.tar.gz" dist/install.sh
+          tar -tzf dist/bench.tar.gz | grep -qx 'openyam-bench/pyproject.toml'
+          tar -tzf dist/bench.tar.gz | grep -qx 'openyam-bench/LICENSE'
+          if tar -tzf dist/bench.tar.gz | grep -Eq '(^|/)(\.env|.*\.key|.*\.pem)$'; then echo "credential-like file in the archive" >&2; exit 1; fi
+      - name: Create or update the release
+        run: |
+          set -euo pipefail
+          files=(dist/install.sh dist/bench.tar.gz dist/bench.tar.gz.sha256)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --verify-tag --title "openyam-bench $TAG" \
+              --notes "Install the portal on a Linux machine next to the bench (systemd user service):
+
+          \`\`\`bash
+          curl -fsSL https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/install.sh | bash -s -- --host <robot-ip>
+          \`\`\`
+
+          \`bench.tar.gz\` is the source archive the installer verifies against \`bench.tar.gz.sha256\`. Jane's compiled library and weights are not included: see portal-assets/jane/README.md."
+          fi
