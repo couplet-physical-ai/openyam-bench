@@ -23,7 +23,7 @@ scenes/
                   variantSet bracket = middle_bracket (default) | frame_with_handles  -- one switch: the asset's
                              bracket variant on left_arm, right_arm, bracket + the matching cam_top pose
                   variantSet robot = openyam (default) | placeholder        -- arms, bracket, cam_top
-                  variantSet kit   = placeholder (default until yam-model ships it) | anvil  -- lift_base, devbox
+                  variantSet kit   = anvil (default since 92d4495) | placeholder        -- lift_base, devbox
     left_arm      -> @../../assets/openyam/usd/openyam_bimanual.usda@</openyam_bimanual/left_arm>   (+ mount op)
     right_arm     -> ...</openyam_bimanual/right_arm>
     bracket       -> ...</openyam_bimanual/bracket>          (camera bar: bracket/cam_top_mount/cam_top)
@@ -63,7 +63,7 @@ asset and prepend `xformOp:translate:mount` (lift-base top) to the asset's own o
 | fixed base joints | `/World/Bench/{left,right}_arm/Physics/root_joint` |
 | wrist cameras | `/World/Bench/left_arm/Geometry/follower_l_link0/.../follower_l_link6/follower_l_hand/cam_wrist` (same for `r`) |
 | top camera | `/World/Bench/cam_top` (= `/World/Bench/bracket/cam_top_mount/cam_top` in every bracket variant; middle_bracket: (0.1441, 0, 1.5668), 60 deg down toward +X) |
-| control variant | `control = anvil_teleop | sim_hold` on each arm (from the asset) |
+| control variant | `control = anvil_teleop | anvil_teleop_nograv | sim_hold` on each arm (from the asset) |
 
 Switch brackets with the bench-level `bracket` variantSet, not per sub-prim: it is listed first on `/World/Bench`
 because the arm references live inside the `robot` variant, and a variant set listed after `robot` cannot override
@@ -72,9 +72,12 @@ The stage adds **no** joint, velocity or effort limits (CONTRACT: no limits anyw
 
 **Validated** (Isaac Sim 6.1, `tools/check_stage.py`, 2026-11-11): no composition errors; PhysicsScene GPU
 dynamics + GPU broadphase, TGS, 240 Hz; a 60 mm / 0.2 kg probe dropped on the table rests at z = 0.78
-(top 0.75 + 0.03) and one on the floor at 0.03; both arm bases stay fixed (drift 0.0). Unresolved: only the
-`kit=anvil` files (not on main yet). These checks ran before the room was replaced by the studio bay; the bench,
-table and physics scene are unchanged.
+(top 0.75 + 0.03) and one on the floor at 0.03; both arm bases stay fixed (drift 0.0). With `kit=anvil` (92d4495) the
+free Devbox settles on the lift base plate (drift 0). Caveat: the GPU line is the authored PhysicsScene attributes;
+`check_stage.py` creates `SimulationContext(...)` without `set_defaults=False` (line 85), which in Isaac Sim can
+reset the scene to CPU dynamics, so the drop test may have run on CPU. GPU dynamics were not verified to be in
+effect. These checks ran before the room was replaced by the studio bay; the bench, table and physics scene are
+unchanged.
 
 **Physics.** Room colliders: the floor slab (box, PhysX material concrete μs 0.8 / μd 0.6) and the four walls. Table:
 static boxes (top, legs, shelf), μs 0.6 / μd 0.5. Nothing in the room is dynamic. The pour demo (`sim/`) overrides the
@@ -88,7 +91,8 @@ Headless (a GPU box with Isaac Sim 6.1 path tracer or 6.2 / Isaac Lab 3.0):
 # composition + physics smoke test
 /opt/IsaacSim/python.sh scenes/tools/check_stage.py --stage scenes/bench/openyam_bench.usda
 # 4K stills from a workstation (syncs scenes/ + assets/, takes the shared GPU lock /tmp/yam-gpu-render.lock,
-# waits for >= 8 GB free GPU memory, renders with a hard timeout, pulls the PNGs back)
+# waits for -m MIN_FREE_MIB free GPU memory (default 12000 MiB, never below 8000), renders with a hard timeout,
+# pulls the PNGs back)
 RENDER_HOST=<gpu-host> scenes/tools/render_remote.sh -o renders/stills -- \
     --stage scenes/bench/openyam_bench.usda --camera /World/Cameras/hero_front --mode rt,pt \
     --variant /World/Room:lighting=evening      # optional

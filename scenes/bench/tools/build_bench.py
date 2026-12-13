@@ -94,11 +94,6 @@ for name, typ, val in (
         ("physxScene:enableCCD", Sdf.ValueTypeNames.Bool, True),
         ("physxScene:enableStabilization", Sdf.ValueTypeNames.Bool, False),
         ("physxScene:enableEnhancedDeterminism", Sdf.ValueTypeNames.Bool, False),
-        # TGS applies external forces (the gripper's closing feed-forward, gravity feed-forward) at every position
-        # iteration: the PhysX / Isaac Lab default (isaaclab_physx PhysxCfg: True; turning it off is deprecated and "may
-        # cause noisy velocities"). The USD schema default is off. Off, a firm grip reads a phantom finger velocity of
-        # F*h/m and a two-hand hold on one part can pump the finger pairs (GPU PhysX) and fling the part (issue #1).
-        ("physxScene:enableExternalForcesEveryIteration", Sdf.ValueTypeNames.Bool, True),
         ("physxScene:minPositionIterationCount", Sdf.ValueTypeNames.UInt, 8),
         ("physxScene:maxPositionIterationCount", Sdf.ValueTypeNames.UInt, 255),
         ("physxScene:minVelocityIterationCount", Sdf.ValueTypeNames.UInt, 1),

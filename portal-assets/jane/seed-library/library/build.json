@@ -1,0 +1,41 @@
+{
+ "format": "jl-build-1",
+ "module": "jane_lib",
+ "artifact": "library/jane_lib.abi3.so",
+ "sha256": "0104adf0ba3d755c8264f8d300244c7641ce848297f20a4df8bb710ed2d64e2d",
+ "bytes": 5909376,
+ "target": "x86_64-unknown-linux-gnu",
+ "glibc": "2.28",
+ "glibc_max_needed": "2.28",
+ "abi3": "py310",
+ "toolchain": "1.99.0",
+ "clippy": "max-1",
+ "py_crate": "jl-py",
+ "sources_sha256": "e76c31e85c9d67e4b648435e6303f524d9bd25dd1660985c87f889b307e014cb",
+ "lock_sha256": "0473e50f85f1e0cac7c755f07d3b1ca86bc07a839dcf10788b5b4d0ce6a47fee",
+ "gates": {
+  "build": {
+   "ok": true,
+   "wall_s": 16.49
+  },
+  "clippy": {
+   "ok": true,
+   "wall_s": 6.39,
+   "profile": "max-1"
+  },
+  "test": {
+   "ok": true,
+   "wall_s": 0.76,
+   "build_s": 27.79,
+   "passed": 46
+  },
+  "replay": {
+   "ok": true,
+   "wall_s": 1.33,
+   "summary": "all 94 logged questions answered in shape (accept 14/14, decide 20/20, default_decide 20/20, hold 0/20 with an answer, the rest no answer), decisions p95 0.08 ms (checkers here on the CPU: p95 0.1 ms over all), 94 answers repeated by a second copy",
+   "points": 74,
+   "p95_ms": 0.087
+  }
+ },
+ "built_at": "2026-12-07T11:42:06Z"
+}

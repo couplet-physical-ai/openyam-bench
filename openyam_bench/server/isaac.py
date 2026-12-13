@@ -209,9 +209,6 @@ class IsaacBackend(Backend):
         self._init_cameras()
         self._scan_props()
         log.info("isaac backend up in %.1f s: stage=%s robot=%s physics=%g Hz device=%s", time.monotonic() - t0, self.stage_path, "openyam" if use_openyam else "standin", 1 / self.dt, self.device)
-        for path in getattr(self, "external_forces_every_iteration", {}):
-            a = self.stage.GetPrimAtPath(path).GetAttribute("physxScene:enableExternalForcesEveryIteration")
-            log.info("%s: physxScene:enableExternalForcesEveryIteration after play = %s", path, a.Get() if a else None)
 
     def close(self) -> None:
         if self._app is not None:
@@ -259,8 +256,7 @@ class IsaacBackend(Backend):
             xf.AddTranslateOp().Set(Gf.Vec3d(*_STANDIN_BASES[side]))
 
     def _prepare_arms(self) -> None:
-        """Before play: no joint limits (CONTRACT); gravity off on the links if gravity="off"; TGS external forces at
-        every iteration on the stage's PhysicsScene unless the stage authors it."""
+        """Before play: no joint limits (CONTRACT); gravity off on the links if gravity="off"."""
         from pxr import PhysxSchema
 
         inf = float("inf")
@@ -277,36 +273,6 @@ class IsaacBackend(Backend):
                         j.CreateUpperLimitAttr().Set(inf)
                 if self.gravity == "off" and p.HasAPI(self._UsdPhysics.RigidBodyAPI):
                     PhysxSchema.PhysxRigidBodyAPI.Apply(p).CreateDisableGravityAttr().Set(True)
-        self._external_forces_every_iteration()
-
-    def _external_forces_every_iteration(self) -> None:
-        """Before play: TGS applies external forces (our joint efforts: the gripper's closing feed-forward, the gravity
-        feed-forward) at every position iteration, PhysX's and Isaac Lab's default (isaaclab_physx PhysxCfg
-        enable_external_forces_every_iteration = True; turning it off is deprecated and "may cause noisy velocities"
-        with TGS). The USD schema default is off, so a stage that does not author it ran without it: a firm grip then
-        reads a phantom finger velocity of F*h/m with the fingers still, and on GPU PhysX a hold of one part by both
-        hands can pump the finger pairs and throw the part (issue #1). A stage that authors the attribute keeps it."""
-        from pxr import Sdf
-
-        name = "physxScene:enableExternalForcesEveryIteration"
-        self.external_forces_every_iteration = {}
-        for p in self.stage.Traverse():
-            if p.GetTypeName() != "PhysicsScene":
-                continue
-            a = p.GetAttribute(name)
-            if a and a.HasAuthoredValue():
-                v = bool(a.Get())
-                self.external_forces_every_iteration[str(p.GetPath())] = f"{v} (authored by the stage)"
-                if v:
-                    log.info("%s: %s = True (authored by the stage)", p.GetPath(), name)
-                else:
-                    log.warning("%s: %s = False AUTHORED BY THE STAGE, kept: TGS applies the joint efforts once per step, "
-                                "a firm grip reads a phantom finger velocity and on GPU a part held by both hands can be "
-                                "thrown (openyam-bench issue #1)", p.GetPath(), name)
-                continue
-            p.CreateAttribute(name, Sdf.ValueTypeNames.Bool).Set(True)
-            self.external_forces_every_iteration[str(p.GetPath())] = "True (set by the server: not authored by the stage)"
-            log.info("%s: %s = True (not authored by the stage: set by the server, the PhysX default)", p.GetPath(), name)
 
     def _gravity_vector(self) -> np.ndarray:
         for p in self.stage.Traverse():

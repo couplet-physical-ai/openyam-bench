@@ -26,7 +26,7 @@ Every change follows the conventions and rules below.
   `.../follower_{l,r}_hand/cam_wrist` (nested under `<arm>/Geometry/...`; find by name, not by a fixed path); scene camera `/World/Bench/cam_top`; lift base `/World/Bench/lift_base`; Devbox `/World/Bench/devbox`.
 - Joint names = **Anvil's real ROS2 names** (from anvil-embodied-ai / anvil-loader / docs, confirmed by yam-model 2026-11-11):
   per arm `joint1`..`joint6` (revolute) + `finger_joint1` (prismatic, per-finger travel in m; command range -0.003 closed-with-squeeze
-  .. 0.05 open; mechanical 0..0.055 per finger = 110 mm stroke) + `finger_joint2` (mimic, sim only). Bimanual prefix
+  .. 0.05 open; Anvil SDK travel 0..0.05 per finger = 100 mm opening; Anvil docs say a 110 mm stroke) + `finger_joint2` (mimic, sim only). Bimanual prefix
   `follower_l_` / `follower_r_` (e.g. `follower_l_joint1`, `follower_r_finger_joint1`). Links `link0` (base), `link1`..`link6`,
   `hand`, `left_finger`, `right_finger`; TCP frame `follower_{l,r}_hand_tcp`. Prim paths stay `/World/Bench/left_arm` / `right_arm`.
 - Real ROS interface to mirror: `/joint_states` (names alphabetical — differs from command order!), commands
@@ -37,12 +37,17 @@ Every change follows the conventions and rules below.
 - Control interface (yam-api): WebSocket+msgpack `openyam-bench/1` on :8765, rosbridge-v2 facade on :9090 mirroring Anvil topics;
   `openyam_bench.connect("<isaac-host>" | "mock://" | "anvil://<devbox-ip>")`. Recording = MCAP with Anvil's topics + LeRobot v3
   (observation.state[14], action[14], observation.images.{wrist_l,wrist_r,top}, fps 30). Motion code for demos: `openyam_bench.control`.
-- Provisional until yam-model publishes: arm bases at y = ±0.30 m on the bracket, TCP offset 0.13 m.
+- Geometry (twin v2, b67b39f; Anvil SDK 2.0.0b4 numbers): bench frame `world` = Anvil `robot_mount` (lift top-plate
+  surface on the column axis = bracket bottom face). Arm bases `follower_l_link0` (0.07974, +0.3055, 0.04001) and
+  `follower_r_link0` (0.07974, -0.3045, 0.04001); hand 0.05 m beyond link6, `hand_tcp` 0.08 m beyond the hand (0.13 m from
+  the J6 flange); pole camera (0.1441, 0, 0.7248), 60 deg down. (Twin v1's provisional y = +-0.30 m is gone.)
 - Motors: J1-J3 DM4340(P), J4-J6 DM4310, gripper DM-J4310-2EC (CAN 0x08). Teleop MIT gains kp `[40,65,65,25,12,12,0.1]`,
   kd `[3,4.5,4.5,0.7,0.2,0.2,0.04]`, gripper feed-forward 0.8 N·m. Home (anvil-loader `home_positions`, 3 rows = homing path from zero): ready pose = row 3 `[0,0.55,0.573,0.2,0,0,0.044]`;
   `[0,0.437,0.437,-0.349,0,0,0.022]` is an intermediate waypoint. SDK `home()` -> ready pose, `home(path=True)` follows the rows.
-- Kinematics base = i2RT YAM (MIT, i2rt-robotics/i2rt) + Anvil limits + Anvil gripper CAD (anvil-gripper-hw, CERN-OHL-S-2.0);
-  confidence "inferred-from-lineage" until Anvil's own URDF is pulled from the Devbox (`robot-meshes` volume).
+- Kinematics (twin v2, b67b39f) = Anvil's own OpenYAM v2 numbers (joint origins, axes, inertials, hand/TCP/camera frames)
+  read from the Anvil SDK `anvil-robotics` 2.0.0b4 public API (numbers only, `specs/reference/`), with MuJoCo Menagerie
+  `i2rt_yam` meshes (MIT) and the Anvil gripper CAD (anvil-gripper-hw, CERN-OHL-S-2.0). Twin v1 (708a610) was i2RT-derived.
+  Anvil's own URDF and meshes still to be pulled from the Devbox (`robot-meshes` volume).
 - Control rates mirror hardware: 500 Hz CAN / 1 kHz CAN-FD joint loop; policy/teleop rate 30-60 Hz; cameras 60 FPS.
 
 ## Rules

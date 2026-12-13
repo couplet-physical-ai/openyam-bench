@@ -78,6 +78,10 @@ Photos: `photos/bracket_topview_kEZv_annotated.jpg`, `bracket_topview_kEZv_grid.
 | Base plate / lower platform | ≈ **450 × 500 × 6 mm** (±20 %), top ≈ 86 mm ± 15 above the floor. No separate shelf: the Devbox stands on the base plate. | photo | img-5015, img-5017 (strong perspective, low confidence) |
 | Casters | **4** plate-mount swivel casters with total-lock brakes, black wheels, zinc forks. Wheel ≈ **55 mm ± 10** (2-in class). Caster height ≈ 80 mm ± 12. Near the corners, inset ~25 mm. | photo | img-5017, img-5022 |
 
+Since these notes, Anvil's own CAD numbers for the lift base arrived (SDK lift scene; top plate 0.692 m at mid-stroke,
+0.30 m stroke, base plate 515 × 380 mm, column 200 / 114 mm, top plate 380 × 280 mm). `specs/openyam.yaml` and
+`assets/kit/usd/lift_base.usda` follow the CAD; the photo values above are kept for comparison.
+
 Photos: `photos/liftbase_min_DSCF5022_annotated.jpg`, `liftbase_ext_DSCF5013_annotated.jpg`, `wheeled-lift-base__DSCF5015.jpg`, `wheeled-lift-base__DSCF5017.jpg`.
 
 ## 3. Anvil Devbox 2.0

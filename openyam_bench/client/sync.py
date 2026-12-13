@@ -9,8 +9,11 @@ a local copy kept fresh by a background 100 Hz stream: no round trip per access.
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import contextlib
+import functools
 import threading
+import time
 from typing import Any, Iterator, Sequence
 
 import numpy as np
@@ -23,17 +26,200 @@ from .aio import AsyncArm, AsyncBench, AsyncCamera, AsyncGripper, Motion as _AMo
 __all__ = ["Bench", "Arm", "Gripper", "Camera", "Cameras", "World", "Sim", "Motion"]
 
 
+def _discard(coro) -> None:
+    """Close a coroutine that will never run, so it is not reported as never awaited."""
+    with contextlib.suppress(Exception):
+        coro.close()
+
+
+class _Job:
+    __slots__ = ("coro", "fut", "task")
+
+    def __init__(self, coro):
+        self.coro = coro
+        self.fut: concurrent.futures.Future = concurrent.futures.Future()
+        self.task: asyncio.Task | None = None  # set on the loop thread once the coroutine starts
+
+
 class _Loop:
+    """Private event loop on a daemon thread.
+
+    ``run()``/``submit()`` hand a coroutine to the loop; ``stop()`` shuts it down: no new work
+    is accepted, the loop thread cancels every task (waiting at most ``timeout``), closes the
+    loop and exits, and ``stop()`` joins it (at most ``timeout`` + 1 s). Shutdown runs on the
+    loop thread itself, and accepting work and stopping share one lock, so a call racing
+    ``stop()`` from any thread always ends: it either finished before the stop or raises
+    ``ConnectionError``. It never hangs, never gets ``RuntimeError: Event loop is closed``, and a
+    coroutine that never started is closed rather than leaked. ``stop()`` is idempotent and safe
+    from any thread, concurrently, including the loop thread. If the loop thread is stuck in a
+    blocking callback, ``stop()`` still returns in time and releases every waiting caller. The
+    loop then closes itself once the callback returns.
+    """
+
+    _JOIN_MARGIN = 1.0  # s on top of the cancel budget for the loop thread to close and exit
+
     def __init__(self):
         self.loop = asyncio.new_event_loop()
-        self.thread = threading.Thread(target=self.loop.run_forever, daemon=True, name="openyam-client")
+        self._lock = threading.RLock()
+        self._jobs: set[_Job] = set()  # accepted, not yet settled
+        self._stopped = False  # monotonic: once True, no new work is accepted
+        self._draining = False  # loop thread only: shutdown in progress
+        self._budget = 2.0  # s the loop thread waits for cancelled tasks to finish
+        self.thread = threading.Thread(target=self._main, daemon=True, name="openyam-client")
         self.thread.start()
 
-    def run(self, coro, timeout: float | None = None):
-        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(timeout)
+    # caller side -------------------------------------------------------------------------
+    def submit(self, coro) -> concurrent.futures.Future:
+        """Schedule ``coro`` on the loop and return its future without blocking. Raises
+        ``ConnectionError`` (and closes ``coro``) once stopped. A future that is not done when
+        the loop stops is cancelled. Cancelling the future cancels the task."""
+        if not asyncio.iscoroutine(coro):
+            raise TypeError(f"a coroutine object is required, got {type(coro).__name__}")
+        with self._lock:
+            if self._stopped or self.loop.is_closed():
+                _discard(coro)
+                raise ConnectionError("this bench connection is closed")
+            job = _Job(coro)
+            self._jobs.add(job)
+            job.fut.add_done_callback(functools.partial(self._on_future_done, job))
+            self.loop.call_soon_threadsafe(self._start, job)  # cannot fail: open, and close takes the lock
+        return job.fut
 
-    def stop(self):
-        self.loop.call_soon_threadsafe(self.loop.stop)
+    def run(self, coro, timeout: float | None = None):
+        """Run ``coro`` on the loop and block for its result (``TimeoutError`` after ``timeout``
+        s, which also cancels it). Raises ``ConnectionError`` if the loop is or gets stopped."""
+        if threading.current_thread() is self.thread:
+            _discard(coro)
+            raise RuntimeError("a blocking bench call from the bench's own event loop would deadlock; await bench.aio instead")
+        fut = self.submit(coro)
+        try:
+            return fut.result(timeout)
+        except concurrent.futures.CancelledError:
+            if self._stopped:  # cancelled by stop(): the connection is gone, say so
+                raise ConnectionError("this bench connection was closed") from None
+            raise
+        except BaseException:
+            fut.cancel()  # a timed-out (or interrupted) call must not keep running on its own
+            raise
+
+    def stop(self, timeout: float = 2.0) -> None:
+        timeout = max(0.0, float(timeout))
+        on_loop = threading.current_thread() is self.thread
+        with self._lock:
+            if not self._stopped:
+                self._stopped = True
+                self._budget = timeout
+                if not self.loop.is_closed():
+                    if on_loop:
+                        self._halt()
+                    else:
+                        self.loop.call_soon_threadsafe(self._halt)
+        if on_loop:  # cannot join ourselves: the loop thread shuts down once this callback returns
+            return
+        self.thread.join(timeout + self._JOIN_MARGIN)
+        if self.thread.is_alive():  # stuck in a blocking callback: release every waiting caller now
+            with self._lock:
+                jobs = list(self._jobs)
+            for job in jobs:
+                job.fut.cancel()
+
+    def _on_future_done(self, job: _Job, fut: concurrent.futures.Future) -> None:
+        if not fut.cancelled():
+            return
+        if threading.current_thread() is self.thread:
+            self._cancel_task(job)
+            return
+        with self._lock:
+            if not self.loop.is_closed():
+                self.loop.call_soon_threadsafe(self._cancel_task, job)
+
+    # loop thread --------------------------------------------------------------------------
+    def _main(self) -> None:
+        try:
+            self.loop.run_forever()
+        finally:
+            with self._lock:
+                self._stopped = True  # also when run_forever died on its own
+            self._draining = True
+            try:
+                self._drain(self._budget)
+            finally:
+                with self._lock:  # nothing new is accepted, and the loop runs no more callbacks
+                    jobs, self._jobs = list(self._jobs), set()
+                for job in jobs:  # outside the lock: cancel() runs the futures' done callbacks
+                    if job.task is None:  # accepted but never started
+                        _discard(job.coro)
+                    job.fut.cancel()
+                with self._lock:  # callers check is_closed() under the lock before scheduling
+                    with contextlib.suppress(Exception):
+                        self.loop.close()
+
+    def _drain(self, budget: float) -> None:
+        """Cancel every task, including ones started during the cancel, and wait (bounded)
+        for them. Async generators are finalized next if time is left."""
+        loop = self.loop
+        deadline = time.monotonic() + budget
+
+        async def cancel_rest():
+            me = asyncio.current_task()
+            while True:
+                rest = [t for t in asyncio.all_tasks() if t is not me]
+                if not rest:
+                    return
+                for t in rest:
+                    t.cancel()
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    await asyncio.sleep(0)  # one pass so the cancelled tasks can unwind
+                    return
+                await asyncio.wait(rest, timeout=remaining)
+
+        async def close_asyncgens():
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                t = loop.create_task(loop.shutdown_asyncgens())
+                done, _ = await asyncio.wait({t}, timeout=remaining)
+                if not done:
+                    t.cancel()
+
+        for step in (cancel_rest, close_asyncgens):
+            try:
+                loop.run_until_complete(step())
+            except Exception:  # noqa: BLE001 - e.g. foreign code stopped the loop mid-drain
+                pass
+
+    def _halt(self) -> None:
+        if not self._draining:
+            self.loop.stop()
+
+    def _start(self, job: _Job) -> None:
+        if self._stopped or job.fut.cancelled():  # stop() or the caller won the race: never start
+            with self._lock:
+                self._jobs.discard(job)
+            _discard(job.coro)
+            job.fut.cancel()
+            return
+        job.task = self.loop.create_task(job.coro)
+        job.task.add_done_callback(functools.partial(self._settle, job))
+
+    def _settle(self, job: _Job, task: asyncio.Task) -> None:
+        with self._lock:
+            self._jobs.discard(job)
+        if task.cancelled():
+            job.fut.cancel()
+            return
+        exc = task.exception()
+        if not job.fut.set_running_or_notify_cancel():  # the caller gave up
+            return
+        if exc is None:
+            job.fut.set_result(task.result())
+        else:
+            job.fut.set_exception(exc)
+
+    @staticmethod
+    def _cancel_task(job: _Job) -> None:
+        if job.task is not None and not job.task.done():
+            job.task.cancel()
 
 
 class Motion:
@@ -325,6 +511,7 @@ class Bench:
 
     def __init__(self, loop: _Loop, abench: AsyncBench):
         self._l = loop
+        self._close_lock = threading.Lock()
         self.aio = abench  # the async twin, for advanced use
         self.description = abench.description
         self.left = Arm(loop, abench.left, self)
@@ -388,10 +575,23 @@ class Bench:
             self.last_episode = self.stop_recording(save=True)
 
     def close(self) -> None:
-        try:
-            self._l.run(self.aio.close(), timeout=5)
-        finally:
+        """Close the connection and its loop thread. Idempotent and safe from any thread:
+        concurrent calls wait (bounded) for the one that is closing, then return."""
+        if threading.current_thread() is self._l.thread:  # from a loop callback: no graceful close
             self._l.stop()
+            return
+        with self._close_lock:
+            try:
+                if not self._l._stopped:
+                    with contextlib.suppress(ConnectionError):  # the loop was stopped under us
+                        self._l.run(self.aio.close(), timeout=5)
+            finally:
+                self._l.stop()  # idempotent; joins (bounded) a stop already in progress
+
+    @property
+    def closed(self) -> bool:
+        """True once closed or once the server connection dropped (it never re-opens)."""
+        return self._l._stopped or self.aio._t.closed.is_set()
 
     def __enter__(self) -> "Bench":
         return self

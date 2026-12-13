@@ -93,6 +93,14 @@ cap. Anvil's ranges and the motor ratings appear in `specs/openyam.yaml` as refe
   The root frame is Anvil's `robot_mount`, the lift top-plate surface on the column axis. Attach it to
   `assets/kit/usd/lift_base.usda` `top_mount`.
 
+### No vendor marks, black anodized look
+
+The Menagerie i2rt_yam meshes carry an engraved "i2RT" wordmark on the -Y face of link2 and link3. Exowatt's arms
+are Anvil OpenYAMs, so `tools/strip_logo.py` fills that engraving (132 + 135 vertices moved back to the face
+plane, topology unchanged) in `meshes/visual/link{2,3}.obj` and in the built USDs; `build_openyam.py` applies the
+same function on regeneration. The visual looks live in `tools/looks.py` (arm: black anodized satin, base 0.008,
+metallic 0.10, roughness 0.40). Re-validated in Isaac Sim 6.1 after the change (all 9 checks ok).
+
 ### Regenerate
 
 ```bash
@@ -102,26 +110,13 @@ uv venv /tmp/yamvenv && uv pip install --python /tmp/yamvenv cadquery-ocp trimes
 /tmp/yamvenv/bin/python assets/openyam/tools/build_openyam.py --fetch   # pinned Menagerie i2rt_yam + anvil-gripper-hw
 # 2) USD (Isaac box, Sim 6.2 pip env)
 ssh gpu-box; source ~/isaaclab3/env.sh; cd <clone>
-python assets/openyam/tools/cook_split_probe.py                         # only when the collision meshes change: build/cook_split.json
 python assets/openyam/tools/isaac_import.py --out /tmp/openyam_import   # Isaac URDF importer
-python assets/openyam/tools/usd_post.py --imported /tmp/openyam_import  # drives, friction, materials, cameras, variants, bimanual,
-#    faithful convex cooking; usd_post asserts that the pose variant's hand_tcp equals the URDF FK
+python assets/openyam/tools/usd_post.py --imported /tmp/openyam_import  # drives, friction, materials, cameras, variants, bimanual
+#    (usd_post asserts that the pose variant's hand_tcp equals the URDF FK)
 # 3) validate (6.2 and 6.1)
 python assets/openyam/tools/validate_isaac.py --out assets/openyam/validation/isaac62
 /opt/IsaacSim/python.sh assets/openyam/tools/validate_isaac.py --out assets/openyam/validation/isaac61
 ```
-
-**Faithful convex cooking (L12).** Isaac's convex cooking shrinks hulls in two ways, always inside the authored shape:
-an absolute ~0.7 mm plane tolerance (small and thin pieces: the finger pad faces sat 0.23-0.37 mm behind the authored
-surface, the hulls lost 0.03-10 % of their volume) and at most 64 polygons per cooked hull (dense CoACD hulls still lost
-1-5 % at x100; `hullVertexLimit` changes nothing, the 64-vertex limit is never reached). `usd_post.py` therefore authors
-every collision hull (arms and bracket) x100 about its points' centroid with a 1/100 scale op (`xformOp:*:cookCentroid`,
-`cookScale`; customData `openyam:cook`), and first splits the hulls listed in `build/cook_split.json` into 2-8 convex
-pieces (`<hull>_s1..`, customData `openyam:split`) that tile the authored hull exactly (`tools/cook_split.py`).
-`tools/cook_split_probe.py` writes that file from PhysX read-backs: a hull whose x100 cooked volume is > 1 % short gets
-the smallest split whose cooked total is within 0.5 %. Per arm: 48 hulls -> 114 convex shapes; every hull cooks within
-0.92 % of authored (was up to 10 %), the closing pad faces within 0.011 mm (p95), and link masses, inertias and contact
-offsets are unchanged (they are authored in world units). Read-backs: jane-hegemon `l12-world/cookfix.md`.
 
 QA helpers:
 

@@ -26,11 +26,17 @@ lerobot = ["lerobot>=0.4"]
 teleop = ["pyspacemouse>=2"]
 # Image encoding for camera streams (JPEG/PNG); falls back to raw frames without it
 images = ["pillow>=10"]
+# Operator portal service (python -m openyam_bench.portal): web app + recording, no hardware packages needed
+portal = ["fastapi>=0.110", "uvicorn>=0.29", "pyarrow>=14", "av>=12", "pillow>=10", "mcap>=1.1", "mcap-ros2-support>=0.5",
+          "zstandard>=0.22", "lz4>=4"]
+# CPU MuJoCo digital twin for the portal's --mode mujoco (simulation only)
+twin = ["mujoco==3.17.0"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "pyarrow>=14", "av>=12", "pillow>=10", "mcap>=1.1", "mcap-ros2-support>=0.5",
-       "zstandard>=0.22", "lz4>=4"]
+       "zstandard>=0.22", "lz4>=4", "fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
 
 [project.scripts]
 yam = "openyam_bench.cli:main"
+openyam-portal = "openyam_bench.portal.__main__:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "openyam_bench._version.__version__" }
@@ -39,7 +45,9 @@ version = { attr = "openyam_bench._version.__version__" }
 include = ["openyam_bench*"]
 
 [tool.setuptools.package-data]
-openyam_bench = ["models/*.urdf", "models/*.json", "teleop/web/*"]
+openyam_bench = ["models/*.urdf", "models/*.json", "models/mujoco/*.xml", "models/mujoco/*.json",
+                 "models/mujoco/meshes/*.obj", "models/mujoco/textures/*.png", "teleop/web/*"]
+"openyam_bench.portal" = ["web/*", "web/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

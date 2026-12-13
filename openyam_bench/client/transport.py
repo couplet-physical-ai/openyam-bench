@@ -109,10 +109,19 @@ class SSHTunnel:
 
 
 class Transport:
-    """Async request/response + event dispatch over one WebSocket."""
+    """Async request/response + event dispatch over one WebSocket.
 
-    def __init__(self, url: str):
+    ``token``: shared secret of a server started with ``BenchServer(token=...)``, sent as
+    ``Authorization: Bearer <token>`` in the WebSocket handshake (browsers cannot set this
+    header, so a protected server is out of reach of web pages). ``None`` (default) sends no
+    credentials, as before. ``close_timeout`` bounds the closing handshake (s; ``None`` keeps
+    the websockets default).
+    """
+
+    def __init__(self, url: str, *, token: str | None = None, close_timeout: float | None = None):
         self.url = url
+        self._token = token
+        self.close_timeout = close_timeout
         self.ws = None
         self._ids = itertools.count(1)
         self._pending: dict[int, asyncio.Future] = {}
@@ -123,8 +132,16 @@ class Transport:
     async def open(self, timeout: float = 10.0) -> None:
         from websockets.asyncio.client import connect
 
-        self.ws = await asyncio.wait_for(connect(self.url, max_size=64 * 2**20, compression=None, open_timeout=timeout), timeout + 1)
+        kw: dict[str, Any] = {}
+        if self._token is not None:
+            kw["additional_headers"] = {"Authorization": f"Bearer {self._token}"}
+        if self.close_timeout is not None:
+            kw["close_timeout"] = self.close_timeout
+        self.ws = await asyncio.wait_for(connect(self.url, max_size=64 * 2**20, compression=None, open_timeout=timeout, **kw), timeout + 1)
         self._reader = asyncio.create_task(self._read())
+
+    def __repr__(self) -> str:  # never show the token
+        return f"<Transport {self.url}{' (token)' if self._token is not None else ''}>"
 
     async def close(self) -> None:
         if self.ws is not None:

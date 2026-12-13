@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# openyam-portal: day-to-day control of an installed OpenYAM bench portal service.
+# Installed by portal/install.sh as ~/.local/bin/openyam-portal (a link into the current release).
+set -Eeuo pipefail
+export SYSTEMD_PAGER=cat PAGER=cat GIT_TERMINAL_PROMPT=0 GH_PROMPT_DISABLED=1
+
+SERVICE="openyam-portal"
+HEALTH="openyam-portal-health"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/openyam-portal/portal.env"
+SECRETS="${XDG_CONFIG_HOME:-$HOME/.config}/openyam-portal/secrets.env"
+KEY_NAME="OPENYAM_JANE_GATEWAY_KEY"
+JK_TMP=""
+trap '[[ -z "$JK_TMP" ]] || rm -f -- "$JK_TMP"' EXIT
+
+usage() {
+  cat <<'EOF'
+Usage: openyam-portal COMMAND [args]
+
+  status              service state, health, installed and previous release
+  health              probe /healthz (exit 0 when healthy)
+  link                print the private operator link (carries the operator key)
+  logs [journalctl args]   service log, e.g. logs -n 200, logs -f
+  start | stop | restart   control the service
+  doctor [args]       read-only hardware doctor against the saved bench.json (add --fix to save)
+  jane-key set|clear|status   Jane's gateway key in secrets.env (set reads it from stdin, never echoed)
+  update [args]       fetch and install the newest source (same flags as install.sh); if the new
+                      release fails /healthz, the previous release and its settings are put back
+  check [args]        read-only installer preflight
+  rollback            switch back to the previous release and the settings it ran with
+  uninstall           remove the service and code (keeps recordings, key and config)
+EOF
+}
+
+declare -A CFG=()
+if [[ -f "$CONF" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ "$line" =~ ^([A-Z][A-Z0-9_]*)=(.*)$ ]] && CFG[${BASH_REMATCH[1]}]="${BASH_REMATCH[2]}"
+  done <"$CONF"
+fi
+SCOPE="${CFG[OPENYAM_SCOPE]:-user}"
+PORT="${CFG[OPENYAM_PORT]:-8787}"
+LISTEN="${CFG[OPENYAM_LISTEN]:-127.0.0.1}"
+ROOT="${CFG[OPENYAM_ROOT]:-${XDG_DATA_HOME:-$HOME/.local/share}/openyam-portal}"
+PREFIX="${CFG[OPENYAM_PREFIX]:-$HOME/.local/lib/openyam-portal}"
+PREVIEW="${CFG[OPENYAM_PREVIEW]:-0}"
+
+case "$LISTEN" in 0.0.0.0|::|127.0.0.1|localhost|"") HOSTPART=127.0.0.1 ;; ::1) HOSTPART='[::1]' ;; *:*) HOSTPART="[$LISTEN]" ;; *) HOSTPART="$LISTEN" ;; esac
+BASE="http://$HOSTPART:$PORT"
+
+if [[ "$SCOPE" == user && -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+  XDG_RUNTIME_DIR="/run/user/$(id -u)"; export XDG_RUNTIME_DIR
+fi
+
+sc() {
+  if [[ "$SCOPE" == system ]]; then
+    case "$1" in status|is-active|show) timeout 30 systemctl --no-pager "$@" ;; *) timeout 120 sudo -n systemctl --no-ask-password "$@" ;; esac
+  else
+    timeout 120 systemctl --user --no-pager --no-ask-password "$@"
+  fi
+}
+
+healthy() { timeout 10 curl -fsS --max-time 5 -o /dev/null "$BASE/healthz" </dev/null 2>/dev/null; }
+
+pyrun() { # a Python for small JSON reads: the release venv, else the installer's, else python3
+  local p
+  for p in "$PREFIX/current/.venv/bin/python" "${CFG[OPENYAM_PYTHON]:-}" python3; do
+    [[ -n "$p" ]] && command -v "$p" >/dev/null 2>&1 && { timeout 30 "$p" "$@"; return; }
+  done
+  return 127
+}
+
+# secrets.env holds KEY=VALUE lines that systemd loads into the service (EnvironmentFile=-). Only the
+# OPENYAM_JANE_GATEWAY_KEY line is touched here; other lines (OPENYAM_JANE_GATEWAY_URL ...) are kept.
+jane_key() {
+  local sub="${1:-status}" key="" tmp dir
+  dir="$(dirname "$SECRETS")"
+  if [[ -L "$SECRETS" ]]; then echo "openyam-portal: $SECRETS is a symlink; refusing to use it" >&2; exit 1; fi
+  if [[ -e "$SECRETS" && ! -O "$SECRETS" ]]; then
+    echo "openyam-portal: $SECRETS is not owned by you; refusing to use it" >&2; exit 1
+  fi
+  case "$sub" in
+    status)
+      if [[ -f "$SECRETS" ]] && grep -Eq "^[[:space:]]*$KEY_NAME=[^[:space:]]" "$SECRETS"; then
+        echo "jane-key  set in $SECRETS (mode $(stat -c %a "$SECRETS"); value not shown)"
+      else
+        echo "jane-key  not set: Jane answers from her fast layer only"
+      fi ;;
+    set|clear)
+      if [[ "$sub" == set ]]; then
+        if [[ -t 0 ]]; then
+          read -r -s -p "Jane gateway key (input hidden): " key; echo >&2
+        else
+          IFS= read -r key || true
+        fi
+        key="${key%$'\r'}"
+        [[ "$key" =~ ^[A-Za-z0-9._~+/=:-]{8,512}$ ]] \
+          || { echo "openyam-portal: expected one key on stdin (8-512 characters, no spaces or quotes)" >&2; exit 1; }
+      fi
+      (umask 077; mkdir -p "$dir")
+      tmp="$(umask 077; mktemp "$dir/.secrets.env.XXXXXX")"; JK_TMP="$tmp"  # removed on any exit
+      {
+        if [[ -f "$SECRETS" ]]; then grep -Ev "^[[:space:]]*$KEY_NAME=" "$SECRETS" || true
+        else echo "# OpenYAM bench portal secrets: loaded by systemd into the service (EnvironmentFile). Keep 0600."; fi
+        [[ -z "$key" ]] || printf '%s=%s\n' "$KEY_NAME" "$key"
+      } >"$tmp"
+      chmod 0600 "$tmp"
+      mv -f "$tmp" "$SECRETS"
+      JK_TMP="" key=""
+      if [[ "$sub" == set ]]; then echo "jane-key  saved to $SECRETS (0600)"; else echo "jane-key  removed from $SECRETS"; fi
+      echo "run 'openyam-portal restart' when the arms are idle to load it" ;;
+    *) usage >&2; exit 2 ;;
+  esac
+}
+
+installer() {
+  local inst="$PREFIX/current/portal/install.sh"
+  [[ -f "$inst" ]] || { echo "openyam-portal: no installed release under $PREFIX" >&2; exit 1; }
+  exec bash "$inst" "$@"
+}
+
+cmd="${1:-status}"; [[ $# -gt 0 ]] && shift
+case "$cmd" in
+  status)
+    state="$(sc is-active "$SERVICE.service" 2>/dev/null || true)"
+    echo "service   $SERVICE.service ($SCOPE): ${state:-unknown}"
+    if healthy; then echo "health    ok ($BASE/healthz)"; else echo "health    not answering ($BASE/healthz)"; fi
+    for l in current previous; do
+      if [[ -f "$PREFIX/$l/RELEASE.json" ]]; then
+        printf '%-9s %s\n' "$l" "$(pyrun -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["id"], "-", d["source_kind"], d.get("source") or "", "mode", d.get("mode"))' "$PREFIX/$l/RELEASE.json" 2>/dev/null || readlink "$PREFIX/$l")"
+      fi
+    done
+    echo "mode      ${CFG[OPENYAM_MODE]:-anvil}$([[ "$PREVIEW" == 1 ]] && echo ' (preview)')"
+    echo "data      $ROOT"
+    [[ -n "${CFG[OPENYAM_ROBOT_HOST]:-}" ]] && echo "robot     ${CFG[OPENYAM_ROBOT_HOST]}"
+    if [[ "$SCOPE" == user ]]; then
+      echo "linger    $(timeout 10 loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null || echo unknown)"
+    fi
+    echo "timer     $(sc is-active "$HEALTH.timer" 2>/dev/null || true)"
+    (jane_key status) || true
+    [[ "$state" == active ]] ;;
+  health)
+    if healthy; then echo "healthy"; else echo "not healthy: $BASE/healthz"; exit 1; fi ;;
+  link)
+    if [[ "$PREVIEW" == 1 ]]; then echo "$BASE/"; exit 0; fi
+    [[ -s "$ROOT/operator.key" ]] || { echo "no operator key at $ROOT/operator.key" >&2; exit 1; }
+    printf '%s/#key=%s\n' "$BASE" "$(head -n1 "$ROOT/operator.key")" ;;
+  logs)
+    if [[ "$SCOPE" == system ]]; then exec journalctl --no-pager -u "$SERVICE" "$@"; else exec journalctl --no-pager --user -u "$SERVICE" "$@"; fi ;;
+  start|stop|restart)
+    sc "$cmd" "$SERVICE.service" ;;
+  doctor)
+    py="$PREFIX/current/.venv/bin/python"
+    [[ -x "$py" ]] || { echo "openyam-portal: no installed release under $PREFIX" >&2; exit 1; }
+    cd "$PREFIX/current" && exec timeout 300 "$py" -m openyam_bench.doctor --config "$ROOT/bench.json" --json "$@" ;;
+  jane-key) jane_key "$@" ;;
+  update) installer "$@" ;;
+  check) installer --check "$@" ;;
+  rollback) installer --rollback "$@" ;;
+  uninstall) installer --uninstall "$@" ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

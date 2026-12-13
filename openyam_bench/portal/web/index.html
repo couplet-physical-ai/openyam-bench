@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#16181d">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>OpenYAM bench · Operator console</title>
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/favicon-192.png">
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/console.css">
+<script src="assets/theme.js"></script>
+<script type="module" src="assets/console.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 9.8V19h4v-5h3v5h4V9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M9.5 6v12M14.5 6v12M7 12H2.5m0 0 2.5-2.5M2.5 12 5 14.5M17 12h4.5m0 0L19 9.5m2.5 2.5L19 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M10.5 6v12M13.5 6v12M2.5 12H8m0 0L5.5 9.5M8 12l-2.5 2.5M21.5 12H16m0 0 2.5-2.5M16 12l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 13.5h.01M17 13.5h.01M10 13.5h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="currentColor"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v10m0 0-4-4m4 4 4-4M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 7.5h16M5.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V7.5M4.5 4.5h15v3h-15zM10 11.5h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m0 0-5.5 5.5M12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5 13.5 10.5M4.5 19.5l6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 4v4M15 4v4M7 8h10v3a5 5 0 0 1-10 0zM12 16v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 6.8-1.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="g-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M5 8.2 7 10.2 11 6" fill="none" stroke="var(--glyph-cut, #fff)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="g-warn" viewBox="0 0 16 16"><path d="M8 1.6 15 14H1z" fill="currentColor"/><path d="M8 6v3.6M8 11.6v.1" fill="none" stroke="var(--glyph-cut, #fff)" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="g-bad" viewBox="0 0 16 16"><rect x="1.8" y="1.8" width="12.4" height="12.4" rx="1.6" fill="currentColor"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" fill="none" stroke="var(--glyph-cut, #fff)" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="g-idle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="g-live" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="currentColor"/></symbol>
+  <symbol id="g-armed" viewBox="0 0 16 16"><path d="M8 1.5 14.5 8 8 14.5 1.5 8z" fill="currentColor"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to controls</a>
+
+<div class="app" id="app" data-view="console" data-auth="unknown">
+  <header class="bar" id="bar">
+    <div class="bar-id">
+      <div class="bar-title">
+        <span class="bar-name">OpenYAM bench</span>
+        <span class="bar-mode" id="mode-label" data-testid="mode">Mode unknown</span>
+      </div>
+    </div>
+
+    <nav class="bar-nav" aria-label="Views">
+      <button type="button" class="navbtn" data-view-target="console" data-testid="nav-console" aria-current="page">Console</button>
+      <button type="button" class="navbtn" data-view-target="setup" data-testid="nav-setup">Setup</button>
+    </nav>
+
+    <div class="bar-status">
+      <span class="chip" id="conn" data-testid="connection" data-state="connecting" role="status" aria-live="polite"><svg class="g"><use href="#g-idle"/></svg><span class="chip-text">Connecting</span></span>
+      <span class="chip" id="armchip" data-testid="arm-state" data-state="unknown"><svg class="g"><use href="#g-idle"/></svg><span class="chip-text">Disarmed</span></span>
+      <span class="chip chip-quiet" id="motionchip" data-testid="motion-state" data-state="idle"><span class="chip-text">Idle</span></span>
+    </div>
+
+    <div class="bar-actions">
+      <button type="button" class="btn btn-deck btn-arm" id="btn-arm" data-testid="arm">Arm</button>
+      <button type="button" class="btn btn-deck" id="btn-disarm" data-testid="disarm" hidden>Disarm</button>
+      <button type="button" class="btn btn-deck" id="btn-reset" data-testid="reset" disabled>Reset</button>
+    </div>
+    <button type="button" class="btn btn-icon btn-deck bar-theme" id="btn-theme" data-testid="theme" aria-label="Theme: system" title="Theme: system"><svg class="i"><use href="#i-theme"/></svg></button>
+
+    <button type="button" class="btn btn-stop" id="btn-stop" data-testid="stop" aria-keyshortcuts="Escape" aria-describedby="stop-note" title="Software stop (Esc). Not a safety-rated emergency stop: the hardware stop is the Devbox's red robot power switch, or your site's physical E-stop.">
+      <svg class="i"><use href="#i-stop"/></svg><span>Stop</span><kbd>Esc</kbd>
+    </button>
+    <span class="sr-only" id="stop-note">Software stop. Holds the measured position and cancels running tasks. It is not a safety-rated emergency stop. In an emergency use the hardware stop: the Devbox's red robot power switch, or your site's physical E-stop.</span>
+  </header>
+
+  <!-- ================= Console view ================= -->
+  <div class="view view-console" id="view-console">
+    <main class="main" id="main" tabindex="-1">
+      <section class="wall" id="wall" aria-label="Camera feeds" data-large="top">
+        <div class="wall-grid" id="wall-grid">
+          <figure class="feed" data-camera="top" id="feed-top">
+            <div class="feed-frame">
+              <img class="feed-img" data-testid="camera-top" alt="Pole camera, latest frame" hidden>
+              <p class="feed-msg">Waiting for the first frame</p>
+            </div>
+            <figcaption class="feed-cap">
+              <span class="feed-name">Pole camera <span class="feed-key">top</span></span>
+              <span class="feed-meta"><span class="feed-live"></span><span class="feed-stats"></span></span>
+              <button type="button" class="feed-enlarge" aria-label="Show pole camera large" title="Show large"><svg class="i"><use href="#i-expand"/></svg></button>
+            </figcaption>
+          </figure>
+          <figure class="feed" data-camera="wrist_l" id="feed-wrist_l">
+            <div class="feed-frame">
+              <img class="feed-img" data-testid="camera-wrist_l" alt="Left wrist camera, latest frame" hidden>
+              <p class="feed-msg">Waiting for the first frame</p>
+            </div>
+            <figcaption class="feed-cap">
+              <span class="feed-name">Left wrist <span class="feed-key">wrist_l</span></span>
+              <span class="feed-meta"><span class="feed-live"></span><span class="feed-stats"></span></span>
+              <button type="button" class="feed-enlarge" aria-label="Show left wrist camera large" title="Show large"><svg class="i"><use href="#i-expand"/></svg></button>
+            </figcaption>
+          </figure>
+          <figure class="feed" data-camera="wrist_r" id="feed-wrist_r">
+            <div class="feed-frame">
+              <img class="feed-img" data-testid="camera-wrist_r" alt="Right wrist camera, latest frame" hidden>
+              <p class="feed-msg">Waiting for the first frame</p>
+            </div>
+            <figcaption class="feed-cap">
+              <span class="feed-name">Right wrist <span class="feed-key">wrist_r</span></span>
+              <span class="feed-meta"><span class="feed-live"></span><span class="feed-stats"></span></span>
+              <button type="button" class="feed-enlarge" aria-label="Show right wrist camera large" title="Show large"><svg class="i"><use href="#i-expand"/></svg></button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="motion" id="motion" aria-label="Motion">
+        <div class="motion-state" id="motion-line">
+          <svg class="g"><use href="#g-idle"/></svg>
+          <div class="motion-copy"><strong id="motion-title">Disarmed</strong> <span id="motion-detail">Arm the bench to enable jog, home and gripper.</span></div>
+          <button type="button" class="btn btn-sm" id="motion-setup" data-testid="motion-setup" hidden>Open Setup</button>
+        </div>
+        <div class="motion-tools">
+          <label class="inline-field"><span>Step</span>
+            <select id="jog-step" data-testid="jog-step"></select>
+          </label>
+          <div class="seg" role="radiogroup" aria-label="Angle units" id="units">
+            <button type="button" role="radio" aria-checked="true" data-units="deg" data-testid="units-deg">deg</button>
+            <button type="button" role="radio" aria-checked="false" data-units="rad" data-testid="units-rad">rad</button>
+          </div>
+          <button type="button" class="btn" id="btn-teleop" data-testid="teleop-toggle" aria-pressed="false" aria-controls="teleop"><svg class="i"><use href="#i-keyboard"/></svg>Keyboard</button>
+          <button type="button" class="btn" id="btn-home" data-testid="home"><svg class="i"><use href="#i-home"/></svg>Home both</button>
+        </div>
+        <p class="motion-last" id="motion-last" data-testid="last-command" aria-live="polite"></p>
+      </section>
+
+      <section class="teleop" id="teleop" data-testid="teleop-pad" tabindex="0" role="application" aria-roledescription="keyboard teleop" aria-label="Keyboard teleop. Focus here, then use Q to Y to jog joints 1 to 6 plus, A to H minus, O open, C close, 1 left arm, 2 right arm." hidden>
+        <div class="teleop-head">
+          <strong class="teleop-title" id="teleop-title">Keyboard teleop paused</strong>
+          <span class="teleop-sub" id="teleop-sub">Click here or press Tab to focus, then drive with the keys below. One step per key press; holding a key does not repeat.</span>
+        </div>
+        <div class="teleop-keys" aria-hidden="true">
+          <div class="kgroup"><span class="klabel">Joint +</span><kbd data-code="KeyQ">Q</kbd><kbd data-code="KeyW">W</kbd><kbd data-code="KeyE">E</kbd><kbd data-code="KeyR">R</kbd><kbd data-code="KeyT">T</kbd><kbd data-code="KeyY">Y</kbd></div>
+          <div class="kgroup"><span class="klabel">Joint &minus;</span><kbd data-code="KeyA">A</kbd><kbd data-code="KeyS">S</kbd><kbd data-code="KeyD">D</kbd><kbd data-code="KeyF">F</kbd><kbd data-code="KeyG">G</kbd><kbd data-code="KeyH">H</kbd></div>
+          <div class="kgroup"><span class="klabel">Gripper</span><kbd data-code="KeyO">O</kbd><span class="kname">open</span><kbd data-code="KeyC">C</kbd><span class="kname">close</span></div>
+          <div class="kgroup"><span class="klabel">Arm</span><kbd data-code="Digit1">1</kbd><span class="kname">left</span><kbd data-code="Digit2">2</kbd><span class="kname">right</span></div>
+          <div class="kgroup"><span class="klabel">Step</span><kbd data-code="Minus">&minus;</kbd><kbd data-code="Equal">=</kbd><span class="kname" id="teleop-step"></span></div>
+          <div class="kgroup"><span class="klabel">Stop</span><kbd>Esc</kbd></div>
+        </div>
+      </section>
+
+      <section class="arms" id="arms" aria-label="Arms">
+        <article class="arm" data-side="left" aria-labelledby="arm-left-title">
+          <header class="arm-head">
+            <h2 class="arm-title" id="arm-left-title">Left arm</h2>
+            <span class="arm-prefix">follower_l</span>
+            <span class="arm-mode" data-field="mode"></span>
+            <span class="arm-teleop" data-field="teleop" hidden>Keyboard target</span>
+            <button type="button" class="btn btn-sm" data-testid="home-left" data-home="left"><svg class="i"><use href="#i-home"/></svg>Home</button>
+          </header>
+          <div class="jt" role="table" aria-label="Left arm joints" data-joints="left"></div>
+          <div class="grip" data-grip="left"></div>
+          <p class="tcp" data-tcp="left"></p>
+        </article>
+        <article class="arm" data-side="right" aria-labelledby="arm-right-title">
+          <header class="arm-head">
+            <h2 class="arm-title" id="arm-right-title">Right arm</h2>
+            <span class="arm-prefix">follower_r</span>
+            <span class="arm-mode" data-field="mode"></span>
+            <span class="arm-teleop" data-field="teleop" hidden>Keyboard target</span>
+            <button type="button" class="btn btn-sm" data-testid="home-right" data-home="right"><svg class="i"><use href="#i-home"/></svg>Home</button>
+          </header>
+          <div class="jt" role="table" aria-label="Right arm joints" data-joints="right"></div>
+          <div class="grip" data-grip="right"></div>
+          <p class="tcp" data-tcp="right"></p>
+        </article>
+      </section>
+      <p class="refnote">Range gauge: the grey band is the vendor reference range from specs/openyam.yaml (Anvil SDK 2.0.0b4), shown for orientation only and never enforced. Filled mark: measured. Hollow tick: commanded target. An asterisk on a joint means it reads outside that reference range.</p>
+    </main>
+
+    <aside class="rail" id="rail" aria-label="Sessions, Jane and datasets">
+      <section class="panel" id="panel-record" aria-labelledby="rec-title">
+        <header class="panel-head">
+          <h2 class="panel-title" id="rec-title">Recording</h2>
+          <span class="panel-meta" id="rec-state" data-testid="record-state">No session</span>
+        </header>
+        <form class="rec-form" id="rec-form" autocomplete="off">
+          <label class="field">
+            <span class="field-label">Task</span>
+            <input type="text" id="record-task" data-testid="record-task" maxlength="200" placeholder="What is being demonstrated" spellcheck="true">
+          </label>
+          <div class="row">
+            <button type="submit" class="btn btn-primary" id="record-start" data-testid="record-start"><svg class="i"><use href="#i-record"/></svg>Start recording</button>
+            <button type="button" class="btn" id="record-stop" data-testid="record-stop" disabled>Stop recording</button>
+          </div>
+        </form>
+        <dl class="kv" id="rec-kv" hidden>
+          <div><dt>Session</dt><dd class="mono" data-k="id"></dd></div>
+          <div><dt>Task</dt><dd data-k="task"></dd></div>
+          <div><dt>Started</dt><dd data-k="started"></dd></div>
+          <div><dt>Elapsed</dt><dd class="num" data-k="elapsed"></dd></div>
+          <div><dt>Frames</dt><dd class="num" data-k="frames"></dd></div>
+          <div><dt>Gaps</dt><dd class="num" data-k="gaps"></dd></div>
+          <div><dt>Capture rate</dt><dd class="num" data-k="rate"></dd></div>
+        </dl>
+        <p class="panel-note" id="rec-detail"></p>
+      </section>
+
+      <section class="panel" id="panel-jane" aria-labelledby="jane-title">
+        <header class="panel-head">
+          <h2 class="panel-title" id="jane-title">Jane</h2>
+          <span class="panel-meta" id="jane-identity" data-testid="jane-identity"></span>
+        </header>
+        <p class="panel-note" id="jane-detail"></p>
+        <details class="about" id="jane-about" hidden><summary>Build details</summary><p id="jane-about-text"></p></details>
+        <form class="jane-run" id="jane-run-form">
+          <label class="field">
+            <span class="field-label">Task</span>
+            <select id="jane-task" data-testid="jane-task"></select>
+          </label>
+          <p class="task-desc" id="jane-desc"></p>
+          <div class="row">
+            <button type="submit" class="btn btn-primary" id="jane-run" data-testid="jane-run"><svg class="i"><use href="#i-play"/></svg>Run task</button>
+            <button type="button" class="btn" id="jane-cancel" data-testid="jane-cancel" disabled>Cancel task</button>
+          </div>
+          <p class="hint" id="jane-run-hint"></p>
+        </form>
+        <div class="job" id="jane-job" data-testid="jane-job" hidden>
+          <div class="job-head"><svg class="g"><use href="#g-idle"/></svg><strong class="job-status"></strong><span class="job-task"></span><span class="job-time num"></span></div>
+          <p class="job-detail"></p>
+          <ol class="job-log mono" aria-label="Task log"></ol>
+          <details class="job-evidence" hidden><summary>Evidence</summary><pre class="mono"></pre></details>
+        </div>
+        <div class="chat" aria-labelledby="chat-title">
+          <h3 class="sub-title" id="chat-title">Ask Jane</h3>
+          <p class="hint">Chat answers questions about the bench. It never moves the arms; use Run task for motion.</p>
+          <ol class="chat-log" id="chat-log" data-testid="jane-transcript" aria-live="polite"></ol>
+          <form class="chat-form" id="chat-form" autocomplete="off">
+            <label class="sr-only" for="jane-chat">Message to Jane</label>
+            <textarea id="jane-chat" data-testid="jane-chat" rows="2" maxlength="4000" placeholder="Ask about the bench state, a task or a reading"></textarea>
+            <button type="submit" class="btn btn-icon btn-primary" id="jane-send" data-testid="jane-send" aria-label="Send message"><svg class="i"><use href="#i-send"/></svg></button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-datasets" aria-labelledby="ds-title">
+        <header class="panel-head">
+          <h2 class="panel-title" id="ds-title">Datasets</h2>
+          <span class="panel-meta" id="ds-count"></span>
+          <button type="button" class="btn btn-icon btn-ghost" id="ds-refresh" data-testid="datasets-refresh" aria-label="Refresh datasets" title="Refresh"><svg class="i"><use href="#i-refresh"/></svg></button>
+        </header>
+        <label class="check-inline"><input type="checkbox" id="ds-archived" data-testid="datasets-show-archived"> Show archived</label>
+        <ol class="ds-list" id="datasets" data-testid="datasets" aria-label="Recorded datasets"></ol>
+        <p class="empty" id="ds-empty" hidden></p>
+      </section>
+
+      <section class="panel" id="panel-events" aria-labelledby="ev-title">
+        <header class="panel-head">
+          <h2 class="panel-title" id="ev-title">Events</h2>
+          <span class="panel-meta" id="ev-count"></span>
+        </header>
+        <ol class="events" id="events" data-testid="events" aria-label="Events, newest first"></ol>
+        <p class="empty" id="ev-empty">No events yet.</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ================= Setup view ================= -->
+  <div class="view view-setup" id="view-setup" hidden>
+    <main class="setup" aria-labelledby="setup-title">
+      <header class="setup-head">
+        <div>
+          <h1 class="view-title" id="setup-title" tabindex="-1">Setup</h1>
+          <p class="setup-lead" id="setup-lead">Bring the bench online: reach the robot, map the cameras, check the joint readings, then arm.</p>
+        </div>
+        <div class="setup-run">
+          <div class="seg" role="radiogroup" aria-label="Setup mode" id="setup-mode">
+            <button type="button" role="radio" aria-checked="true" data-setup-mode="guided" data-testid="setup-guided">Guided</button>
+            <button type="button" role="radio" aria-checked="false" data-setup-mode="auto" data-testid="setup-auto-mode">Automatic</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="auto" id="auto" hidden aria-labelledby="auto-title">
+        <h2 class="sub-title" id="auto-title">Automatic setup</h2>
+        <p class="hint">Runs the doctor against the host below, applies its camera mapping when it is unambiguous, reconnects and checks the live joint readings. It never moves the arms and never arms the bench; you confirm the checklist at the end.</p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="auto-run" data-testid="setup-auto"><svg class="i"><use href="#i-play"/></svg>Run automatic setup</button>
+          <button type="button" class="btn" id="auto-cancel" data-testid="setup-auto-cancel" disabled>Cancel</button>
+        </div>
+        <ol class="auto-log mono" id="auto-log" data-testid="setup-auto-log" aria-live="polite"></ol>
+      </section>
+
+      <ol class="steps" id="steps">
+        <li class="step" data-step="connect" id="step-connect">
+          <div class="step-rail"><span class="step-num">1</span></div>
+          <div class="step-body">
+            <header class="step-head"><h2 class="step-title">Reach the robot</h2><span class="step-state" data-state="todo"></span></header>
+            <p class="step-note" data-note="connect"></p>
+            <div class="activate" id="activate-note" data-testid="activate-note" hidden>
+              <p><strong>The robot must be up in the Anvil web app before the portal can read it.</strong> Anvil's Activate button brings the robot up and then runs Anvil's homing run: <strong>the arms move</strong>. Clear the workspace of people and objects and keep the hardware stop within reach (the Devbox's red robot power switch, or your site's physical <span class="nw">E-stop</span>) before you press it.</p>
+              <p>While the robot is up, the same button reads Return to home pose, and Deactivate takes the arms back to rest before turning the torque off. Both move the arms. Nothing in this portal presses these buttons for you.</p>
+            </div>
+            <form class="host-form" id="host-form" autocomplete="off">
+              <label class="field">
+                <span class="field-label">Robot host</span>
+                <input type="text" id="doctor-host" data-testid="doctor-host" inputmode="decimal" spellcheck="false" placeholder="Configured host">
+                <span class="field-help" id="host-help">Leave empty to use the host in the bench config, or enter the tower's private IP address.</span>
+              </label>
+              <div class="row">
+                <button type="submit" class="btn btn-primary" id="doctor-probe" data-testid="doctor-probe"><svg class="i"><use href="#i-plug"/></svg>Run checks</button>
+                <button type="button" class="btn" id="btn-reconnect" data-testid="reconnect"><svg class="i"><use href="#i-refresh"/></svg>Reconnect backend</button>
+              </div>
+            </form>
+            <div class="diag" id="diag" data-testid="doctor-result" hidden>
+              <p class="diag-verdict"></p>
+              <dl class="diag-facts"></dl>
+              <ul class="checks"></ul>
+              <div class="diag-candidates" hidden><span class="field-label">Candidate hosts</span><div class="row"></div></div>
+              <details class="diag-topics"><summary></summary><ul class="mono"></ul></details>
+            </div>
+          </div>
+        </li>
+
+        <li class="step" data-step="cameras" id="step-cameras">
+          <div class="step-rail"><span class="step-num">2</span></div>
+          <div class="step-body">
+            <header class="step-head"><h2 class="step-title">Map the cameras</h2><span class="step-state" data-state="todo"></span></header>
+            <p class="step-note" data-note="cameras"></p>
+            <form class="map-form" id="map-form">
+              <div class="map-grid">
+                <label class="field"><span class="field-label">Pole camera <span class="mono">top</span></span><select id="map-top" data-testid="map-top" data-cam="top"></select><span class="field-help" data-live="top"></span></label>
+                <label class="field"><span class="field-label">Left wrist <span class="mono">wrist_l</span></span><select id="map-wrist_l" data-testid="map-wrist_l" data-cam="wrist_l"></select><span class="field-help" data-live="wrist_l"></span></label>
+                <label class="field"><span class="field-label">Right wrist <span class="mono">wrist_r</span></span><select id="map-wrist_r" data-testid="map-wrist_r" data-cam="wrist_r"></select><span class="field-help" data-live="wrist_r"></span></label>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn btn-primary" id="doctor-apply" data-testid="doctor-apply">Save mapping</button>
+                <span class="hint">Saving writes the bench config (no motion). Then use Reconnect backend so the new mapping takes effect.</span>
+              </div>
+            </form>
+          </div>
+        </li>
+
+        <li class="step" data-step="joints" id="step-joints">
+          <div class="step-rail"><span class="step-num">3</span></div>
+          <div class="step-body">
+            <header class="step-head"><h2 class="step-title">Check the joint readings</h2><span class="step-state" data-state="todo"></span></header>
+            <p class="step-note">Live measured values from both arms. Compare each arm with the physical robot before arming. Nothing moves in this step.</p>
+            <ul class="checks" id="joint-checks" data-testid="joint-checks"></ul>
+            <div class="jcheck" id="jcheck"></div>
+            <label class="check-line"><input type="checkbox" id="joints-confirm" data-testid="joints-confirm"> Both arms on screen match the physical arms (pose and gripper opening).</label>
+          </div>
+        </li>
+
+        <li class="step" data-step="arm" id="step-arm">
+          <div class="step-rail"><span class="step-num">4</span></div>
+          <div class="step-body">
+            <header class="step-head"><h2 class="step-title">Physical controls and arming</h2><span class="step-state" data-state="todo"></span></header>
+            <p class="step-note" id="setup-arm-note"></p>
+            <ul class="checklist" id="setup-checklist" data-testid="setup-checklist"></ul>
+            <p class="stop-notice">Stop in this console is a software stop, not a safety-rated emergency stop. The hardware stop is the Devbox's red robot power switch, or your site's physical <span class="nw">E-stop</span>; keep it within reach.</p>
+            <div class="row"><button type="button" class="btn btn-primary" id="setup-arm" data-testid="setup-arm">Arm bench</button></div>
+          </div>
+        </li>
+      </ol>
+
+      <section class="services" aria-labelledby="svc-title">
+        <h2 class="sub-title" id="svc-title">Services</h2>
+        <dl class="svc" id="services" data-testid="services"></dl>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= Login view ================= -->
+  <div class="view view-login" id="view-login" hidden>
+    <main class="login">
+      <form class="login-card" id="login-form" autocomplete="off">
+        <img class="login-mark" src="assets/img/favicon-64.png" width="40" height="40" alt="">
+        <h1 class="view-title" id="login-title" tabindex="-1">Unlock the operator console</h1>
+        <p class="login-lead">This bench needs its operator key. Open the link the installer printed, or paste the key from <span class="mono">operator.key</span> on the bench computer.</p>
+        <label class="field">
+          <span class="field-label">Operator key</span>
+          <input type="password" id="login-key" data-testid="login-key" autocomplete="off" spellcheck="false" required>
+        </label>
+        <p class="field-error" id="login-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit" data-testid="login-submit"><svg class="i"><use href="#i-unlock"/></svg>Unlock</button>
+      </form>
+    </main>
+  </div>
+</div>
+
+<dialog class="dialog" id="arm-dialog" data-testid="arm-dialog" aria-labelledby="arm-dialog-title">
+  <form method="dialog" class="dialog-body" id="arm-form">
+    <h2 class="dialog-title" id="arm-dialog-title">Arm the bench</h2>
+    <p class="dialog-context" id="arm-context"></p>
+    <ul class="checklist" id="arm-checklist"></ul>
+    <p class="stop-notice">Stop in this console is a software stop: it holds the measured position and cancels tasks. It is not a safety-rated emergency stop. The hardware stop is the Devbox's red robot power switch, or your site's physical <span class="nw">E-stop</span>.</p>
+    <p class="field-error" id="arm-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="arm-cancel" data-testid="arm-cancel" value="cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="arm-confirm" data-testid="arm-confirm" value="arm">Arm bench</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="notices" id="notices" data-testid="notices" aria-live="assertive" aria-relevant="additions"></div>
+</body>
+</html>

@@ -182,10 +182,16 @@ def test_sim_as_real_loopback(devbox, client):
         time.sleep(0.3)
         assert spy == []  # idle SDK publishes nothing (does not fight teleop)
         goal = np.array([-0.2, 0.6, 0.7, 0.1, -0.3, 0.4])
-        bench.left.move_joints(goal, speed=2.0)
+        done = bench.left.move_joints(goal, speed=2.0)
         wait_for(lambda: np.allclose(srv.state.left.q, goal, atol=2e-3))
-        wait_for(lambda: spy and np.allclose(spy[-1][:6], goal, atol=1e-9))  # trajectory's last sample
+        # The trajectory's last sample, compared exactly: the motion resolves in the same tick that
+        # publishes it, so the client can return before it arrives, and the samples just before it lie
+        # within allclose's default rtol (1e-5) of the goal. Not bit-equal to goal (q0 + 1.0 * (goal - q0)).
+        final = [float(v) for v in done["q"]]
+        assert np.allclose(final, goal, rtol=0, atol=1e-12)
+        wait_for(lambda: spy and list(spy[-1][:6]) == final)
         n = len(spy)
+        assert all(a != b for a, b in zip(spy, spy[1:]))  # published only on change
         time.sleep(0.3)
         assert len(spy) == n  # holding: no republish
         bench.right.gripper.close()

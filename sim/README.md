@@ -11,8 +11,14 @@ sim/fluids/pour_setup.py     shared scene layout + hooks (fluid_in_vessel for op
 sim/fluids/bake_kinematic.py fluid proof: scripted pitcher, simulated water + cup -> frame cache
 sim/fluids/render_cache.py   render a cache with Isaac 6.1 RTX (rt preview / pt final), studio or the bench stage
 sim/fluids/cameras.py        camera programs
+sim/fluids/lightrig.py       render-only light rigs (wide2, pour2, metal5, ...)
+sim/fluids/encode_cut.py     shot cut + captions -> 4K H.264 master + 1080p proxy (ffmpeg)
+sim/fluids/test_coupling.py  spring-scale test: does the PBD liquid's weight reach the glass (density calibration)
+sim/fluids/test_balls.py     pitcher of rigid steel balls, no arms: GPU vs CPU contact stability
 sim/demos/pour_plan.py       pour geometry + grasps + IK targets (openyam_bench.control, the API's motion code)
-sim/demos/arm_proxy.py       provisional OpenYAM articulation from the kinematic URDF (until USD lands)
+sim/demos/arm_proxy.py       superseded proxy arm built from the kinematic URDF; only used by `pour_bake.py --arms proxy`
+                             (still the flag's default) and to re-render proxy caches. The pours use the
+                             twin v2 USD (`--arms asset`)
 sim/demos/pour_bake.py       the bimanual pour, all physics -> frame cache
 sim/demos/analyze_cache.py   grasp slip / fill / spill report for a cache
 ```
@@ -24,7 +30,33 @@ sim/demos/analyze_cache.py   grasp slip / fill / spill report for a cache
 | Fluid proof (kinematic pitcher, simulated water + cup) | works: 37k particles @ 2.4 mm, 301 mL poured, 4 particles spilled |
 | Bimanual pour, real OpenYAM twin v2 arms (`assets/openyam/usd/openyam_bimanual.usda`) | works: bake `pour4` (below) |
 | 1080p RT preview of the real-arm pour | rendered on a GPU render box |
-| 4K path-traced hero | in progress |
+| 4K path-traced videos: LIQUID (dyed water), MERCURY, STEEL BALL BEARINGS | all three rendered (the videos are not in git) |
+
+### The three 4K videos (same stage, arms, controller and choreography)
+
+| Video | Bake | Substance | Load in the pitcher | Pitcher + load vs 2.0 kg rating | Transferred | Left in pitcher | Spilled |
+|---|---|---|---|---|---|---|---|
+| LIQUID | `pour5b` | dyed water, 1.000 g/mL, PBD | 500 mL = 0.50 kg | 1.13 kg | 285.7 mL | 214.3 mL | 0.0 mL |
+| MERCURY | `hgE` | Hg 13.534 g/mL, PBD, cohesion 0.5, surface tension 0.3 | 100 mL = 1.353 kg | 1.978 kg | 81.4 mL | 18.6 mL | 0.0 mL |
+| BALLS | `balls4` | 1000 x 6 mm steel balls, 7.85 g/cm3, 0.888 g each, rigid bodies | 0.888 kg | 1.513 kg | 967 | 1 | 32 (bounced out) |
+
+- Mercury weighs what it should: PBD weight transfer to the glass is not linear in particle mass, so the particle
+  density is calibrated on the spring scale (`test_coupling.py water <mode> 100 <rho>`): MassAPI density 5414
+  (= 400 x 13.534) weighed 3.09 kg for 100 mL; 2000 -> 1.150 kg, 2364 -> 1.370 kg, **2336 -> 1.353 kg** (used).
+- Mercury first take (`hgB2`, tumbler held in the air): the first ~0.3 kg slug knocked the tumbler ~2.7 cm down through
+  the left gripper and 23-25 mL spilled. The final takes steady the tumbler on the table
+  (`--cup_on_table`), which the brief allows ("holds or steadies").
+- Balls: on PhysX 110.3 GPU dynamics, balls resting in the glass blow up (they leave a static pitcher at > 20 m/s,
+  `test_balls.py`; attributed to sphere-vs-SDF contacts, not confirmed: a convex pitcher also fails on GPU and
+  `gpuMaxNumPartitions` was never raised from 8); CPU PhysX is stable, so the ball bake runs `--cpu_dynamics` at 480 Hz (19 min). The pitcher is
+  shaken +-4 deg at 2.5 Hz at max tilt (`--shake_deg 4`) because a granular bed jams at the spout.
+- Render: path tracer, 16 spp + denoiser, 12 bounces, radiance cache off. Liquid close-ups use the `pour2` rig
+  (backlights clear of the black arm links); mercury and balls use the dark-field `metal5` rig (room dimmed to 5%,
+  thin camera-invisible light strips that only appear as reflections) and a high close-up (`pour_hg_high`) so the
+  mirror surface reflects the dark arms. Mercury is OmniPBR metallic 1, base 0.78, roughness 0.03, no
+  transmission; its isosurface gets 30 Taubin passes at render time (`--iso_taubin`).
+- Encode: `sim/fluids/encode_cut.py` (shot cut JSON, Inter captions, H.264 4K + 1080p proxy). 4K masters stay off
+  git (> 50 MB).
 
 ### The real-arm pour (`sim/demos/pour_bake.py --arms asset`, cache `pour4`)
 
@@ -53,7 +85,8 @@ PhysX PBD fluid (`omni.physx` 110.3 in Isaac Sim 6.1). GPU dynamics are required
 Particle contact offset 2.0 mm -> fluid rest offset 1.19 mm -> lattice spacing 2.38 mm; 0.5 L = 37 276 particles,
 each `1000 kg/m^3 x spacing^3`. Material: viscosity 0.0091, cohesion 0.01, surface tension 0.0074, friction 0.1,
 vorticity confinement 0.5. Solver: 480 Hz, 16 position iterations, max particle speed 4 m/s.
-Isosurface: grid 1.4 mm, surface distance 1.3 mm, smoothing radius 3 mm, 6 mesh smoothing passes.
+Isosurface (kin2 / pour4): grid 1.4 mm, surface distance 1.3 mm, smoothing radius 3 mm, 6 mesh smoothing passes; the
+three 4K videos use smoother settings (the `--water` JSON in the commands below).
 Render: OmniGlass IOR 1.333 (water) and 1.52 (glass), Isaac 6.1 path tracer, radiance cache off.
 
 **Particle mass must come from MassAPI density.** With an explicit MassAPI `mass` on the particle set, PhysX 110.3
@@ -85,6 +118,22 @@ Real-arm pour bake (9 min) and renders (shots JSON; `--sync update` is the defau
   --water '{"particle_contact_offset":0.002,"iso_grid":0.0014,"iso_surface_distance":0.0013,"iso_smoothing_radius":0.003,"iso_mesh_smoothing":6}'
 /opt/IsaacSim/python.sh sim/fluids/render_cache.py --cache ~/yam-pour/cache/pour4 --out ~/yam-pour/frames/pour4_prev1080 \
   --res 1920x1080 --mode rt --subframes 4 --stage scenes/bench/openyam_bench.usda --cam front3q --start 60 --step 2
+```
+
+The three videos (bakes, then shots; each shot list is a JSON array of `{cam,start,end,step,out,rig,dim,exposure}`):
+
+```bash
+W='{"particle_contact_offset":0.002,"iso_grid":0.0014,"iso_surface_distance":0.0021,"iso_smoothing_radius":0.0045,"iso_mesh_smoothing":10,"iso_normal_smoothing":8,"aniso_scale":5.0,"aniso_min":0.6,"aniso_max":2.5,"smoothing":0.6}'
+/opt/IsaacSim/python.sh sim/demos/pour_bake.py --arms asset --out ~/yam-pour/cache/pour5b --max_t 40 --water "$W"
+/opt/IsaacSim/python.sh sim/demos/pour_bake.py --arms asset --out ~/yam-pour/cache/hgE --max_t 40 --liquid mercury \
+  --fill_ml 100 --target_ml 95 --dwell 1.5 --cup_on_table \
+  --water '{"particle_contact_offset":0.002,"iso_grid":0.0014,"iso_surface_distance":0.0021,"iso_smoothing_radius":0.006,"iso_mesh_smoothing":16,"iso_normal_smoothing":12,"aniso_scale":5.0,"aniso_min":0.6,"aniso_max":2.0,"smoothing":0.8,"cohesion":0.5,"surface_tension":0.3,"viscosity":0.002}'
+/opt/IsaacSim/python.sh sim/demos/pour_bake.py --arms asset --out ~/yam-pour/cache/balls4 --max_t 42 --balls 1000 \
+  --target_ml 950 --max_tilt 96 --shake_deg 4 --shake_hz 2.5 --dwell 5 --cup_on_table --cpu_dynamics
+/opt/IsaacSim/python.sh sim/fluids/render_cache.py --cache ~/yam-pour/cache/hgE --mode pt --spp 16 --max_bounces 12 \
+  --res 3840x2160 --stage scenes/bench/openyam_bench.usda --iso_taubin 30 --skip_existing --shots "$(cat shots.json)"
+python3 sim/fluids/encode_cut.py --frames ~/yam-pour/frames/final_mercury --cut cut.json --out mercury_4k.mp4 \
+  --proxy mercury_1080p.mp4 --caption "..." --caption "..."
 ```
 
 `openyam_bench` needs `msgpack` and `websockets` at import time; Isaac's python does not ship them:

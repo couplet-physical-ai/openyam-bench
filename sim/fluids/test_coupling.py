@@ -8,8 +8,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from sim.fluids import pour_setup as ps, usdbuild as ub
 water = sys.argv[1] == "water"
 ub.WATER.update({"particle_contact_offset": 0.002})
+fill_ml = float(sys.argv[3]) if len(sys.argv) > 3 else 500.0
+if len(sys.argv) > 4:
+    ub.WATER["rho_phys"] = float(sys.argv[4])
 ctx = omni.usd.get_context(); ctx.new_stage(); stage = ctx.get_stage()
-info = ps.build(stage, pitcher_kinematic=False, studio=False, cup_pos=(0.5, 0.5, 0.0), pitcher_pos=(0.0, 0.0, 0.0205))
+info = ps.build(stage, pitcher_kinematic=False, studio=False, cup_pos=(0.5, 0.5, 0.0), pitcher_pos=(0.0, 0.0, 0.0205), fill_ml=fill_ml)
 mode = sys.argv[2] if len(sys.argv) > 2 else "default"
 if not water:
     stage.RemovePrim(ps.PATHS["fluid"]); stage.RemovePrim(ps.PATHS["particles"])
@@ -34,5 +37,6 @@ for i in range(480 * 3):
 z = ps.world_pose(stage, "/World/plate")[0][2] - 0.01
 m_eff = -z * 2000.0 / 9.81 - 0.1
 print("RESULT", json.dumps(dict(water=water, mode=mode, plate_dz_mm=z * 1000, weighed_kg=m_eff, glass_kg=info["pitcher"]["mass"],
-                                water_kg=info.get("water_mass", 0.0))), flush=True)
+                                water_kg=info.get("water_mass", 0.0), liquid_ml=info.get("liquid_ml"), rho_phys=ub.WATER["rho_phys"],
+                                expected_total_kg=info["pitcher"]["mass"] + info.get("water_mass", 0.0))), flush=True)
 app.close()

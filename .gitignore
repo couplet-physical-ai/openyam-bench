@@ -4,3 +4,5 @@ __pycache__/
 renders/**/*.exr
 renders/**/frames/
 *.log
+*.egg-info/
+site/

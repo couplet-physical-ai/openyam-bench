@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import time
 from typing import Any, AsyncIterator, Sequence
 
 import numpy as np
@@ -375,6 +376,8 @@ class AsyncBench:
         self._cleanup = cleanup or []
         self._cache: RobotState | None = None
         self._cache_sub: int | None = None
+        #: ``time.monotonic()`` when the background state stream last delivered a state
+        self.state_received_at: float | None = None
 
     @property
     def backend(self) -> str:
@@ -415,9 +418,18 @@ class AsyncBench:
             st = RobotState.from_wire(msg["data"])
             if self._cache is None or st.seq > self._cache.seq:
                 self._cache = st
+                self.state_received_at = time.monotonic()
 
         self._t.on_event(self._cache_sub, on)
-        self._cache = RobotState.from_wire(await self._t.request("state.get"))
+        st = RobotState.from_wire(await self._t.request("state.get"))
+        if self._cache is None or st.seq > self._cache.seq:
+            self._cache = st
+            self.state_received_at = time.monotonic()
+
+    def latest(self) -> tuple[RobotState | None, float | None]:
+        """``(state, received_at)`` of the background stream without a round trip (thread-safe
+        read; ``received_at`` is ``time.monotonic()``). ``(None, None)`` without :meth:`keep_state`."""
+        return self._cache, self.state_received_at
 
     async def _stream(self, stream: str, **args) -> AsyncIterator[Any]:
         q: asyncio.Queue = asyncio.Queue(maxsize=1)

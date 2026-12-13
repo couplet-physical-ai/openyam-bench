@@ -60,8 +60,7 @@ report["articulation_roots"] = arts
 ps = stage.GetPrimAtPath("/World/PhysicsScene")
 g = lambda n: ps.GetAttribute(n).Get() if ps.GetAttribute(n) else None
 report["physics_scene"] = {k: g(k) for k in ("physxScene:enableGPUDynamics", "physxScene:broadphaseType",
-                                              "physxScene:solverType", "physxScene:timeStepsPerSecond",
-                                              "physxScene:enableExternalForcesEveryIteration")}
+                                              "physxScene:solverType", "physxScene:timeStepsPerSecond")}
 hz = report["physics_scene"]["physxScene:timeStepsPerSecond"] or 60
 if not report["physics_scene"]["physxScene:enableGPUDynamics"] or report["physics_scene"]["physxScene:broadphaseType"] != "GPU" or hz < 240:
     report["errors"].append("physics scene not GPU/240Hz")

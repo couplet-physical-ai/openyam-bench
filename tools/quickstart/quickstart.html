@@ -1,0 +1,169 @@
+<!doctype html>
+<!--
+  OpenYAM bench quickstart: the one-page printable card for the real bench.
+  Source of docs/downloads/openyam-quickstart.pdf. Edit this file, then run
+    .venv/bin/python tools/quickstart/build.py
+  which checks the facts below against the code and renders the PDF (US Letter, one page).
+  Long form: docs/guides/integration.md and docs/guides/troubleshooting.md. Keep the three in step.
+-->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>OpenYAM bench quickstart</title>
+<meta name="description" content="One-page quickstart for the Anvil OpenYAM bench: unbox to first motion, Jane and recording.">
+<link rel="stylesheet" href="quickstart.css">
+</head>
+<body>
+<main class="sheet">
+
+<header class="masthead">
+  <div class="title">
+    <h1>OpenYAM bench quickstart</h1>
+    <p class="sub">Unbox to first motion, Jane and recording. Anvil OpenYAM Quest Teleop Kit with the Devbox 2.0.</p>
+  </div>
+</header>
+
+<p class="safety"><strong>Hardware stop:</strong> the red robot power switch on the back of the Devbox cuts every motor.
+The Anvil E-stop and the portal Stop are software stops and are not safety-rated. Keep a second person at the red
+switch for every first motion.</p>
+
+<div class="grid">
+
+<div class="col">
+<section class="step">
+  <h2><span class="n">1</span>Rack and cable, with the power off</h2>
+  <ul>
+    <li>Arms on the bracket frame: grippers toward the lower bar, M6x10 screws into the fitted T-slot nuts, both arms
+      at the outer edges.</li>
+    <li>Camera bar onto the L connectors, set screws tight. Top camera: two M3x6 screws (do not over-tighten), then the
+      screw-lock cable.</li>
+    <li>C-clamp the assembly to the lift top plate: the arms can tip it when they move. Change the lift height only
+      with the robot deactivated.</li>
+    <li>CAN cables before power: left arm into the left follower port, right arm into the right (orange Robot CAN
+      ports). Hot-plugging can disable CAN until a reboot.</li>
+    <li>Cameras straight into the Devbox, no extension cables. Quest headset in before boot. Front switch: computer.
+      Red switch on the back: robot.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <h2><span class="n">2</span>Network and access</h2>
+  <ul>
+    <li>Private robot VLAN only, with a reserved IP. The Anvil web app (port 8026) has no login: whoever reaches it can
+      drive the arms. Never expose 8026 or 8787. Change the Devbox's default password first.</li>
+    <li>The portal stays on 127.0.0.1:8787. Use the Devbox screen, or tunnel from a laptop whose key may only forward
+      the portal: in the Devbox's <code>~/.ssh/authorized_keys</code>, start the laptop key's line with</li>
+  </ul>
+  <pre>restrict,port-forwarding,permitopen="127.0.0.1:8787"</pre>
+  <p class="cont">then, on the laptop:</p>
+  <pre>ssh -N -L 8787:127.0.0.1:8787 &lt;user&gt;@&lt;devbox-ip&gt;</pre>
+  <ul>
+    <li><code>--listen &lt;devbox-ip&gt;</code> serves the VLAN over plain HTTP: the key and cookie cross it
+      unencrypted. Isolated VLAN only; prefer the tunnel.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <h2><span class="n">3</span>Install the portal on the Devbox</h2>
+  <p>As a normal user (<code>gh auth login</code> first). <code>--host</code> is where the Anvil web app runs:</p>
+  <pre>curl -fsSL https://raw.githubusercontent.com/couplet-physical-ai/openyam-bench/main/portal/install.sh \
+  | bash -s -- --host 127.0.0.1</pre>
+  <p>Add <code>--check</code> for the read-only preflight. Day to day:
+    <code>openyam-portal status</code>, <code>link</code>, <code>doctor</code>, <code>logs -n 200</code>,
+    <code>restart</code>.</p>
+</section>
+</div>
+
+<div class="col">
+<section class="step">
+  <h2><span class="n">4</span>Vendor bring-up: Anvil web app, port 8026</h2>
+  <ul>
+    <li>Open <span class="url">http://localhost:8026</span> on the Devbox. Setup Guide, Robot &amp; control: the OpenYAM
+      bimanual build, Hardware, Deploy a policy with DAgger on, Intervene with Quest teleop.</li>
+    <li>Cameras, then Hardware checks: fix every failed line.</li>
+    <li>Clear the workspace, then Activate. It brings the robot up, then runs the homing run (<strong>the arms
+      move</strong>), then hands the arms to the Quest or the policy.</li>
+    <li>Deactivate after a fault or E-stop, and the red switch, cut the torque where the arms stand: <strong>they sag or
+      fall</strong>. Keep hands and objects out from under them.</li>
+    <li>Quest: each side trigger is a clutch. Left Y returns to the home pose (moves); right A and B start and stop a
+      recording. One controller only: switch the other off on the header's Quest card before Activate.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <h2><span class="n">5</span>First motion in the portal</h2>
+  <ul>
+    <li>Open the link from <code>openyam-portal link</code>. Setup tab, in order: Run checks; Map the cameras
+      (<code>top</code>, <code>wrist_l</code>, <code>wrist_r</code>), Save mapping, Reconnect backend; Check the joint
+      readings against the real arms; Arm bench.</li>
+    <li>Jog one joint one step: <strong>1</strong>/<strong>2</strong> picks the arm, <strong>Q</strong> to
+      <strong>Y</strong> move joints 1 to 6 up, <strong>A</strong> to <strong>H</strong> down, <strong>O</strong> and
+      <strong>C</strong> open and close the gripper. Then Home.</li>
+    <li>Arming lasts one connection. A reconnect, a restart or a lost lease disarms. Nothing re-arms or homes on its
+      own.</li>
+    <li>Correct by hand: Anvil web app, Teleop tab, Take over. Hand back to policy returns the arms to the portal.
+      One policy client at a time: disarm the portal before you run your own SDK script or policy.</li>
+  </ul>
+</section>
+
+<section class="step">
+  <h2><span class="n">6</span>Jane and recording</h2>
+  <ul>
+    <li>Jane: Home first, then Run task: Check the work area is clear (no motion), then a Supervised reach. Chat
+      never moves the arms; Jane does not home, grasp or plan her own motion.</li>
+    <li>A reach (an operator-provided routine, run only in simulation so far) takes the hand 10 cm down, 5 cm
+      forward and 8 cm inward: clear that space first.</li>
+    <li>Optional chat model: <code>openyam-portal jane-key set</code>, then <code>restart</code> while idle.</li>
+    <li>Record: Task, Start recording, Stop recording, wait for complete. Datasets, Export ZIP: LeRobot v3 and MCAP.
+      Record Quest demonstrations in the Anvil web app instead.</li>
+  </ul>
+</section>
+</div>
+
+</div>
+
+<section class="stops">
+  <h2>Stops and recovery</h2>
+  <table>
+    <thead>
+      <tr><th>Stop</th><th>What it does</th><th>Recover</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Red robot power switch</strong><br>back of the Devbox, hardware</td>
+        <td>Cuts every motor. The arms lose torque and can drop: support them.</td>
+        <td>Power on. If CAN dropped, Recover in the Anvil CAN notice or reboot. Activate, then Reconnect backend and Arm
+          in the portal.</td>
+      </tr>
+      <tr>
+        <td><strong>Anvil E-stop</strong><br>software</td>
+        <td>Freezes the arms where they are, torque on.</td>
+        <td>Release, or Deactivate to drop the torque in place (support the arms first).</td>
+      </tr>
+      <tr>
+        <td><strong>Portal Stop</strong> (Esc)<br>software</td>
+        <td>Holds the measured position, cancels a Jane task, latches.</td>
+        <td>Reset, check the bench, Arm.</td>
+      </tr>
+      <tr>
+        <td><strong>Robot fault</strong><br>Anvil phase failed</td>
+        <td>Anvil stops the robot.</td>
+        <td>Support the arms, Deactivate, fix the cause, Activate.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="shutdown"><strong>Shut down:</strong> stop recording and wait for complete, Disarm, clear the workspace,
+    Deactivate (the arms return to rest), red switch off, then the front switch.</p>
+</section>
+
+<footer class="foot">
+  <p>Stuck? <code>openyam-portal doctor</code> only reads and names the first failed check.<br>
+    Guide: <span class="url">docs/guides/integration.md</span> in the repository<br>
+    Simulated bench: <span class="url">python -m openyam_bench.portal --mode mujoco</span></p>
+  <p>Checked 2026-12-12 against anvil-web 2.2.0. Vendor docs: <span class="url">docs.anvil.bot</span><br>
+    Source: <span class="url">tools/quickstart/</span> in couplet-physical-ai/openyam-bench</p>
+</footer>
+
+</main>
+</body>
+</html>

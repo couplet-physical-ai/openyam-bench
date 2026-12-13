@@ -1,0 +1,5 @@
+# Only the two manifest-pinned Linux builds belong in the private checkout.
+/ext/*/jane_lib.abi3.so
+!/ext/linux-aarch64/jane_lib.abi3.so
+!/seed-library/library/jane_lib.abi3.so
+!/seed-library/models/resnet18.safetensors

@@ -190,8 +190,15 @@ def _aggregate_stats(stats_list: list[dict[str, dict[str, np.ndarray]]]) -> dict
 
 # ----------------------------------------------------------------------------- video (PyAV)
 def _codec_options(vcodec: str, g: int = 2, crf: int = 30) -> dict[str, str]:
-    """lerobot ``_get_codec_options`` defaults for software encoders (g=2, crf=30)."""
+    """lerobot ``_get_codec_options`` defaults for software encoders (g=2, crf=30), plus no B-frames for x264/x265.
+
+    Episodes are appended to one video file per chunk. With B-frames a file's decode times start one frame before
+    its presentation times, except in a 1-frame file; mixing the two put the next episode on the same time as the
+    last frame (a repeated frame, or a refused mux). Without B-frames decode time equals presentation time in every
+    file, so every append lands exactly one frame after the last."""
     opts = {"g": str(g), "crf": str(crf)}
+    if vcodec in ("h264", "libx264", "hevc", "libx265"):
+        opts["bf"] = "0"
     if vcodec == "libsvtav1":
         opts["preset"] = "12"
     return opts
@@ -246,10 +253,21 @@ def _concatenate_videos(inputs: list[Path], output: Path) -> None:
             if st.type in ("video", "audio", "subtitle"):
                 smap[st.index] = dst.add_stream_from_template(template=st, opaque=True)
                 smap[st.index].time_base = st.time_base
+        last_dts: dict[int, int] = {}
         for pkt in src.demux():
-            if pkt.stream.index not in smap or pkt.dts is None:
+            i = pkt.stream.index
+            if i not in smap or pkt.dts is None:
                 continue
-            pkt.stream = smap[pkt.stream.index]
+            # A file whose first DTS equals its first PTS (a 1-frame episode: no B-frame delay) ends one tick later
+            # in decode time than the concat offset assumes, so the next file's first DTS can repeat the previous
+            # one and the muxer refuses it (EINVAL). Nudge such a DTS forward by one tick, as ffmpeg does; PTS (the
+            # frame times the episode index points at) never change.
+            if i in last_dts and pkt.dts <= last_dts[i]:
+                pkt.dts = last_dts[i] + 1
+                if pkt.pts is not None and pkt.pts < pkt.dts:
+                    pkt.pts = pkt.dts
+            last_dts[i] = pkt.dts
+            pkt.stream = smap[i]
             dst.mux(pkt)
     finally:
         src.close()
@@ -274,19 +292,28 @@ class _EpisodeVideo:
         self._samples_path = path.with_suffix(".stats.u8")
         self._samples = open(self._samples_path, "wb")
         self.frames = 0
+        self._fps = int(fps)
+
+    def _mux(self, pkt) -> None:
+        # Every packet lasts one frame. Encoders leave the duration at 0, so a 1-frame episode file had no length:
+        # the ffconcat demuxer then started the NEXT episode at the same time as that frame (EINVAL on mux, or a
+        # repeated frame at the episode boundary). With durations, every file is exactly frames / fps long.
+        if not pkt.duration and pkt.time_base:
+            pkt.duration = max(1, round(1 / (self._fps * pkt.time_base)))
+        self._c.mux(pkt)
 
     def add(self, rgb: np.ndarray) -> None:
         import av
 
         for pkt in self._s.encode(av.VideoFrame.from_ndarray(np.ascontiguousarray(rgb), format="rgb24")):
-            self._c.mux(pkt)
+            self._mux(pkt)
         self._samples.write(np.ascontiguousarray(rgb[:: self._step, :: self._step]).tobytes())
         self.frames += 1
 
     def finish(self) -> np.ndarray:
         """Flush the encoder; return the frames lerobot's ``sample_images`` would load, (k, 3, h, w)."""
         for pkt in self._s.encode():
-            self._c.mux(pkt)
+            self._mux(pkt)
         self._c.close()
         self._samples.close()
         w, h = self.size

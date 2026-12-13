@@ -32,6 +32,8 @@ WATER = dict(
     # transmits only ~8% of the water's weight to the glass (spring-scale test, sim/fluids/test_coupling.py), so we
     # use density mode, calibrated so 0.5 L resting in the pitcher weighs 0.50 kg on the scale (413 -> 0.518 kg).
     mass_density=400.0,
+    rho_phys=1000.0,                  # kg/m^3 the liquid really has; MassAPI density = mass_density * rho_phys / 1000
+    api_density=None,                 # explicit MassAPI density (spring-scale calibrated per liquid), overrides the above
     smoothing=0.8,
     aniso_scale=3.0, aniso_min=0.2, aniso_max=1.5,
     iso_grid=0.0018, iso_surface_distance=0.0016, iso_smoothing_radius=0.0036,
@@ -68,7 +70,7 @@ def physics_scene(stage, path="/World/physicsScene", hz=480):
     ps.CreateGpuMaxParticleContactsAttr(4 * 1024 * 1024)
     ps.CreateGpuMaxRigidContactCountAttr(1024 * 1024)
     ps.CreateGpuMaxRigidPatchCountAttr(256 * 1024)
-    ps.CreateGpuFoundLostPairsCapacityAttr(256 * 1024)
+    ps.CreateGpuFoundLostPairsCapacityAttr(1024 * 1024)
     ps.CreateGpuFoundLostAggregatePairsCapacityAttr(1024 * 1024)
     ps.CreateGpuTotalAggregatePairsCapacityAttr(1024 * 1024)
     ps.CreateGpuCollisionStackSizeAttr(256 * 1024 * 1024)
@@ -128,10 +130,60 @@ def glass_material(stage, path, ior=1.52, color=(0.97, 0.99, 0.985), depth=0.03,
         glass_ior=ior, glass_color=color, depth=depth, frosting_roughness=rough, thin_walled=False))
 
 
-def water_material(stage, path):
-    # IOR 1.333, faint blue-green absorption over 0.25 m like tap water in a glass.
+# liquid looks (render only). Transmission colour is reached after `depth` metres of liquid.
+LIQUID_LOOKS = {
+    "water": dict(kind="glass", ior=1.333, color=(0.82, 0.93, 0.975), depth=0.15),
+    # dyed water: deep but transparent blue, reads through the glass at any distance
+    "blue": dict(kind="glass", ior=1.333, color=(0.10, 0.42, 0.95), depth=0.02),
+    # orange juice-like amber (clear, not pulpy)
+    "amber": dict(kind="glass", ior=1.34, color=(0.98, 0.42, 0.04), depth=0.02),
+    # liquid metal: mirror, slightly blue-grey, very low roughness
+    # mercury: opaque liquid metal, no transmission; neutral silver base 0.78, near-mirror
+    "mercury": dict(kind="metal", color=(0.78, 0.78, 0.78), rough=0.03),
+}
+
+
+def water_material(stage, path, look="water"):
+    L = LIQUID_LOOKS[look]
+    if L["kind"] == "metal":
+        return pbr_material(stage, path, L["color"], rough=L["rough"], metal=1.0, specular_level=0.5)
     return mdl_material(stage, path, "OmniGlass.mdl", "OmniGlass", dict(
-        glass_ior=1.333, glass_color=(0.90, 0.965, 0.985), depth=0.25, frosting_roughness=0.0, thin_walled=False))
+        glass_ior=L["ior"], glass_color=L["color"], depth=L["depth"], frosting_roughness=0.0, thin_walled=False))
+
+
+def steel_material(stage, path):
+    """Polished chrome steel (bearing balls)."""
+    return pbr_material(stage, path, (0.78, 0.79, 0.80), rough=0.06, metal=1.0, specular_level=0.5)
+
+
+def add_balls(stage, root, centers_world, radius, mass, phys_mat=None, render_mat=None, ccd=True):
+    """Rigid steel balls: one rigid body each (sphere collider), real mass, PhysX GPU contacts."""
+    UsdGeom.Scope.Define(stage, root)
+    paths = []
+    for i, c in enumerate(np.asarray(centers_world, float)):
+        sp = UsdGeom.Sphere.Define(stage, f"{root}/b_{i:04d}")
+        sp.CreateRadiusAttr(float(radius))
+        r = float(radius)
+        sp.CreateExtentAttr([Gf.Vec3f(-r, -r, -r), Gf.Vec3f(r, r, r)])   # unauthored extent = +-1 m -> all-pairs
+        sp.AddTranslateOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Vec3d(*c.tolist()))
+        sp.AddOrientOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Quatd(1, 0, 0, 0))
+        prim = sp.GetPrim()
+        UsdPhysics.CollisionAPI.Apply(prim)
+        UsdPhysics.RigidBodyAPI.Apply(prim)
+        UsdPhysics.MassAPI.Apply(prim).CreateMassAttr(float(mass))
+        rb = PhysxSchema.PhysxRigidBodyAPI.Apply(prim)
+        rb.CreateEnableCCDAttr(bool(ccd))
+        rb.CreateSolverPositionIterationCountAttr(16)
+        rb.CreateSolverVelocityIterationCountAttr(2)
+        rb.CreateSleepThresholdAttr(0.0)
+        rb.CreateMaxDepenetrationVelocityAttr(1.0)
+        collision_offsets(prim, 0.0015, 0.0)
+        if phys_mat:
+            bind_physics_material(prim, phys_mat)
+        if render_mat:
+            bind_render_material(prim, render_mat)
+        paths.append(str(prim.GetPath()))
+    return paths
 
 
 def pbr_material(stage, path, color, rough=0.5, metal=0.0, **extra):
@@ -336,7 +388,7 @@ def add_water_particles(stage, path, system_path, points_world: np.ndarray, spac
     pts.CreateWidthsAttr(Vt.FloatArray.FromNumpy(np.full(len(points_world), spacing, np.float32)))
     pts.CreateVelocitiesAttr(Vt.Vec3fArray.FromNumpy(np.zeros_like(points_world, dtype=np.float32)))
     particleUtils.configure_particle_set(pts.GetPrim(), Sdf.Path(system_path), True, True, 0, 0.0,
-                                         WATER["mass_density"])
+                                         WATER["api_density"] or WATER["mass_density"] * WATER["rho_phys"] / 1000.0)
     return pts
 
 

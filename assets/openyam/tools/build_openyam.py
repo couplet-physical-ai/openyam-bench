@@ -34,6 +34,9 @@ import trimesh
 import yaml
 from trimesh.transformations import euler_matrix
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import strip_logo  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 ASSET = HERE.parent  # assets/openyam
 REPO = ASSET.parent.parent
@@ -274,6 +277,7 @@ def main():
     for dst, mname in men_names.items():
         m = trimesh.util.concatenate(body_geoms[mname])
         vis = decimate(m, 16000)
+        vis.vertices, _n_logo = strip_logo.strip(vis.vertices, dst)   # no vendor wordmark on Exowatt's Anvil arms
         vis.export(vis_dir / f"{dst}.obj")
         hulls = convex_parts(decimate(m, 6000), max_hulls=arm["collision_hulls"]["value"].get(dst, 6), threshold=0.05)
         cols = []

@@ -35,6 +35,19 @@ ap.add_argument("--water", default="{}", help="JSON overrides for usdbuild.WATER
 ap.add_argument("--gain_scale", type=float, default=1.0, help="x Anvil MIT gains")
 ap.add_argument("--grip_ff", type=float, default=30.0, help="N squeeze feed-forward per finger")
 ap.add_argument("--no_water", action="store_true")
+ap.add_argument("--liquid", default="water", choices=["water", "mercury"], help="physics preset of the liquid")
+ap.add_argument("--fill_ml", type=float, default=500.0, help="liquid volume in the pitcher at the start")
+ap.add_argument("--balls", type=int, default=0, help="pour N rigid steel balls instead of a liquid")
+ap.add_argument("--ball_d", type=float, default=0.006)
+ap.add_argument("--ball_rho", type=float, default=7850.0)
+ap.add_argument("--cpu_dynamics", action="store_true",
+                help="CPU PhysX (balls: GPU sphere-vs-SDF contacts blow up in PhysX 110.3; CPU SDF contacts are stable)")
+ap.add_argument("--cup_on_table", action="store_true",
+                help="left arm moves the tumbler under the spout and steadies it ON the table (heavy pours)")
+ap.add_argument("--shake_deg", type=float, default=0.0, help="tilt oscillation amplitude while dwelling (granular pours)")
+ap.add_argument("--shake_hz", type=float, default=2.5)
+ap.add_argument("--ball_mu", type=float, default=0.15, help="steel friction (ball-ball and ball-glass, static=dynamic)")
+ap.add_argument("--dwell", type=float, default=0.0, help="s to hold at max tilt before tilting back")
 ap.add_argument("--stop_after", default="", help="stop after this phase name (debug)")
 args = ap.parse_args()
 
@@ -56,7 +69,19 @@ from openyam_bench.control.trajectory import min_jerk  # noqa: E402
 from sim.demos import arm_proxy, pour_plan as pp  # noqa: E402
 from sim.fluids import geom, pour_setup as ps, usdbuild as ub  # noqa: E402
 
+# liquid physics presets (PBD). Mercury: 13.534 g/mL exactly, strong cohesion/surface tension, low viscosity,
+# no adhesion to glass. Water: the calibrated defaults in usdbuild.WATER.
+LIQUID_PRESETS = dict(
+    water={},
+    # PBD weight transfer to the glass is not linear in particle mass: MassAPI density 5414 (= 400 x 13.534) weighed
+    # 3.09 kg for 100 mL on the spring scale; 2000 -> 1.150, 2364 -> 1.370 kg, so 2336 -> 1.353 kg (test_coupling.py).
+    mercury=dict(rho_phys=13534.0, api_density=2336.0, viscosity=0.002, cohesion=0.12, surface_tension=0.05, adhesion=0.0, friction=0.02,
+                 vorticity=0.2),
+)
+ub.WATER.update(LIQUID_PRESETS[args.liquid])
 ub.WATER.update(json.loads(args.water))
+ap2 = dict(ccd=os.environ.get("YAM_BALL_CCD", "0") == "1", mu=args.ball_mu)
+BALLS = dict(n=args.balls, d=args.ball_d, rho=args.ball_rho, **ap2) if args.balls > 0 else None
 os.makedirs(os.path.join(args.out, "frames"), exist_ok=True)
 
 # ------------------------------------------------------------------------------------------ layout
@@ -69,7 +94,7 @@ if args.arms == "asset":
     X_OBJ = float(os.environ.get("YAM_POUR_X", "0.50"))
     PITCHER0 = np.array([X_OBJ, LAYOUT["pitcher"][1], LAYOUT["pitcher"][2] + 0.0005])
     CUP0 = np.array([X_OBJ, LAYOUT["cup"][1], LAYOUT["cup"][2] + 0.0005])
-    CUP_HOLD = np.array([X_OBJ + 0.02, 0.05, LAYOUT["cup"][2] + 0.055])
+    CUP_HOLD = np.array([X_OBJ + 0.02, 0.05, LAYOUT["cup"][2] + (0.0015 if args.cup_on_table else 0.055)])
     FS = -1.0                                                   # finger-axis sign that keeps joint6 near 0
     pp.GRASP_DEPTH = 0.0          # twin v2: hand_tcp sits mid-pad (fingertips 23 mm further), grasp feature at the TCP
 else:
@@ -85,7 +110,13 @@ ctx = omni.usd.get_context()
 ctx.new_stage()
 stage = ctx.get_stage()
 info = ps.build(stage, render_only=False, pitcher_kinematic=False, studio=False,
-                cup_pos=tuple(CUP0), pitcher_pos=tuple(PITCHER0), pitcher_quat=PITCHER_Q)
+                cup_pos=tuple(CUP0), pitcher_pos=tuple(PITCHER0), pitcher_quat=PITCHER_Q,
+                fill_ml=args.fill_ml, balls=BALLS)
+if args.cpu_dynamics:
+    _sc = PhysxSchema.PhysxSceneAPI(stage.GetPrimAtPath(ps.PATHS["scene"]))
+    _sc.GetEnableGPUDynamicsAttr().Set(False)
+    _sc.GetBroadphaseTypeAttr().Set("MBP")
+    print("CPU dynamics", flush=True)
 if args.no_water:
     stage.RemovePrim(ps.PATHS["fluid"])
     stage.RemovePrim(ps.PATHS["particles"])
@@ -174,7 +205,7 @@ for side, A in ARMS.items():
     av.set_dof_velocities(np.zeros_like(q0), ii)
     av.set_dof_position_targets(q0, ii)
 
-M_PART = ub.WATER["density"] * ub.fluid_spacing() ** 3
+M_PART = info["ball_mass"] if BALLS else ub.WATER["rho_phys"] * ub.fluid_spacing() ** 3
 ANVIL_GRIP_FF = 45.7          # N on finger_joint1 (0.8 N*m default Anvil gripper torque through the 19.24 mm pinion... per yam-model)
 
 
@@ -280,6 +311,18 @@ class Ctl:
                 continue
             break
         return self.q, self.dq
+
+
+BALL_VIEW = sv.create_rigid_body_view(ps.PATHS["balls"] + "/b_*") if BALLS else None
+if BALL_VIEW is not None:
+    print("BALLS", BALL_VIEW.count, "x", round(info["ball_mass"] * 1000, 4), "g =", round(info["balls_mass"], 4), "kg", flush=True)
+
+
+def items():
+    """Positions of what is being poured: PBD particles or ball centres."""
+    if BALL_VIEW is not None:
+        return np.asarray(BALL_VIEW.get_transforms(), np.float32)[:, :3]
+    return ps.particles(stage)
 
 
 STATE = dict(cup_ml=0.0, pitcher_ml=0.0, pour_done=False, pour_started=False, cup_held=False, pitcher_back=False)
@@ -390,6 +433,7 @@ class Pour:
 
     def start(self, c, t):
         self.t0, self.tl = t, t
+        self.t_max = None
 
     def step(self, c, t):
         dt = t - self.tl
@@ -398,7 +442,14 @@ class Pour:
         self.w = min(rate, self.w + rate / 0.6 * dt)
         self.phi = min(math.radians(args.max_tilt), self.phi + self.w * dt)
         q = c.ik(pp.pitcher_about_spout(self.S, self.phi) @ self.Hinv)
-        fin = STATE["cup_ml"] >= args.target_ml or (self.phi >= math.radians(args.max_tilt) - 1e-6 and t - self.t0 > 2.5)
+        at_max = self.phi >= math.radians(args.max_tilt) - 1e-6
+        if at_max and self.t_max is None:
+            self.t_max = t
+        if at_max and args.shake_deg > 0:
+            ramp = min(1.0, (t - self.t_max) / 0.5)
+            phi_s = self.phi + ramp * math.radians(args.shake_deg) * math.sin(2 * math.pi * args.shake_hz * (t - self.t_max))
+            q = c.ik(pp.pitcher_about_spout(self.S, phi_s) @ self.Hinv)
+        fin = STATE["cup_ml"] >= args.target_ml or (at_max and t - self.t0 > 2.5 and t - self.t_max >= args.dwell)
         return q, None, fin
 
 
@@ -534,9 +585,9 @@ sub = args.hz // args.fps
 ctrl_every = args.hz // args.ctrl_hz
 t, step, frame = DT, 1, 0
 wall0 = time.time()
-ml_pp = ub.fluid_spacing() ** 3 * 1e6
+ml_pp = 1.0 if BALLS else ub.fluid_spacing() ** 3 * 1e6      # unit per item: mL per particle, or 1 ball
 curve = []
-has_water = not args.no_water
+has_water = (not args.no_water) or BALLS is not None
 cmd = {s: (pp.HOME.copy(), np.zeros(6)) for s in CTL}
 prev = {s: (pp.HOME.copy(), np.zeros(6)) for s in CTL}
 link_names = {s: ARMS[s]["links"] for s in ARMS}
@@ -544,7 +595,7 @@ track_err = {s: [] for s in ARMS}
 while t < args.max_t and not STOP[0]:
     if step % ctrl_every == 0 or step == 1:
         if has_water:
-            PARTS = ps.particles(stage)
+            PARTS = items()
         for s, c in CTL.items():
             prev[s] = cmd[s]
             cmd[s] = c.tick(t, ctrl_every * DT)
@@ -555,13 +606,13 @@ while t < args.max_t and not STOP[0]:
     t += DT
     step += 1
     if step % sub == 0:
-        P = ps.particles(stage) if has_water else np.zeros((0, 3), np.float32)
+        P = items() if has_water else np.zeros((0, 3), np.float32)
         cpos, cq = ps.world_pose(stage, ps.PATHS["cup"])
         ppos, pq = ps.world_pose(stage, ps.PATHS["pitcher"])
         if has_water:
             STATE["cup_ml"] = ps.count_in_vessel(P, cpos, cq, geom.cup_spec()) * ml_pp
             STATE["pitcher_ml"] = ps.count_in_vessel(P, ppos, pq, geom.pitcher_spec()[0]) * ml_pp
-            iv, ifc = ps.iso_mesh(stage)
+            iv, ifc = ps.iso_mesh(stage) if not BALLS else (np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32))
         else:
             iv, ifc = np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32)
         rec = dict(t=t, P=P.astype(np.float32), iso_v=iv, iso_f=ifc, pitcher_pos=np.array(ppos), pitcher_quat=np.array(pq),
@@ -574,7 +625,7 @@ while t < args.max_t and not STOP[0]:
             e = np.linalg.norm(tcp_world(A, qm)[:3, 3] - tcp_world(A, cmd[s][0])[:3, 3])
             track_err[s].append(float(e))
         np.savez_compressed(os.path.join(args.out, "frames", f"f_{frame:05d}.npz"), **rec)
-        spill = int((P[:, 2] < pp.TABLE_Z + 0.006).sum()) if has_water else 0
+        spill = int((P[:, 2] < pp.TABLE_Z + (0.0045 if BALLS else 0.006)).sum()) if has_water else 0
         curve.append(dict(f=frame, t=round(t, 4), right=CTL["right"].phase, left=CTL["left"].phase,
                           cup_ml=round(STATE["cup_ml"], 1), pitcher_ml=round(STATE["pitcher_ml"], 1),
                           spill_ml=round(spill * ml_pp, 1), err_r_mm=round(track_err["right"][-1] * 1000, 2),
@@ -585,7 +636,8 @@ while t < args.max_t and not STOP[0]:
     if all(c.done for c in CTL.values()):
         break
 
-man = dict(kind="bimanual_pour", fps=args.fps, hz=args.hz, n_frames=frame, info=info, args=vars(args), water=ub.WATER,
+man = dict(kind="bimanual_pour", material=("balls" if BALLS else args.liquid), unit=("balls" if BALLS else "mL"),
+           balls=BALLS, ball_radius=(0.5 * args.ball_d if BALLS else None), fps=args.fps, hz=args.hz, n_frames=frame, info=info, args=vars(args), water=ub.WATER,
            phases=PHASES, curve=curve, links=link_names, arms=args.arms,
            link_rel={s: ARMS[s]["link_rel"] for s in ARMS}, arm_roots={s: ARMS[s]["root"] for s in ARMS},
            dof={s: ARMS[s]["dof"] for s in ARMS}, link_paths={s: ARMS[s]["link_paths"] for s in ARMS},

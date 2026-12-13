@@ -6,13 +6,15 @@ let openyam_cell = {
 }
 
 # Kit numbers that are NOT in URDF: lift base, Devbox, Quest 3S, camera module
-# (copied from specs/openyam.yaml with their confidence; the kit USDs land under assets/kit/usd).
+# (copied from specs/openyam.yaml with their confidence; the detailed kit USDs in assets/kit/usd (5dfa586)
+# are not used here, these stay primitive shapes).
 #
 # The arm, gripper, wrist camera and bracket are GENERATED from assets/openyam/urdf + specs/openyam.yaml
-# (openyam.gen.orb, bracket.gen.orb; `orb/tools/regen.sh`): their kinematics, inertials and meshes
-# carry the sources and confidence of specs/openyam.yaml (i2RT YAM v1 lineage + Anvil names/gains +
-# Anvil gripper CAD). The bracket itself is PROVISIONAL there (frame 0.80 x 0.30 m, arm bases at
-# (-0.11, +-0.305, 0.04) m, camera bar 0.70 m: "PROVISIONAL until kit-dims photo measurement").
+# (openyam.gen.orb, bracket.gen.orb, bracket_variants.gen.orb; `orb/tools/regen.sh`): their kinematics,
+# inertials and meshes carry the sources and confidence of specs/openyam.yaml (twin v2: Anvil SDK OpenYAM v2
+# frames and inertials, Menagerie meshes, Anvil gripper CAD). The default bracket is Anvil's middle bracket
+# (SDK numbers: arm bases at (0.07974, +0.3055 / -0.3045, 0.04001) m, pole camera at (0.1441, 0, 0.7248) m);
+# frame_with_handles is measured-from-photo.
 #
 # The lift base numbers are Anvil's (official); Devbox size is measured-from-photo; Quest 3S and the
 # box shapes standing in for each are PROVISIONAL. NO LIMITS (CONTRACT): nothing here is a joint limit.

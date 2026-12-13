@@ -23,7 +23,6 @@ def Xform "World" (
         custom uniform token physxScene:broadphaseType = "GPU"
         custom bool physxScene:enableCCD = 1
         custom bool physxScene:enableEnhancedDeterminism = 0
-        custom bool physxScene:enableExternalForcesEveryIteration = 1
         custom bool physxScene:enableGPUDynamics = 1
         custom bool physxScene:enableStabilization = 0
         custom uniform token physxScene:frictionType = "patch"

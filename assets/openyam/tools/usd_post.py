@@ -45,112 +45,13 @@ SPEC = yaml.safe_load((REPO / "specs/openyam.yaml").read_text())
 DEG = math.pi / 180.0
 ARM_JOINTS = ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"]
 
-# visual look (UsdPreviewSurface): black anodized aluminium + matte printed shells, bead-blasted rails
-LOOKS = {
-    "arm_black": dict(diffuse=(0.022, 0.022, 0.024), metallic=0.35, roughness=0.42),
-    "gripper_body": dict(diffuse=(0.020, 0.020, 0.022), metallic=0.4, roughness=0.38),
-    "printed_black": dict(diffuse=(0.028, 0.028, 0.028), metallic=0.0, roughness=0.82),
-    "aluminium_bead_blasted": dict(diffuse=(0.62, 0.63, 0.65), metallic=1.0, roughness=0.36),
-    "camera_silver": dict(diffuse=(0.70, 0.71, 0.73), metallic=1.0, roughness=0.30),
-    "lens_black": dict(diffuse=(0.005, 0.005, 0.006), metallic=0.0, roughness=0.08),
-}
+# visual looks (UsdPreviewSurface): black anodized aluminium + matte printed shells, bead-blasted rails
+sys.path.insert(0, str(HERE))
+from looks import LOOKS  # noqa: E402
 
 
 def log(*a):
     print("[usd_post]", *a, flush=True)
-
-
-# ---- faithful convex cooking (L12 world change, jane-hegemon jh-l12-cookfix; why and the read-backs: tools/cook_split.py)
-# Every convex-hull collider is authored x100 about its points' centroid with a 1/100 scale op; a dense hull that still
-# cooks short of its authored volume at x100 (PhysX keeps <= 64 polygons per hull) is first split by planes into convex
-# pieces that tile it exactly, the depth per hull read from build/cook_split.json (tools/cook_split_probe.py writes it
-# from PhysX read-backs). Mass properties are authored per link (MassAPI) and contact / rest offsets act in world
-# units, so neither moves. Geometry only: no limit, clamp or tuning.
-sys.path.insert(0, str(HERE))
-from cook_split import COOK_SCALE, hull_triangles, split_depth, x100  # noqa: E402
-
-COOK_SPLIT = ASSET / "build/cook_split.json"
-
-
-def _hull_key(name: str) -> str:
-    """Hull key without the arm prefix: follower_l_link3_c4 -> link3_c4 (left / right / single arm share the meshes)."""
-    for pre in ("follower_l_", "follower_r_"):
-        if name.startswith(pre):
-            return name[len(pre):]
-    return name
-
-
-def split_dense_hulls(st: Usd.Stage, root_path: str) -> list[tuple[str, int]]:
-    """Every convex-hull collider listed in build/cook_split.json "depth" becomes its 2**depth pieces (split_depth):
-    the prim keeps piece 0 (same name, same attributes), siblings <name>_s1.. are copies of its spec holding the other
-    pieces. Run BEFORE the collision tuning and faithful_cooking."""
-    import json
-
-    table = json.loads(COOK_SPLIT.read_text()) if COOK_SPLIT.exists() else {}
-    depth = table.get("depth", {})
-    from cook_check import table_status  # noqa: PLC0415
-    done = []
-    lay = st.GetEditTarget().GetLayer()
-    for p in list(Usd.PrimRange(st.GetPrimAtPath(root_path))):
-        if not (p.IsA(UsdGeom.Mesh) and p.HasAPI(UsdPhysics.CollisionAPI)):
-            continue
-        why = table_status(_hull_key(p.GetName()), table, ASSET)
-        if why:   # never silent: x100 only, split depth unverified; tools/cook_check.py fails it if it may cook short
-            log(f"WARNING {p.GetName()}: {why}; split depth 0 assumed, re-run tools/cook_split_probe.py (Isaac); "
-                "tools/cook_check.py judges it with its predictor until then")
-        d = int(depth.get(_hull_key(p.GetName()), 0))
-        if d <= 0:
-            continue
-        appx = p.GetAttribute("physics:approximation")
-        assert appx and appx.Get() == "convexHull", p.GetPath()
-        pieces = split_depth(np.array(UsdGeom.Mesh(p).GetPointsAttr().Get(), dtype=np.float64), d)
-        for k, Q in enumerate(pieces):
-            if k == 0:
-                q = p
-            else:
-                dst = p.GetPath().GetParentPath().AppendChild(f"{p.GetName()}_s{k}")
-                assert Sdf.CopySpec(lay, p.GetPath(), lay, dst), dst
-                q = st.GetPrimAtPath(dst)
-            V, tris = hull_triangles(Q)
-            m = UsdGeom.Mesh(q)
-            m.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(V.astype(np.float32)))
-            m.GetFaceVertexCountsAttr().Set(Vt.IntArray([3] * (len(tris) // 3)))
-            m.GetFaceVertexIndicesAttr().Set(Vt.IntArray(tris))
-            m.CreateExtentAttr().Set([Gf.Vec3f(*[float(v) for v in V.min(axis=0)]), Gf.Vec3f(*[float(v) for v in V.max(axis=0)])])
-            for nm in ("normals", "primvars:normals", "primvars:st"):
-                if q.GetAttribute(nm) and q.GetAttribute(nm).HasAuthoredValue():
-                    q.RemoveProperty(nm)
-            q.SetCustomDataByKey("openyam:split", f"piece {k} of {len(pieces)} of {p.GetName()}: the authored hull cut by planes "
-                                                  "(PhysX cooks <= 64 polygons per hull; build/cook_split.json)")
-        done.append((str(p.GetPath()), len(pieces)))
-    return done
-
-
-def faithful_cooking(st: Usd.Stage, root_path: str) -> list[str]:
-    """Every convex-hull collider mesh under root_path: points (p - c) * COOK_SCALE about their centroid c, plus the
-    ops translate(c) . scale(1 / COOK_SCALE) appended after the prim's own ops (same authored shape at the same place),
-    extent updated, customData openyam:cook recorded."""
-    done = []
-    for p in Usd.PrimRange(st.GetPrimAtPath(root_path)):
-        if not (p.IsA(UsdGeom.Mesh) and p.HasAPI(UsdPhysics.CollisionAPI)):
-            continue
-        appx = p.GetAttribute("physics:approximation")
-        if not appx or appx.Get() != "convexHull":
-            raise SystemExit(f"faithful_cooking: {p.GetPath()} is not a convexHull collider ({appx.Get() if appx else None})")
-        xf = UsdGeom.Xformable(p)
-        if any(op.GetOpName().endswith((":cookCentroid", ":cookScale")) for op in xf.GetOrderedXformOps()):
-            raise SystemExit(f"faithful_cooking: {p.GetPath()} is already authored x{COOK_SCALE:g}")
-        m = UsdGeom.Mesh(p)
-        c, q = x100(np.array(m.GetPointsAttr().Get(), dtype=np.float64))
-        m.GetPointsAttr().Set(Vt.Vec3fArray.FromNumpy(q))
-        m.CreateExtentAttr().Set([Gf.Vec3f(*[float(v) for v in q.min(axis=0)]), Gf.Vec3f(*[float(v) for v in q.max(axis=0)])])
-        xf.AddTranslateOp(UsdGeom.XformOp.PrecisionDouble, "cookCentroid").Set(Gf.Vec3d(*[float(v) for v in c]))
-        xf.AddScaleOp(UsdGeom.XformOp.PrecisionDouble, "cookScale").Set(Gf.Vec3d(*([1.0 / COOK_SCALE] * 3)))
-        p.SetCustomDataByKey("openyam:cook", f"points x{COOK_SCALE:g} about their centroid + scale op 1/{COOK_SCALE:g}: PhysX "
-                                             "cooks the hull at 100x size, so its absolute ~0.7 mm plane tolerance does not "
-                                             "shrink the piece (faithful convex cooking, L12)")
-        done.append(str(p.GetPath()))
-    return done
 
 
 def flatten_import(top: Path) -> Sdf.Layer:
@@ -289,8 +190,6 @@ def post_arm(layer: Sdf.Layer, root: str, prefix: str) -> Usd.Stage:
         for m_ in (pad, metal):
             pm = PhysxSchema.PhysxMaterialAPI.Apply(m_.GetPrim())
             pm.CreateFrictionCombineModeAttr("max" if m_ is pad else "average")
-    splits = split_dense_hulls(st, f"/{root}")
-    log(root, "split", len(splits), "dense hulls into", sum(n for _, n in splits), "pieces")
     n_col = 0
     for p in Usd.PrimRange(rp):
         if p.HasAPI(UsdPhysics.CollisionAPI):
@@ -307,9 +206,6 @@ def post_arm(layer: Sdf.Layer, root: str, prefix: str) -> Usd.Stage:
     # fingers never collide with each other (they interleave when closed; pads meet at q = 0)
     lf, rf = find(st, root, prefix + "left_finger"), find(st, root, prefix + "right_finger")
     UsdPhysics.FilteredPairsAPI.Apply(lf).CreateFilteredPairsRel().SetTargets([rf.GetPath()])
-    cooked = faithful_cooking(st, f"/{root}")
-    assert len(cooked) == n_col, (len(cooked), n_col)
-    log(root, "faithful cooking x%g:" % COOK_SCALE, len(cooked), "convex hulls")
 
     # ---- visual looks
     for p in Usd.PrimRange(rp):
@@ -567,7 +463,6 @@ def build_bimanual(usd_dir: Path):
                 c = _mesh_prim(st, f"{geo}/collision_{k}", trimesh.load(ASSET / "meshes/collision" / fn, force="mesh"), guide=True)
                 UsdPhysics.CollisionAPI.Apply(c.GetPrim())
                 UsdPhysics.MeshCollisionAPI.Apply(c.GetPrim()).CreateApproximationAttr("convexHull")
-            log("bracket", var, "faithful cooking x%g:" % COOK_SCALE, len(faithful_cooking(st, geo)), "convex hulls")
             q = Rot.from_euler("xyz", V["cam_rpy"]).as_quat()  # URDF rpy = fixed-axis xyz
             mp = st.GetPrimAtPath(mount.GetPath())
             mp.CreateAttribute("xformOp:translate", Sdf.ValueTypeNames.Double3).Set(Gf.Vec3d(*V["cam_xyz"]))

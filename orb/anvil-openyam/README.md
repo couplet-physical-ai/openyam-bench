@@ -10,7 +10,8 @@ Kit** (OY1-SPARES). Source of truth:
 > `assets/openyam/urdf` + `specs/openyam.yaml` (`openyam.gen.orb`, `bracket.gen.orb`,
 > `meshes/openyam/`; licences in `meshes/openyam/LICENSE`): Anvil's own OpenYAM v2 frames and
 > inertials (Anvil SDK), Menagerie i2rt_yam meshes, Anvil gripper CAD, Anvil names and gains. Lift base dimensions are Anvil's (official), Devbox size photo-measured; **provisional:**
-> the box shapes standing in for lift base/Devbox/Quest 3S (until assets/kit/usd lands) and the props.
+> the box shapes standing in for lift base/Devbox/Quest 3S (openyam-bench's detailed kit USDs in
+> `assets/kit/usd` are not used by this library yet) and the props.
 
 ## Use it
 

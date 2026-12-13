@@ -1,5 +1,7 @@
 # openyam_bench API reference
 
+See also: [Control overview](reference/control.md), the map of the stack (modules, backends, tests, what is verified).
+
 One interface for the Anvil OpenYAM bimanual bench: the Isaac Sim digital twin, an in-process
 stand-in, and the real robot. Code written against one runs on the others unchanged.
 Start with [quickstart.md](quickstart.md). For what the real Anvil stack exposes (with
@@ -52,7 +54,7 @@ abench = await yam.connect_async(target=None, *, state_hz=100.0, timeout=15.0)  
 | `"gpu-box"`, `"host:8765"` | a running `yam serve`. Bare names fall back to an SSH tunnel if the port is closed |
 | `"ws://host:8765"` | direct WebSocket |
 | `"ssh://gpu-box[:port]"` | always tunnel over SSH (`BatchMode`, your SSH config) |
-| `"anvil://<devbox-ip>[:9090]"` | the real robot: an in-process server on the `AnvilBackend` |
+| `"anvil://<devbox-ip>[:9090]"` | the real robot on Anvil's legacy ROS 2 software: an in-process server on the `AnvilBackend` (rosbridge). For the current software (Anvil web app, port 8026) use the portal, see [Bring up the real bench](guides/integration.md) |
 
 `Bench` and `AsyncBench` have the same surface. Every blocking method has an `async`
 twin. Both are context managers (`with yam.connect(...) as bench:`). A background state
@@ -68,21 +70,25 @@ trip. Call `bench.refresh()` for a fresh read.
   link of bimanual URDF. +X points toward the workspace, +Y robot-left, Z up.
   Anvil publishes `/ee_pose_*` and `/commanded_ee_*` in a frame named `world`; whether that
   equals `robot_mount` on the Devbox is an open question for Anvil. In the twin,
-  `bench.description.stage_from_world` gives where `world` sits in the USD stage (currently
-  `(0, 0, 0.9)`).
+  `bench.description.stage_from_world` gives where `world` sits in the USD stage. The Isaac
+  backend computes it at start from the world matrix of `/World/Bench/bracket`
+  (`_init_frame` in `openyam_bench/server/isaac.py`). With the current stage (lift at 0.842 m,
+  bracket at the mount) that is `[0, 0, 0.842, 0, 0, 0, 1]`, as recorded by the twin v2 Praxis runs
+  (twin v1 gave `(0, 0, 0.9)`). The mock leaves it `None`.
 - No geometry is typed into the SDK. Arm bases, TCP, camera frames, the homing path, gains
   and gripper constants are derived from `specs/openyam.yaml` and URDFs
   (`assets/openyam/urdf/openyam_bimanual.urdf`, `openyam.urdf`) by `openyam_bench.specs`.
   Outside a repo checkout the bundled snapshot (`openyam_bench/models/openyam_bench.json`)
   is used. `yam specs` prints the values and where they came from; `yam specs --sync`
   refreshes the snapshot after the twin changes (`tests/test_specs.py` fails
-  while it is stale). The table below is twin v2 (b67b39f in the private history):
+  while it is stale). The table below is twin v2 (yam-model b67b39f; the snapshot was re-synced to 2ddb69c, frames
+  unchanged):
 
   | Frame | Value |
   |---|---|
   | arm bases `follower_{l,r}_link0` (top of the 10 mm base plate) | `(0.07974, 0.3055, 0.04001)` and `(0.07974, -0.3045, 0.04001)` in `world`; the Isaac backend reads them from the stage |
   | `hand` | `link6` + `(0, 0, 0.05)`, rpy `(0, 0, π/2)` |
-  | TCP `follower_{l,r}_hand_tcp` | 0.08 m along hand +Z. At Anvil's ready pose it is at `(0.272, 0, 0.364)` in `link0`, `(0.352, ±0.305, 0.404)` in `world` |
+  | TCP `follower_{l,r}_hand_tcp` | 0.08 m along hand +Z. At Anvil's ready pose it is at `(0.272, 0, 0.364)` in `link0`, `(0.352, 0.3055, 0.404)` (left) and `(0.352, -0.3045, 0.404)` (right) in `world` |
   | wrist camera optical | `(0.074, 0.001, 0.009)` in `hand` (Anvil's `wrist_cam` frame) |
   | top camera optical (bracket pole) | `(0.1441, 0, 0.7248)` in `world`, looking forward and 60° down |
 - `Pose(position, quat)`: quaternions are `[x, y, z, w]`. Wire form is
@@ -124,7 +130,7 @@ trip. Call `bench.refresh()` for a fresh read.
 | `joint_names`, `description`, `base`, `chain` | `joint1..joint6`, `ArmDescription`, `link0` pose in `world`, local kinematic `Chain` |
 | `move_joints(q, *, duration=None, speed=None, accel=None, wait=True)` | min-jerk joint move. `duration` is used exactly as given. Otherwise it is timed from nominal `speed` (rad/s) and `accel` (rad/s²). These are planning parameters, not limits |
 | `move_to(pose, *, frame="world", linear=False, duration=None, speed=None, lin_speed=None, wait=True)` | TCP move with server-side IK. `linear=True` gives a straight Cartesian line. `frame="base"` means `link0` |
-| `move_by(dx=0, dy=0, dz=0, *, droll=0, dpitch=0, dyaw=0, tool=False, ...)` | relative TCP move along world axes, or tool axes with `tool=True` |
+| `move_by(dx=0, dy=0, dz=0, *, droll=0, dpitch=0, dyaw=0, tool=False, linear=True, ...)` | relative TCP move along world axes, or tool axes with `tool=True`; a straight Cartesian line unless `linear=False`. Starts from the current `tcp` |
 | `follow(trajectory, *, wait=True, approach=False)` | execute a `Trajectory` exactly as given. `approach=True` prepends a lead-in move |
 | `servo(q)` | stream a joint target, applied as sent at the next control tick (for teleop and policies, 30–500 Hz) |
 | `servo_to(pose, *, frame="world")` | stream a TCP target. The server solves IK near the current configuration. Returns the solution |
@@ -145,7 +151,7 @@ continuous.
 ## Gripper
 
 `bench.left.gripper`, `bench.right.gripper`. Values are Anvil's `finger_joint1` command:
--0.003 = closed with squeeze, 0.05 = open, mechanical travel 0..0.055 per finger.
+-0.003 = closed with squeeze, 0.05 = open. Travel is 0..0.05 m per finger in Anvil's SDK (100 mm opening); Anvil's docs say 110 mm.
 
 | Member | Description |
 |---|---|
@@ -206,7 +212,7 @@ cam = bench.cameras.add("praxis_wrist", mount="follower_r_hand",
 ## World
 
 Sim only. Props live under `/World/Props`. Poses are in `world`. Note that the table top is
-at z = -0.15 in `world` (stage z 0.75), x 0.17..0.92, y -0.6..0.6.
+at z = -0.092 in `world` (stage z 0.75, `world` at stage z 0.842), x 0.17..0.92, y -0.6..0.6.
 
 | Method | Description |
 |---|---|
@@ -218,7 +224,7 @@ at z = -0.15 in `world` (stage z 0.75), x 0.17..0.92, y -0.6..0.6.
 | `bench.world.fluid(container)` | Isaac with the pour demo's fluid scene: `{"container", "inside", "ml", "total_ml", "fraction"}` for task success |
 
 ```python
-bench.world.spawn("cube", size=(0.04, 0.04, 0.04), pose=(0.40, 0.0, -0.13, 0, 0, 0, 1), mass=0.05)
+bench.world.spawn("cube", size=(0.04, 0.04, 0.04), pose=(0.40, 0.0, -0.07, 0, 0, 0, 1), mass=0.05)
 ```
 
 ## Simulation clock
@@ -280,10 +286,12 @@ with bench.recording(root, task="pour water"): ...
   `<mcap_root or root>/<session>/<NNNN>/`. It contains `/joint_states` (every control tick),
   both command topics, `/ee_pose_*`, and the cameras as JPEG `CompressedImage`, with rosbridge
   metadata. `format="both"` writes both.
-- Verified on 2026-11-11: an Isaac-recorded MCAP session passes Anvil's `mcap-valid`. Run
-  through Anvil's own `mcap-convert` (lerobot 0.5.1), it produces the same dataset as the
+- Reported on 2026-11-11 by the thread that wrote this page (commit `a409030`); no log or artifact of the run is in
+  the repo. An Isaac-recorded MCAP session passes Anvil's `mcap-valid`. Run through Anvil's own `mcap-convert` (lerobot 0.5.1), it produces the same dataset as the
   direct LeRobot output: identical features, 207/207 frames, state difference 0.0. Datasets
-  load with `lerobot.datasets.LeRobotDataset`.
+  load with `lerobot.datasets.LeRobotDataset`. The automated version of this check
+  (`test_anvil_mcap_convert_equivalence`, on the mock) runs only where Anvil's converter is
+  installed at `/tmp/yam-api-research/anvil/convenv`; elsewhere, CI included, it is skipped.
 - CLI: `yam record ROOT --task "..." --seconds 20 -t <target>`. To replay an episode's
   actions: `yam replay DATASET --episode N`.
 
@@ -332,7 +340,7 @@ stats = runner.run(seconds=60)      # or steps=N; -> {"steps", "inferences", "in
 |---|---|
 | Keyboard | `yam teleop keyboard -t <target>`. 1/2/b selects left/right/both. w/s, a/d, q/e move x, y, z. i/k, j/l, u/o change pitch, yaw, roll. Space toggles the gripper, h homes, [ ] halve/double the step. Works in a plain terminal |
 | SpaceMouse | `yam teleop spacemouse --arm left -t <target>` (`pip install openyam-bench[teleop]`, HID access). Push the cap away = TCP +x. Left button toggles the gripper, right button switches arm |
-| Quest 3S | open `http://<server>:8765/teleop` in the Quest Browser and press Enter VR. WebXR needs a secure context: use `adb reverse tcp:8765 tcp:8765`, then `http://localhost:8765/teleop`. Grip = clutch (the TCP mirrors controller motion while held), trigger = gripper (analog), A/B = start/stop recording, Y = home. Op `teleop.quest`, status `teleop.status` |
+| Quest 3S | open `http://<server>:8765/teleop` in the Quest Browser and press Enter VR (`yam teleop quest` prints these steps). WebXR needs a secure context: use `adb reverse tcp:8765 tcp:8765`, then `http://localhost:8765/teleop`. Grip = clutch (the TCP mirrors controller motion while held), trigger = gripper (analog), A/B = start/stop recording (only when the server runs with `--record-root DIR`), Y = home. Op `teleop.quest`, status `teleop.status`. A plugin of `yam serve`; not loaded by the in-process `mock://` and `anvil://` servers |
 
 Anvil's own Quest app protocol is not public, so the Quest path is our WebXR page with
 Anvil's button semantics. Teleop targets are not bounded (NO LIMITS).
@@ -357,13 +365,16 @@ use them directly.
 ## Server and CLI
 
 ```
-yam serve [--backend isaac|mock|anvil] [--port 8765] [--mode realtime|fast|paused]
+yam [-v] serve [--backend isaac|mock|anvil] [--host 0.0.0.0] [--port 8765] [--mode realtime|fast|paused]
           [--stage USD] [--robot auto|openyam|standin] [--physics-hz 240] [--device cpu|cuda:0]
           [--gain-scale 1.0] [--gravity ff|off|none] [--gui] [--rosbridge-port 9090] [--ros2]
           [--no-teleop] [--record-root DIR] [--devbox HOST --devbox-port 9090]
-yam status | home [--path|--dehome] | jog | snapshot | record | replay | teleop | policy   [-t TARGET]
+yam status | home [--path|--dehome] | jog | snapshot | record | replay | teleop keyboard|spacemouse|quest | policy   [-t TARGET]
 yam specs [--sync | --check]   # the geometry/gains derived from specs + URDFs
 ```
+
+The default backend of `yam serve` is `isaac`; use `--backend mock` on a machine without Isaac. Per-command flags:
+[Control overview, the yam CLI](reference/control.md#the-yam-cli) or `yam <command> --help`.
 
 Isaac backend (`openyam_bench/server/isaac.py`; Isaac Sim 6.2 / Isaac Lab 3.0, experimental
 core API, headless):
@@ -402,21 +413,21 @@ core API, headless):
   | cameras | top at the spec frame, median depth 1.0 m; wrist median depth 0.77 m (fingers + table) |
   | realtime factor, idle server | 0.79 (box shared with a 4K path-traced render) |
 
-On a GPU box run `yam serve --backend isaac --port N [serve args]` inside the Isaac Lab Python environment.
-Each server uses about 2–3 GB of GPU memory.
-Stop servers you are not using.
+On a GPU box run `yam serve --backend isaac --port N [serve args]` from a checkout, inside the Isaac Lab Python
+environment (`$OPENYAM_REPO` points the server at another checkout). Each server uses about 2–3 GB of GPU memory.
 
 ## ROS compatibility
 
 The server can look like an Anvil Devbox. The rosbridge v2 facade (`--rosbridge-port 9090`,
-on by default) serves Anvil's topics, so roslibjs, roslibpy and Foxglove tools written for
+on by default for `yam serve` with a sim backend; not started for `--backend anvil` or by the
+in-process `mock://`/`anvil://` servers) serves Anvil's topics, so roslibjs, roslibpy and Foxglove tools written for
 the Devbox work on the twin:
 
 | Topic | Type | Dir | Rate |
 |---|---|---|---|
 | `/joint_states` | `sensor_msgs/JointState` (alphabetical names) | out | 500 Hz (capped by sim rate) |
 | `/tf`, `/tf_static`, `/robot_description` | TF, URDF string | out | 100 Hz / latched |
-| `/ee_pose_{left,right}` | `anvil_msgs/CommandedEEPose` (frame `world`) | out | 100 Hz |
+| `/ee_pose_{left,right}` | `anvil_msgs/CommandedEEPose` (frame `world`; the package name `anvil_msgs` is our stand-in, Anvil's is not public) | out | 100 Hz |
 | `/follower_{l,r}_forward_position_controller/commands` | `Float64MultiArray [joint1..6, finger_joint1]` | in | any |
 | `/commanded_ee_{left,right}` | `anvil_msgs/CommandedEEPose` | in | any |
 | `/quest_teleop/{left,right}_target_pose` | `geometry_msgs/PoseStamped` | in | any |
@@ -484,7 +495,11 @@ measure with `bench.sim.info()` twice over a known wall interval. When RTF is be
 
 ## Real robot
 
-The day the Devbox arrives:
+The steps below are for a Devbox on Anvil's legacy ROS 2 software (`anvil-loader`, rosbridge on port 9090). A Devbox on
+the current software (Anvil's SDK under the Anvil web app on port 8026) has no rosbridge: bring it up with the OpenYAM
+portal, see [Bring up the real bench](guides/integration.md).
+
+The day a legacy Devbox arrives:
 
 1. On the Devbox (Anvil docs): `cd ~/anvil-loader`. In `.env.config`, choose a
    forward-position arms config (`ARMS_CONTROL_CONFIG_FILE=openyam_quest_teleop.yaml` or
@@ -496,8 +511,11 @@ The day the Devbox arrives:
    `yam snapshot -t anvil://<devbox-ip> --camera wrist_l wl.png` reads a camera.
 3. Set the third camera's name from `ros2 topic list` on the Devbox:
    `export OPENYAM_TOP_CAMERA=<name>`.
-4. Small moves, with your own safety layer ready (NO LIMITS: nothing in this stack clamps):
-   `yam jog -t anvil://<devbox-ip> --arm left --dz 0.01`, then `bench.home()`.
+4. Small moves, with your own safety layer ready (NO LIMITS: nothing in this stack clamps).
+   Joint space first: `yam jog -t anvil://<devbox-ip> --arm left --joint 6 --delta 0.05 --speed 0.2`.
+   Before Cartesian moves (`yam jog ... --dz 0.01`, `move_to`), compare `arm.tcp` (Anvil's
+   `/ee_pose_*`) with `arm.fk(arm.q)` (our model): Anvil's `world` frame may not be ours
+   ([frame check](guides/real-arms.md#staged-bring-up)). Then `bench.home()`.
 5. Record with the same calls as in sim. Episodes land on your machine (`anvil://` runs the
    server locally), or record MCAP on the Devbox with Anvil's own recorder and convert it
    with `mcap-convert`.
@@ -511,23 +529,33 @@ because ros2_control forward controllers hold the last command.
 | Item | Status |
 |---|---|
 | Anvil topic names, message layouts, joint order, gripper units, ready pose, gains | taken from public sources (anvil-embodied-ai, anvil-loader, docs.anvil.bot), see anvil-interface.md |
-| `AnvilBackend` against a rosbridge server | verified in `tests/test_ros.py` against the twin acting as a fake Devbox: connect, state, commands, cameras, unreachable host fails fast |
+| `AnvilBackend` against a rosbridge server | verified in `tests/test_ros.py` against the mock bench plus our rosbridge facade acting as a fake Devbox: connect, state, commands only on change, cameras, unreachable host fails fast |
+| `AnvilBackend` against a real Devbox | **never run** (as of 2026-11-12; the kit has not been set up) |
 | Recording layout vs Anvil's converter | verified: MCAP → `mcap-valid` + `mcap-convert` == direct LeRobot output |
 | LeRobot checkpoint loading | follows Anvil's `model_loader.py`. Not yet run with a real Anvil-trained checkpoint |
 | the real Devbox: rosbridge v2 JSON on :9090 | **untested** (INFERRED from the web app's `ROS_WS_ENDPOINT`) |
 | Anvil's `world` frame vs our bracket frame | **unknown** (an open question for Anvil). Joint-space commands are unaffected; Cartesian targets may need an offset |
 | third camera topic name, `/ee_pose_*` on every build | **unknown** (env override; falls back to model FK) |
 | gripper squeeze torque per command | **not transmitted**: the Devbox config sets `gripper_feedforward_torque` |
-| effort and velocity control on the real arms | **unsupported** (forward position controllers only) |
+| effort control on the real arms | **unsupported** (forward position controllers only) |
+| velocity control on the real arms | emulated: `set_velocity` is integrated into position targets by the shared controller at the local 100 Hz loop and published as positions |
+| camera frames on the real arms | RGB only, at the streamed resolution (intrinsics scaled from the description, not calibrated); `frame.pose` is the identity, not the camera pose in `world` |
 | Quest 3S with Anvil's own app | **not public**. Our WebXR page drives the twin; on the real robot use Anvil's app |
+
+Step-by-step bring-up, what differs on hardware and how to record there:
+[Switch to the real arms](guides/real-arms.md).
 
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q          # any machine, no GPU: protocol, client, kinematics, specs, recorder, ROS, teleop, policy
+.venv/bin/python -m pytest -q          # no GPU: protocol, client, kinematics, specs, recorder, ROS, teleop, policy
 # on a GPU box, inside the Isaac venv (pydeps adds pytest/pyarrow/av/mcap without touching the venv):
 PYTHONPATH=.:<pydeps-dir> python -m pytest -q -m isaac tests/test_isaac.py
 ```
+
+The unit suite gives 73 passed, 1 skipped (as of 2026-11-12, about a minute on Python 3.12 with
+`.[dev]`). `pyproject.toml` deselects the `isaac` marker by default. CI runs the unit suite on pull requests and on pushes to
+`main` (Python 3.12).
 
 `tests/test_isaac.py` is the Isaac regression suite:
 

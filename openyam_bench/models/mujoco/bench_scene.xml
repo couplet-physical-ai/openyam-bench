@@ -1,0 +1,92 @@
+<mujoco model="openyam_bench">
+  <!--
+    The OpenYAM bench room for the MuJoCo twin (openyam_bench/server/mujoco.py), in the SDK frame `world` = Anvil
+    robot_mount (bracket bottom face, lift at max): +X toward the work table, +Y robot left, Z up, metres.
+    Layout copies scenes/bench/tools/build_bench.py: floor 0.842 m below the mount, the steel-frame work table with a
+    40 mm maple top at 0.75 m (x 0.17-0.92, y -0.60..0.60), the Anvil Wheeled Lift Base (assets/kit/usd/lift_base.usda
+    numbers, height max). The backend adds the bracket and pole camera (yam-model meshes), both arms
+    (assets/openyam/mjcf/openyam.xml, prefixes follower_l_ / follower_r_) and the cameras.
+    Nothing here limits motion: no joint ranges, no clamps (CONTRACT: NO LIMITS).
+  -->
+  <compiler angle="radian" texturedir="textures" autolimits="false"/>
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <statistic center="0.35 0 -0.15" extent="1.3"/>
+  <visual>
+    <global offwidth="640" offheight="480" fovy="60"/>
+    <quality shadowsize="1536" offsamples="0" numslices="24" numstacks="12" numquads="1"/>
+    <headlight ambient="0.36 0.36 0.37" diffuse="0.16 0.16 0.16" specular="0.06 0.06 0.06"/>
+    <map znear="0.01" zfar="6" fogstart="2.4" fogend="6.0" shadowclip="0.46" shadowscale="0.6" haze="0.25"/>
+    <rgba fog="0.83 0.84 0.86 1" haze="0.86 0.87 0.89 1"/>
+  </visual>
+  <asset>
+    <texture name="concrete" type="2d" file="concrete.png"/>
+    <texture name="maple" type="2d" file="maple.png"/>
+    <material name="floor_concrete" texture="concrete" texuniform="true" texrepeat="0.5 0.5" specular="0.15" shininess="0.25"/>
+    <material name="table_maple" texture="maple" texuniform="true" texrepeat="1.6667 1.6667" specular="0.25" shininess="0.45"/>
+    <material name="powder_coat_black" rgba="0.030 0.030 0.033 1" specular="0.30" shininess="0.35"/>
+    <material name="anodised_aluminium" rgba="0.66 0.67 0.69 1" specular="0.55" shininess="0.55"/>
+    <material name="anodised_light" rgba="0.80 0.81 0.82 1" specular="0.45" shininess="0.50"/>
+    <material name="brushed_aluminium" rgba="0.62 0.63 0.65 1" specular="0.60" shininess="0.60"/>
+    <material name="black_rubber" rgba="0.025 0.025 0.025 1" specular="0.05" shininess="0.10"/>
+    <material name="bay_wall" rgba="0.80 0.81 0.82 1" specular="0" shininess="0"/>
+    <material name="camera_housing" rgba="0.08 0.08 0.085 1" specular="0.35" shininess="0.45"/>
+  </asset>
+  <default>
+    <default class="room">
+      <geom contype="1" conaffinity="1" friction="0.8 0.005 0.0001"/>
+    </default>
+    <default class="room_visual">
+      <geom contype="0" conaffinity="0" group="1"/>
+    </default>
+  </default>
+  <worldbody>
+    <!-- light: the bay's overhead LED panels as one soft key straight down over the work area (its shadows fall right
+         under the grippers, the height cue an operator reads; a vertical key also keeps the CPU shadow map free of
+         acne), window fill from the front-right; the headlight adds a soft ambient so the black arms keep their form -->
+    <light name="key" pos="0.45 0 1.6" dir="0 0 -1" type="directional"
+           diffuse="0.40 0.396 0.384" specular="0.26 0.26 0.26" ambient="0 0 0" castshadow="true"/>
+    <light name="fill" pos="1.5 -1.5 1.0" dir="-0.55 0.6 -0.55" type="directional"
+           diffuse="0.22 0.225 0.235" specular="0.10 0.10 0.10" castshadow="false"/>
+
+    <geom name="floor" class="room" type="plane" pos="0 0 -0.842" size="8 8 0.5" material="floor_concrete"/>
+
+    <!-- the bay around the bench (walls and roof deck of a plain engineering bay, far enough to sit in the haze) -->
+    <body name="bay" pos="0 0 -0.842">
+      <geom name="bay_wall_back" class="room_visual" type="box" pos="-5.0 0 3.0" size="0.05 7.5 3.0" material="bay_wall"/>
+      <geom name="bay_wall_front" class="room_visual" type="box" pos="7.0 0 3.0" size="0.05 7.5 3.0" material="bay_wall"/>
+      <geom name="bay_wall_left" class="room_visual" type="box" pos="1.0 7.5 3.0" size="6.0 0.05 3.0" material="bay_wall"/>
+      <geom name="bay_wall_right" class="room_visual" type="box" pos="1.0 -7.5 3.0" size="6.0 0.05 3.0" material="bay_wall"/>
+      <geom name="bay_roof" class="room_visual" type="box" pos="1.0 0 6.0" size="6.0 7.5 0.05" material="bay_wall"/>
+    </body>
+
+    <!-- work table: 0.75 x 1.20 m steel-frame workbench, 40 mm maple top at 0.75 m (= -0.092 in this frame) -->
+    <body name="table" pos="0 0 0">
+      <geom name="table_top" class="room" type="box" pos="0.545 0 -0.112" size="0.375 0.6 0.02" material="table_maple"
+            friction="0.55 0.005 0.0001"/>
+      <geom name="table_leg_0" class="room" type="box" pos="0.21 -0.56 -0.487" size="0.025 0.025 0.355" material="powder_coat_black"/>
+      <geom name="table_leg_1" class="room" type="box" pos="0.21 0.56 -0.487" size="0.025 0.025 0.355" material="powder_coat_black"/>
+      <geom name="table_leg_2" class="room" type="box" pos="0.88 -0.56 -0.487" size="0.025 0.025 0.355" material="powder_coat_black"/>
+      <geom name="table_leg_3" class="room" type="box" pos="0.88 0.56 -0.487" size="0.025 0.025 0.355" material="powder_coat_black"/>
+      <geom name="table_apron_x0" class="room_visual" type="box" pos="0.545 -0.56 -0.182" size="0.335 0.02 0.05" material="powder_coat_black"/>
+      <geom name="table_apron_x1" class="room_visual" type="box" pos="0.545 0.56 -0.182" size="0.335 0.02 0.05" material="powder_coat_black"/>
+      <geom name="table_apron_y0" class="room_visual" type="box" pos="0.21 0 -0.182" size="0.02 0.56 0.05" material="powder_coat_black"/>
+      <geom name="table_apron_y1" class="room_visual" type="box" pos="0.88 0 -0.182" size="0.02 0.56 0.05" material="powder_coat_black"/>
+      <geom name="table_shelf" class="room" type="box" pos="0.545 0 -0.672" size="0.345 0.57 0.01" material="powder_coat_black"/>
+      <geom name="table_foot_rail_0" class="room_visual" type="box" pos="0.545 -0.56 -0.692" size="0.335 0.015 0.015" material="powder_coat_black"/>
+      <geom name="table_foot_rail_1" class="room_visual" type="box" pos="0.545 0.56 -0.692" size="0.335 0.015 0.015" material="powder_coat_black"/>
+    </body>
+
+    <!-- Anvil Wheeled Lift Base at height max (stroke 0.30 m): column under the mount, top plate = robot_mount -->
+    <body name="lift_base" pos="0 0 -0.842">
+      <geom name="lift_base_plate" class="room" type="box" pos="-0.1075 0 0.100" size="0.2575 0.19 0.004" material="brushed_aluminium"/>
+      <geom name="lift_flange" class="room_visual" type="box" pos="0 0 0.108" size="0.11 0.11 0.004" material="anodised_light"/>
+      <geom name="lift_column_outer" class="room" type="box" pos="0 0 0.287" size="0.1 0.1 0.175" material="anodised_aluminium"/>
+      <geom name="lift_column_inner" class="room" type="box" pos="0 0 0.619" size="0.057 0.057 0.215" material="anodised_light"/>
+      <geom name="lift_top_plate" class="room" type="box" pos="-0.04 0 0.838" size="0.19 0.14 0.004" material="brushed_aluminium"/>
+      <geom name="lift_caster_0" class="room_visual" type="cylinder" pos="-0.31675 -0.155 0.036" size="0.036 0.012" zaxis="0 1 0" material="black_rubber"/>
+      <geom name="lift_caster_1" class="room_visual" type="cylinder" pos="-0.31675 0.155 0.036" size="0.036 0.012" zaxis="0 1 0" material="black_rubber"/>
+      <geom name="lift_caster_2" class="room_visual" type="cylinder" pos="0.10175 -0.155 0.036" size="0.036 0.012" zaxis="0 1 0" material="black_rubber"/>
+      <geom name="lift_caster_3" class="room_visual" type="cylinder" pos="0.10175 0.155 0.036" size="0.036 0.012" zaxis="0 1 0" material="black_rubber"/>
+    </body>
+  </worldbody>
+</mujoco>

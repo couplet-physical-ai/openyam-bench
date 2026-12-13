@@ -6,22 +6,34 @@ code runs against three targets:
 | Target | What it is | Needs |
 |---|---|---|
 | `mock://` | in-process stand-in twin (numpy kinematics, wireframe cameras) | nothing |
-| `gpu-box` (any host name) | the Isaac Sim 6.2 digital twin (real OpenYAM asset, PhysX, RTX cameras) | SSH to a GPU box running `yam serve` |
-| `anvil://<devbox-ip>` | the real robot, through the Anvil Devbox rosbridge | the Devbox on your network |
+| `gpu-box`, `ssh://gpu-box`, `host:8765` | the Isaac Sim 6.2 digital twin (real OpenYAM asset, PhysX, RTX cameras), served by `yam serve` on a GPU box | SSH to the box and a running server (step 3) |
+| `anvil://<devbox-ip>` | the real robot, through the legacy Anvil ROS 2 stack (rosbridge, port 9090) | a Devbox still on Anvil's legacy software, on your network |
 
-Full reference: [api.md](api.md). What the real stack exposes and how we mirror it:
-[anvil-interface.md](anvil-interface.md).
+Devboxes on Anvil's current software (the Anvil web app on port 8026, since late November 2026) run no rosbridge.
+Bring those up with the OpenYAM portal instead, installed on the Devbox with one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/couplet-physical-ai/openyam-bench/main/portal/install.sh \
+  | bash -s -- --host 127.0.0.1
+```
+
+The full walk-through is [Bring up the real bench](guides/integration.md). To try the portal first, run it on the
+MuJoCo twin on any machine: `python -m openyam_bench.portal --mode mujoco`.
+
+Map of the stack: [Control overview](reference/control.md). Full reference: [api.md](api.md). What the real stack
+exposes and how we mirror it: [anvil-interface.md](anvil-interface.md).
 
 ## 1. Install (1 minute)
 
 ```bash
 git clone https://github.com/couplet-physical-ai/openyam-bench && cd openyam-bench
 uv venv -p 3.12 && uv pip install -e '.[dev]'        # dev = record + images + pytest
-.venv/bin/python -m pytest -q                         # ~45 s, no GPU needed
+.venv/bin/python -m pytest -q                         # 73 passed, 1 skipped; about a minute, no GPU
 ```
 
-Extras: `record` (LeRobot v3 writing: pyarrow, av), `images` (Pillow), `teleop`
-(keyboard + SpaceMouse), `lerobot` (to run LeRobot policies).
+Extras: `record` (LeRobot v3 and MCAP writing: pyarrow, av, Pillow, mcap), `images` (Pillow, for JPEG/PNG frames),
+`teleop` (SpaceMouse; keyboard teleop needs nothing), `lerobot` (to run LeRobot policies), `dev` (the test
+dependencies plus everything `record` needs).
 
 ## 2. Move the arms without a GPU (1 minute)
 
@@ -50,8 +62,13 @@ bench.close()
 2-3 GB of GPU memory). Start a server there from a clone of this repo, inside the Isaac Lab Python environment:
 
 ```bash
-ssh gpu-box 'cd ~/openyam-bench && yam serve --backend isaac --port 8765'
+ssh -o BatchMode=yes -o ConnectTimeout=10 gpu-box \
+  'cd ~/openyam-bench && yam serve --backend isaac --port 8765'
 ```
+
+The script serves the checkout at `~/openyam-bench` on the box (override with
+`OPENYAM_REPO`), so make sure that checkout has the code you want. Without a GPU box,
+`yam serve --backend mock` gives you a local server with the same protocol.
 
 Then from a workstation (or any machine with SSH to the box):
 
@@ -74,8 +91,8 @@ yam snapshot -t ssh://gpu-box --camera top top.png
 
 ## 4. Record a LeRobot episode (1 minute)
 
-Recording happens on the server, timed by simulator time, in exactly the layout Anvil's
-`mcap-convert` produces (`observation.state`/`action` float32[14], 3 h264 videos, 30 fps):
+Recording happens on the server, timed by simulator time, in the layout Anvil's `mcap-convert`
+produces (`observation.state`/`action` float32[14], 3 h264 videos, 30 fps):
 
 ```python
 with bench.recording("datasets/pour", task="pour water into the cup"):
@@ -102,6 +119,8 @@ node loads it. A plain object with `reset()` and `select_action(obs)` works too
 ## Next
 
 - Teleop: `yam teleop keyboard`, `yam teleop spacemouse`, or the Quest 3S page at
-  `http://<server>:8765/teleop` ([api.md, Teleoperation](api.md#teleoperation)).
-- ROS tools: the server also speaks rosbridge v2 on `:9090` with Anvil's topic names.
-- The real robot: [api.md, Real robot](api.md#real-robot).
+  `http://<server>:8765/teleop` (`yam teleop quest` prints the setup steps;
+  [api.md, Teleoperation](api.md#teleoperation)).
+- ROS tools: `yam serve` also speaks rosbridge v2 on `:9090` with Anvil's topic names.
+- How the pieces fit: [Control overview](reference/control.md).
+- The real robot: [Switch to the real arms](guides/real-arms.md) (untested on hardware as of 2026-11-12).

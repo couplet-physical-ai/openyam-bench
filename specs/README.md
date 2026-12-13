@@ -2,7 +2,8 @@
 
 This dossier covers the Anvil Robotics kit the twin models (ordered 2026-10-24):
 
-- Items: `OY1-QTKIT-D3C2G` OpenYAM Quest Teleop Kit, `OY1-SPARES` and `ACC-LIFTBASE`.
+- `OY1-QTKIT-D3C2G` OpenYAM Quest Teleop Kit, dual arms; `OY1-SPARES` backup parts kit; `ACC-LIFTBASE` Wheeled
+  Lift Base. The kit ships from Taiwan.
 
 **Machine-readable source of truth: [`openyam.yaml`](openyam.yaml).** Every value there is a
 `{value, unit, source, confidence}` record. Confidence is one of:
@@ -14,7 +15,7 @@ This dossier covers the Anvil Robotics kit the twin models (ordered 2026-10-24):
 
 | File | What |
 |---|---|
-| `openyam.yaml` | All numbers, consumed by `assets/openyam/tools/*` and `assets/kit/tools/*` |
+| `openyam.yaml` | All numbers, consumed by `assets/openyam/tools/*`, `openyam_bench/specs.py`, `orb/tools/` and `scenes/bench/tools/build_bench.py` (lift range). `assets/kit/tools/build_kit.py` does not read it: it has its own `PARAMS` dict, so kit numbers live in both places |
 | `reference/anvil_sdk_openyam_v2.yaml` | Anvil's own OpenYAM v2 URDF numbers, the bimanual workcell and the lift-bracket scene numbers (Anvil SDK 2.0.0b4, numbers only) |
 | `lineage.md` | OpenYAM vs i2RT YAM family vs Menagerie: what is identical, what differs, reach and mass checks |
 | `motors.md` | Damiao DM-J4340P / DM-J4310 data, sim drive parameters, gripper force model |
@@ -30,7 +31,7 @@ This dossier covers the Anvil Robotics kit the twin models (ordered 2026-10-24):
   - `link_3`…`link_6` are heavier in OpenYAM.
   - v2 (orders after 2026-10-05, when the bracket arrow changed to point right) raises J1 by 3.3 mm and uses
     J1 −150…180°.
-  - Our kit was ordered 2026-10-24, so it is **v2** (inferred from the order date).
+  - Our kit was ordered in late October 2026, after 2026-10-05, so it is **v2** (inferred from the order date).
 - **Kinematics and inertials in the twin are Anvil's own numbers.** We read them through the SDK's public API. The
   meshes come from Menagerie (MIT) and Anvil's public gripper STEP.
 - **Motors and gains**

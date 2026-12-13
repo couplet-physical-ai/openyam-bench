@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import io
 import itertools
 import logging
@@ -97,6 +98,7 @@ class NetworkServer:
         self._thread: threading.Thread | None = None
         self._ready = threading.Event()
         self._stop_evt: asyncio.Event | None = None
+        self._error: BaseException | None = None
         self.bound_port: int | None = None
         self.conns: set[_Conn] = set()
 
@@ -106,15 +108,26 @@ class NetworkServer:
         self._thread.start()
         if not self._ready.wait(15):
             raise RuntimeError("network server failed to start")
+        if self._error is not None:  # e.g. the port is taken: fail now, not after the 15 s wait
+            raise RuntimeError(f"network server failed to start on {self.host}:{self.port}: {self._error}") from self._error
 
     def stop(self) -> None:
         if self.loop and self._stop_evt:
-            self.loop.call_soon_threadsafe(self._stop_evt.set)
+            try:
+                self.loop.call_soon_threadsafe(self._stop_evt.set)
+            except RuntimeError:  # loop already closed
+                pass
 
     def _run(self) -> None:
         self.loop = asyncio.new_event_loop()
         asyncio.set_event_loop(self.loop)
-        self.loop.run_until_complete(self._main())
+        try:
+            self.loop.run_until_complete(self._main())
+        except BaseException as e:  # noqa: BLE001
+            self._error = e
+            if self._ready.is_set():
+                log.exception("network server stopped")
+            self._ready.set()
 
     async def _main(self) -> None:
         from websockets.asyncio.server import serve
@@ -133,14 +146,36 @@ class NetworkServer:
                 sub = [k for k, v in c.subs.items() if v == "events"][0]
                 c.loop.call_soon_threadsafe(asyncio.ensure_future, c.send({"ev": "event", "sub": sub, "data": event}))
 
+    def _rejection(self, connection, request):
+        """Handshake access check of a protected server (``BenchServer(token=...)`` and/or
+        ``allowed_origins``). Browsers always send ``Origin`` on WebSocket handshakes and cannot
+        add an ``Authorization`` header, so a protected socket is unreachable from web pages
+        (no cross-site WebSocket hijacking of a robot socket on localhost)."""
+        token = getattr(self.server, "token", None)
+        origins = getattr(self.server, "allowed_origins", None)
+        if token is None and origins is None:
+            return None  # unprotected server (the SDK default): unchanged behavior
+        origin = request.headers.get("Origin")
+        if origin is not None and origin not in (origins or ()):
+            return connection.respond(403, "forbidden origin\n")
+        if token is not None:
+            got = request.headers.get("Authorization", "")
+            if not hmac.compare_digest(got.encode("utf-8", "replace"), f"Bearer {token}".encode()):
+                return connection.respond(401, "unauthorized\n")
+        return None
+
     def _http(self, connection, request):
         """Serve the teleop web page (and a health check) on the same port."""
         path = request.path.split("?")[0]
+        protected = getattr(self.server, "token", None) is not None or getattr(self.server, "allowed_origins", None) is not None
+        if path in ("/health", "/healthz") and request.headers.get("Upgrade", "").lower() != "websocket":
+            return connection.respond(200, "ok\n")
+        denied = self._rejection(connection, request)
+        if denied is not None:
+            return denied
         if request.headers.get("Upgrade", "").lower() == "websocket":
             return None
-        if path in ("/health", "/healthz"):
-            return connection.respond(200, "ok\n")
-        if path in ("/", "/teleop", "/teleop/"):
+        if path in ("/", "/teleop", "/teleop/") and not protected:
             f = _WEB_DIR / "teleop.html"
             if f.exists():
                 resp = connection.respond(200, f.read_text())
@@ -496,7 +531,7 @@ class NetworkServer:
         obs: dict[str, Any] = {"t": st.t, "observation.state": np.array(vals, dtype=np.float32), "names": names}
         if images:
             for name in self.server.desc.cameras:
-                f = await self._call(lambda name=name: (self.server.backend.render(), self.server.backend.read_camera(name, depth=depth))[1])
+                f = await self._read_camera(name, depth)
                 data, enc = encode_image(f.rgb, encoding)
                 obs[f"observation.images.{name}"] = data
                 if depth and f.depth is not None:
@@ -507,9 +542,17 @@ class NetworkServer:
     async def op_camera_read(self, conn, name: str, depth: bool = False, encoding: str = "raw", quality: int = 90, **_):
         if name not in self.server.desc.cameras:
             raise OpError("not_found", f"no camera {name!r}; have {sorted(self.server.desc.cameras)}")
-        be = self.server.backend
-        f = await self._call(lambda: (be.render(), be.read_camera(name, depth=depth and "depth" in be.capabilities))[1])
+        f = await self._read_camera(name, depth and "depth" in self.server.backend.capabilities)
         return frame_to_wire(f, encoding, quality)
+
+    async def _read_camera(self, name: str, depth: bool):
+        """One frame. Simulators render on the control thread (serialized with physics); real
+        backends read on a worker thread, so a slow or missing camera never stalls motion."""
+        srv = self.server
+        if getattr(srv, "async_cameras", False):
+            return await asyncio.to_thread(srv.read_camera, name, depth)
+        be = srv.backend
+        return await self._call(lambda: (be.render(), be.read_camera(name, depth=depth))[1])
 
     async def op_camera_add(self, conn, name: str, mount: str = "world", pose=None, width: int = 640, height: int = 480,
                             fx: float | None = None, fy: float | None = None, cx: float | None = None, cy: float | None = None,

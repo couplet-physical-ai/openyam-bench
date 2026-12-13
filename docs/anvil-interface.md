@@ -1,5 +1,13 @@
 # Anvil OpenYAM: the real robot's software interface
 
+Legacy stack. This page was researched on 2026-11-11 against Anvil's ROS 2 stack (rosbridge on port 9090,
+`anvil-loader`, the web app on `localhost:3000`). Anvil now files that stack under "Legacy Software Reference". The
+current Devbox software is Anvil's SDK (`anvil-robotics`, proprietary) under the Anvil web app (`anvil-web`,
+Apache-2.0), whose REST and WebSocket API on port 8026 the OpenYAM portal uses
+([`openyam_bench/server/anvil_web.py`](https://github.com/couplet-physical-ai/openyam-bench/blob/main/openyam_bench/server/anvil_web.py)).
+For the current bring-up, see [Bring up the real bench](guides/integration.md). The joint names, units, frames and
+recording format below still describe the robot; the ROS topics and ports describe only the legacy stack.
+
 What the real Anvil stack on the Devbox exposes, with sources, and how `openyam_bench` mirrors it
 so code written against the twin runs on the real robot and back. Researched 2026-11-11 by thread
 yam-api. Every fact cites a source key from the Sources section at the end. **INFERRED** marks
@@ -13,17 +21,30 @@ deductions; **NOT PUBLIC** marks gaps.
 | `/follower_{l,r}_forward_position_controller/commands` (Float64MultiArray `[joint1..6, finger_joint1]`) | `bench.left.servo(q)` + `gripper.set(m)`, `bench.act(vec14)`; the facade accepts this topic; the real-robot backend publishes it |
 | `/commanded_ee_{left,right}` (CommandedEEPose, frame `world`, TCP `follower_{l,r}_hand_tcp`) | `bench.left.servo_to(pose)` / `move_to(pose)`; poses are in the `world` frame, TCP = `hand_tcp` |
 | `/ee_pose_{left,right}` | `bench.left.tcp` |
-| `/quest_teleop/{left,right}_target_pose` | Quest WebXR teleop (`/teleop` page) with Anvil's button mapping |
+| `/quest_teleop/{left,right}_target_pose` | Quest WebXR teleop (`/teleop` page) with Anvil's button mapping; the facade also accepts a `PoseStamped` on this topic and feeds it to the same IK |
 | `/cam_<name>/image_raw/compressed` (JPEG, RGB only) | `bench.cameras.wrist_l/.wrist_r/.top.read()`; depth is a sim-only extra |
 | Gripper `-0.003` (closed, squeeze) .. `0.05` (open), `gripper_feedforward_torque` 0.8 N·m | `gripper.close(torque=0.8)` / `open()` / `set(m)`; Isaac backend uses the same feed-forward law |
 | MIT-mode impedance, teleop kp `[40,65,65,25,12,12,0.1]` kd `[3,4.5,4.5,0.7,0.2,0.2,0.04]`, gravity compensation | Isaac backend drives with exactly these gains plus ideal gravity compensation |
 | `home_positions` rows (homing path, ready pose = last row `[0,0.55,0.573,0.2,0,0,0.044]`) | `bench.home()`, `home(path=True)`, `dehome()` (CONTRACT 31954a1) |
 | MCAP episodes → `mcap-convert` → LeRobotDataset v3.0 (`anvil_yam`, float32[14] state/action, finger-first per arm) | server-side recorder writes the same LeRobot v3 features and/or the same MCAP layout |
-| `lerobot_control` inference node (ACT / Diffusion / SmolVLA / Pi0 / Pi0.5, 30 Hz, absolute targets) | `PolicyRunner` + `LeRobotPolicy` (same loading, processors, delta-action restore) |
+| `lerobot_control` inference node (ACT / Diffusion / SmolVLA / Pi0 / Pi0.5, 30 Hz, absolute targets, `max_position_delta` 0.1 rad/step) | `PolicyRunner` + `LeRobotPolicy` (same loading, processors, delta-action restore; no per-step clamp, NO LIMITS) |
 | rosbridge at `ws://<devbox>:9090` | `connect("anvil://<devbox>")` drives the real robot through it; the sim serves a rosbridge facade on :9090 |
 
 No limits: the real stack imposes "minimal safety constraints" on programmatic control
 ([D-cmd]); openyam_bench adds none (CONTRACT). Safety belongs to the caller's controls layer.
+
+Later the same day, twin v2 (`b67b39f`) read
+Anvil's SDK on PyPI (`anvil-robotics` 2.0.0b4, proprietary, read through its public API; numbers in
+[`specs/reference/anvil_sdk_openyam_v2.yaml`](https://github.com/couplet-physical-ai/openyam-bench/blob/main/specs/reference/anvil_sdk_openyam_v2.yaml)).
+It answers several items this page marks NOT PUBLIC: OpenYAM v2 joint origins and inertials, the hand and TCP
+frames, the arm-joint motor models (DM4340 on J1 to J3, DM4310 on J4 to J6; also in [O] `openarm/damiao/config.py`
+`OPENYAM2_MOTOR_CONFIGS` and the spares kit), vendor joint ranges, the bimanual mounts and the camera frame names
+(`pole_cam`, `left_wrist_cam`). The ROS-side items (topic names, `/joint_states` order, the top-camera topic) are
+still unknown. See [Specs dossier](reference/specs.md).
+
+As of 2026-11-12 none of this has been checked on our kit: the `anvil` backend has only run against our own rosbridge
+facade. The bring-up procedure and the known differences are in [Switch to the real arms](guides/real-arms.md); the
+stack map is in the [Control overview](reference/control.md).
 
 Conventions
 
@@ -305,7 +326,7 @@ row 1: 0.0, 0.437, 0.437, -0.349, 0.0, 0.0, 0.022
 row 2: 0.0, 0.55,  0.573, 0.2,    0.0, 0.0, 0.044
 ```
 
-- INFERRED: these are sequential homing waypoints from zero to the final ready pose, row 2: `[0, 0.55, 0.573, 0.2, 0, 0, 0.044]`. The basis for this reading:
+- INFERRED: these are sequential homing waypoints from zero to the final ready pose, row 2 (the third row; CONTRACT.md counts from 1 and calls it row 3): `[0, 0.55, 0.573, 0.2, 0, 0, 0.044]`. The basis for this reading:
   - The OpenARM configs use 7 rows that end in the ready pose ([L] `openarm_quest_teleop.yaml` L12-19).
   - Docs describe "homing" to a ready pose and a "dehoming" that runs "the reverse of their homing motion, to safely return to zero" ([D-rel] v1.1.19).
 - Left and right arms use identical home values ([L]).
@@ -414,12 +435,12 @@ Cameras (Anvil 60 FPS Camera Module, [D-cam]):
   - `openarm_single_quest_afo.yaml`
   - **No OpenYAM converter config is public.** For OpenYAM the `action_topics.*.joint_order` would be `["joint1",…,"joint6","finger_joint1"]` (INFERRED).
 - Feature mapping rules ([E] `openarm_bimanual_quest.yaml`; [E] `core/writer.py` L297-405; [E] `core/extractor.py`):
-  - `observation.state` comes from follower `position`. `observation.velocity` and `observation.effort` are optional (`observation_feature_mapping.others`, off by default since PR #36).
+  - `observation.state` comes from follower `position`. `observation.velocity` and `observation.effort` are optional (`observation_feature_mapping.others`, off by default since anvil-embodied-ai PR 36).
   - `action` comes from command topics (Quest) or leader positions (leader-follower). In AFO mode, `action[t] = observation.state[t+n]` with n=10.
   - Within an arm, joints are sorted by string (`finger_joint1` before `joint1`). Arms are concatenated in sorted key order (`left`, then `right`). Names get the arm prefix (`left_…`, `right_…`).
   - `observation.images.<name>`: `dtype: "video"`, `shape: (3, H, W)`, `names: ["channel","height","width"]`. Frames are resized with aspect-preserving letterbox to `image_resolution` (default `[640, 480]`) ([E] `utils/image_utils.py` L138-165).
   - All vector features: `dtype: "float32"`.
-  - Idle-arm action gaps are forward-filled (PR #34, [E] PR list).
+  - Idle-arm action gaps are forward-filled (anvil-embodied-ai PR 34, [E] PR list).
 
 #### 4.2.1 Smoke fixtures (the only public real-format MCAPs)
 
@@ -440,7 +461,7 @@ The directory metadata matches what a real recording produces: rosbag2 `metadata
 
 Setup:
 
-- Environment: Python 3.12 venv at `a scratch venv (`lerobot==0.5.1`)`; `lerobot==0.5.1` (CPU torch 2.10); editable `mcap_converter` + `anvil_shared` from [E] @ `5d1c8eb`.
+- Environment: a scratch Python 3.12 venv with `lerobot==0.5.1` (CPU torch 2.10); editable `mcap_converter` + `anvil_shared` from [E] @ `5d1c8eb`.
 - Run 1 (real fixture, official config):
   ```
   mcap-valid -i raw/test-session
@@ -594,7 +615,7 @@ Other CLIs in the package: `mcap-valid`, `dataset-valid`, `mcap-to-video`, `merg
   - Docs warn: Anvil's stack is "NOT compatible with other open source controls … from Enactic and LeRobot … These repositories often re-calibrate motor positions" ([D-start]).
 - Programmatic interface = ROS 2 topics (§1). Docs: "Anvil imposes minimal safety constraints over robot movement when the system is being controlled programmatically" ([D-cmd]).
 - User guide flow ([D-start]; [D-collect]; [D-train]; [D-deploy]):
-  1. Log in to the Devbox with Anvil's default account (see Anvil's docs).
+  1. Log in to the Devbox with Anvil's default account (listed on Anvil's Devbox page; change its password).
   2. `cd ~/anvil-loader`.
   3. Set `ARMS_CONTROL_CONFIG_FILE` (e.g. `openyam_quest_teleop.yaml`).
   4. `docker compose up`. The robots home.
@@ -676,7 +697,7 @@ Repositories (shallow clones taken 2026-11-11):
 
 Local artifacts (produced by this research, 2026-11-11):
 
-- [A] research artifacts from 2026-11-11 (scratch workspace of thread yam-api, not committed; the converter config lives on as `openyam_bench/record/configs/openyam_bimanual_quest.yaml`):
+- [A] research artifacts from 2026-11-11 (scratch workspace of thread yam-api, not committed; the converter config lives on as [`openyam_bench/record/configs/openyam_bimanual_quest.yaml`](https://github.com/couplet-physical-ai/openyam-bench/blob/main/openyam_bench/record/configs/openyam_bimanual_quest.yaml)):
   - `fixtures_decoded.txt` (decoded fixture MCAPs)
   - `info.openarm_single_quest.fixture.json` (real `mcap-convert` output on the official fixture)
   - `info.openyam_bimanual.SYNTHETIC.json`, `openyam_bimanual_quest.SYNTH.yaml`, `gen_openyam_synth.py` (OpenYAM-shaped synthetic run)

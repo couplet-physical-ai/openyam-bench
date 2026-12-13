@@ -23,9 +23,11 @@ PhysX articulations), glTF, USDZ, STEP, Minecraft and EMU (`orb apply --seam ...
 > v2 frames and inertials (Anvil SDK), Menagerie i2rt_yam meshes (MIT), Anvil's names, gains and
 > gripper CAD; each number's source and confidence is in the spec. The bracket is Anvil's lift middle
 > bracket (rail, arm mounts, pole camera); the bimanual root is the lift top-plate surface. Lift base
-> numbers are Anvil's, the Devbox size is photo-measured. **Provisional:** the box shapes standing in
-> for the lift base, Devbox 2.0 and Quest 3S (`anvil-openyam/spec.orb`) until `assets/kit/usd` lands,
-> the table/pitcher/cup props, and the bench layout (follows the composed stage in `scenes/bench`).
+> numbers are Anvil's, the Devbox size is photo-measured. **Provisional:** the lift base, Devbox 2.0
+> and Quest 3S are still primitive box/sphere shapes (`anvil-openyam/parts.orb`, numbers in `spec.orb`).
+> The detailed kit USDs in `assets/kit/usd` (5dfa586) exist but are not used here: they are USD-only,
+> and the Orb library has not been regenerated from them. Also provisional: the table/pitcher/cup props
+> and the bench layout (follows the composed stage in `scenes/bench`).
 > Never hand-edit a `.gen.orb`; change the spec/URDF and rerun `tools/regen.sh`.
 
 ## Use the kit from OrbLang

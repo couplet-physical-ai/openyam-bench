@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import os
 
+import math
+
 import numpy as np
 from pxr import Gf, Sdf, UsdGeom
 
@@ -25,20 +27,22 @@ PATHS = dict(
     fluid="/World/Pour/water_system",
     particles="/World/Pour/water_particles",
     water_mesh="/World/Pour/water_surface",
+    balls="/World/Pour/balls",
     looks="/World/Looks",
 )
 
 
 def build(stage, hdri=None, render_only=False, pitcher_kinematic=True, table_top_z=0.0, studio=True,
           cup_pos=CUP_POS, pitcher_pos=PITCHER_HOME, pitcher_quat=(1, 0, 0, 0), cup_quat=(1, 0, 0, 0),
-          scene_path=None):
+          scene_path=None, fill_ml=None, liquid_look="water", balls=None):
+    """balls = dict(n, d, rho): a pitcher of rigid steel balls instead of liquid."""
     ub.new_stage(stage)
     if not render_only and scene_path is None:
         ub.physics_scene(stage, PATHS["scene"], hz=480)
     scene_path = scene_path or PATHS["scene"]
     L = PATHS["looks"]
     glass = ub.glass_material(stage, L + "/glass")
-    water = ub.water_material(stage, L + "/water")
+    water = ub.water_material(stage, L + "/water", liquid_look)
     gphys = ub.physics_material(stage, L + "/glass_phys", 0.7, 0.6, 0.0)
     if studio:
         ub.add_studio(stage, table_top_z=table_top_z, hdri=hdri)
@@ -53,14 +57,30 @@ def build(stage, hdri=None, render_only=False, pitcher_kinematic=True, table_top
         m.CreateSubdivisionSchemeAttr("none")
         ub.bind_render_material(m.GetPrim(), str(water.GetPath()))
         return info
+    vs, _ = geom.pitcher_spec()
+    R = np.array([ub.quat_rotate(pitcher_quat, e) for e in np.eye(3)]).T
+    if balls:
+        d, n = float(balls["d"]), int(balls["n"])
+        lat = d * 1.06
+        local = ub.sample_vessel_fill(vs, n * lat ** 3, lat, margin=0.5 * d + 0.0008)
+        assert len(local) >= n, f"pitcher holds only {len(local)} balls of {d} m in the lattice"
+        world = local[:n] @ R.T + np.asarray(pitcher_pos)[None]
+        m_ball = float(balls["rho"]) * math.pi / 6.0 * d ** 3
+        steel = ub.steel_material(stage, L + "/steel")
+        mu = float(balls.get("mu", 0.15))
+        sphys = ub.physics_material(stage, L + "/steel_phys", mu, mu, 0.25)
+        ub.add_balls(stage, PATHS["balls"], world, 0.5 * d, m_ball, phys_mat=str(sphys.GetPath()),
+                     render_mat=str(steel.GetPath()), ccd=bool(balls.get("ccd", False)))
+        info.update(n_balls=n, ball_d=d, ball_mass=m_ball, balls_mass=m_ball * n)
+        return info
     ub.add_water_system(stage, PATHS["fluid"], scene_path, render_mat=str(water.GetPath()))
     sp = ub.fluid_spacing()
-    vs, _ = geom.pitcher_spec()
-    local = ub.sample_vessel_fill(vs, WATER_L * 1e-3, sp, margin=0.0025)
-    R = np.array([ub.quat_rotate(pitcher_quat, e) for e in np.eye(3)]).T
+    vol_l = (fill_ml if fill_ml is not None else WATER_L * 1000.0) * 1e-3
+    local = ub.sample_vessel_fill(vs, vol_l * 1e-3, sp, margin=0.0025)
     world = local @ R.T + np.asarray(pitcher_pos)[None]
     ub.add_water_particles(stage, PATHS["particles"], PATHS["fluid"], world, sp)
-    info.update(n_particles=int(len(world)), spacing=sp, water_mass=float(ub.WATER["density"] * sp ** 3 * len(world)))
+    info.update(n_particles=int(len(world)), spacing=sp,
+                water_mass=float(ub.WATER["rho_phys"] * sp ** 3 * len(world)), liquid_ml=float(len(world) * sp ** 3 * 1e6))
     return info
 
 

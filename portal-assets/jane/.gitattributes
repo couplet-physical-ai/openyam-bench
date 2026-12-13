@@ -1,0 +1,5 @@
+# Frozen payloads: the manifest checks the original bytes, including line endings.
+seed-library/** -text
+seed-harness/** -text
+notes/** -text
+seed-library/rust/jl-gpu/kernels/backbone.ptx whitespace=-blank-at-eof

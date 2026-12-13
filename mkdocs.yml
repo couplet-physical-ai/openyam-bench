@@ -1,0 +1,57 @@
+# Documentation site: `pip install -r docs-requirements.txt && mkdocs serve` (or `mkdocs build`).
+site_name: "OpenYAM bench"
+
+repo_url: https://github.com/couplet-physical-ai/openyam-bench
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.sections
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Quickstart: quickstart.md
+      - How the pieces fit: architecture/index.md
+  - Real bench:
+      - Bring up the real bench: guides/integration.md
+      - Troubleshooting: guides/troubleshooting.md
+      - Acceptance evidence: guides/acceptance.md
+  - Hardware:
+      - The kit: reference/hardware/index.md
+      - Arms: reference/hardware/arm.md
+      - Grippers: reference/hardware/gripper.md
+      - Cameras: reference/hardware/cameras.md
+      - Bracket, lift base, Devbox, Quest: reference/hardware/kit.md
+  - Twin:
+      - Specs dossier: reference/specs.md
+      - Models and assets: reference/models.md
+      - Scenes: reference/scenes.md
+      - Orb: reference/orb.md
+  - Control:
+      - Overview: reference/control.md
+      - Python API reference: api.md
+      - The real robot's interface: anvil-interface.md
+      - Switch to the real arms: guides/real-arms.md
+  - Physics:
+      - Pour videos: reference/physics.md
+  - Runbooks:
+      - Rendering: guides/rendering.md
+      - Isaac Sim gotchas: reference/isaac-gotchas.md
+  - Reference:
+      - Conventions and NO LIMITS: reference/conventions.md

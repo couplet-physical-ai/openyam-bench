@@ -117,6 +117,11 @@ device's right. The task brief wrote "(i.e. on the +Y side face)". That is the d
 you look from the *rear*. The model follows the photo: the screen is on −Y and `customData.screenSide = "-Y"`. To flip
 it, set `PARAMS["devbox"]["screen_side"] = +1` and rebuild.
 
+**Bench stage disagrees (open).** `scenes/bench/tools/build_bench.py` (commit 92d4495) does not use `devbox_mount`'s
+−90° yaw: it places the Devbox at the same point with `rotateZ` **+90°**, assuming the screen is on the asset's +Y
+side. With the screen on −Y, that turns the screen toward the column (+X). The two orientations differ by 180°; settle
+it on delivery and make both agree.
+
 **Physics.** `RigidBodyAPI` on `/devbox`, `MassAPI` 10 kg. The CoM is 0.45 H above the body bottom (slightly low, because of
 the PSUs; inferred), with solid-box inertia. There is one box collider, `/devbox/collision/body`, covering the body,
 screen and feet (the handle is excluded), with a rubber physics material. In validation the Devbox is dropped 2 cm onto

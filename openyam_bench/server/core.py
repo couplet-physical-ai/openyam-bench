@@ -13,6 +13,20 @@ Threading model (important for Isaac, whose stepping must stay on the main threa
 Time modes: ``realtime`` (sim time tracks wall time x ``rate``), ``fast`` (as fast as
 possible) and ``paused`` (only ``sim.step`` advances time). Real-robot backends are always
 ``realtime``.
+
+Cameras: simulators (``"sim"`` in the backend capabilities) render on the control thread,
+serialized with physics. Real backends (no ``"sim"``), and backends that set the class
+attribute ``async_cameras = True`` (a thread-safe, non-blocking ``read_camera``, e.g. the MuJoCo
+twin's own render thread), are read by one thread per camera (:class:`_CameraPump`), never by
+the control thread, so a missing, slow or hung camera cannot delay a single control tick; a
+frame is only forwarded when its ``t`` changed.
+
+Access: ``BenchServer(token=...)`` requires ``Authorization: Bearer <token>`` on the
+WebSocket handshake and rejects browser origins (see :class:`~.net.NetworkServer`); the
+default (``token=None``) is the open SDK server, unchanged.
+
+Freshness: a backend may define ``freshness() -> dict`` (cheap, JSON-able, e.g.
+``{"joints_age_s": 0.004}``); its result travels in every state as ``extra["freshness"]``.
 """
 
 from __future__ import annotations
@@ -66,6 +80,82 @@ class _StateSub:
     callback: Callable[[RobotState], None]
 
 
+class _CameraPump:
+    """Reads one camera of a real backend on its own thread and feeds its subscribers.
+
+    ``backend.read_camera`` may block (waiting for the first image) or raise; that only
+    delays this camera. Frames are forwarded once per change of ``frame.t`` (no repeats of a
+    stale image), at most at each subscriber's rate (wall clock)."""
+
+    def __init__(self, server: "BenchServer", name: str):
+        self.server = server
+        self.name = name
+        self.lock = threading.Lock()  # one backend read of this camera at a time
+        self.wake = threading.Event()
+        self.stopped = threading.Event()
+        self.latest: Any = None
+        self.error: str = ""
+        self._thread: threading.Thread | None = None
+
+    def ensure_running(self) -> None:
+        if self._thread is None and not self.stopped.is_set():
+            self._thread = threading.Thread(target=self._run, daemon=True, name=f"openyam-camera-{self.name}")
+            self._thread.start()
+        self.wake.set()
+
+    def read(self, depth: bool = False, timeout: float = 15.0):
+        if not self.lock.acquire(timeout=timeout):
+            raise TimeoutError(f"camera {self.name!r} is busy (a read is still waiting on the backend)")
+        try:
+            return self.server.backend.read_camera(self.name, depth=depth)
+        finally:
+            self.lock.release()
+
+    def stop(self, timeout: float = 1.0) -> None:
+        self.stopped.set()
+        self.wake.set()
+        if self._thread is not None:
+            self._thread.join(timeout)
+
+    def _run(self) -> None:
+        last_t = None
+        due: dict[int, float] = {}
+        backoff = 0.05
+        while not self.stopped.is_set():
+            subs = {k: s for k, s in list(self.server._cam_subs.items()) if s.name == self.name}
+            for k in [k for k in due if k not in subs]:
+                del due[k]
+            if not subs:
+                self.wake.wait(0.25)
+                self.wake.clear()
+                continue
+            period = min(s.period for s in subs.values())
+            try:
+                frame = self.read(depth=any(s.depth for s in subs.values()))
+                backoff = 0.05
+            except Exception as e:  # noqa: BLE001
+                self.error = f"{type(e).__name__}: {e}"
+                self.stopped.wait(backoff)
+                backoff = min(1.0, backoff * 2)
+                continue
+            if frame is None or frame.t == last_t:
+                self.stopped.wait(min(period / 2, 0.02))
+                continue
+            last_t = frame.t
+            self.latest = frame
+            self.error = ""
+            now = time.monotonic()
+            for k, s in subs.items():
+                if now >= due.get(k, 0.0):
+                    due[k] = max(due.get(k, now) + s.period, now)
+                    try:
+                        s.callback(frame)
+                    except Exception:  # noqa: BLE001
+                        log.exception("camera subscriber failed")
+            wait = min(due.values()) - time.monotonic() if due else period
+            self.stopped.wait(min(max(wait, 0.0), 0.25))
+
+
 @dataclass
 class SimClock:
     mode: str = "realtime"  # realtime | fast | paused
@@ -86,8 +176,22 @@ class BenchServer:
         mode: str = "realtime",
         plugins: list[Plugin] | None = None,
         render_hz: float = 0.0,
+        token: str | None = None,
+        allowed_origins: tuple[str, ...] | list[str] | None = None,
     ):
         self.backend = backend
+        #: handshake secret (None = open server, the SDK default); never logged
+        self.token = token
+        #: browser origins allowed on a protected server (None: none when ``token`` is set)
+        self.allowed_origins = tuple(allowed_origins) if allowed_origins is not None else None
+        #: cameras read off the control thread (see module docstring): real backends, and any
+        #: backend that declares ``async_cameras = True`` (non-blocking, thread-safe read_camera)
+        declared = getattr(backend, "async_cameras", None)
+        self.async_cameras = bool(declared) if declared is not None else "sim" not in backend.capabilities
+        self._pumps: dict[str, _CameraPump] = {}
+        fr = getattr(backend, "freshness", None)
+        self._freshness: Callable[[], dict] | None = fr if callable(fr) else None
+        self._freshness_failed = False
         self.desc: BenchDescription = backend.description
         self.desc.backend = backend.kind
         self.desc.capabilities = sorted(backend.capabilities)
@@ -142,7 +246,22 @@ class BenchServer:
             raise KeyError(name)
         self._sub_ids += 1
         self._cam_subs[self._sub_ids] = _CamSub(name, 1.0 / max(hz, 1e-3), 0.0, depth, callback)
+        if self.async_cameras:
+            self._pump(name).ensure_running()
         return self._sub_ids
+
+    def _pump(self, name: str) -> _CameraPump:
+        p = self._pumps.get(name)
+        if p is None:
+            p = self._pumps.setdefault(name, _CameraPump(self, name))
+        return p
+
+    def read_camera(self, name: str, depth: bool = False):
+        """One frame of a real backend's camera, read on the CALLING thread (never the
+        control thread). Simulators use the control thread instead (see ``net``)."""
+        if name not in self.desc.cameras:
+            raise KeyError(name)
+        return self._pump(name).read(depth=depth)
 
     def unsubscribe(self, sub_id: int) -> None:
         self._state_subs.pop(sub_id, None)
@@ -155,23 +274,23 @@ class BenchServer:
     def run(self, serve_network: bool = True, ready: threading.Event | None = None) -> None:
         """Start the backend (+ network thread) and run the control loop on this thread."""
         self.backend.start()
-        # the backend may have refined the description (e.g. arm base poses read from the stage)
-        for s in ARM_SIDES:
-            self.arms[s].base = self.desc.arms[s].base
-            self.arms[s].chain = self.desc.arms[s].chain()
-        for p in self.plugins:
-            p.start(self)
-        if serve_network:
-            from .net import NetworkServer
-
-            self.net = NetworkServer(self, self.host, self.port)
-            self.net.start()
-        self._publish(self.backend.read())
-        if ready is not None:
-            ready.set()
-        log.info("openyam-bench server: backend=%s mode=%s ws://%s:%d", self.backend.kind, self.clock.mode, self.host, self.port)
-        wall0, sim0 = time.monotonic(), self.backend.now()
         try:
+            # the backend may have refined the description (e.g. arm base poses read from the stage)
+            for s in ARM_SIDES:
+                self.arms[s].base = self.desc.arms[s].base
+                self.arms[s].chain = self.desc.arms[s].chain()
+            for p in self.plugins:
+                p.start(self)
+            if serve_network:
+                from .net import NetworkServer
+
+                self.net = NetworkServer(self, self.host, self.port)
+                self.net.start()
+            self._publish(self.backend.read())
+            if ready is not None:
+                ready.set()
+            log.info("openyam-bench server: backend=%s mode=%s ws://%s:%d", self.backend.kind, self.clock.mode, self.host, self.port)
+            wall0, sim0 = time.monotonic(), self.backend.now()
             while not self._stop.is_set():
                 self._drain_jobs()
                 c = self.clock
@@ -199,15 +318,30 @@ class BenchServer:
                     log.exception("plugin close failed")
             if self.net is not None:
                 self.net.stop()
+            for pump in list(self._pumps.values()):
+                pump.stop(0.5)
             self.backend.close()
 
     def run_in_thread(self, serve_network: bool = True) -> threading.Thread:
         """Run the control loop on a daemon thread (mock/anvil backends, tests). Not for Isaac."""
         ready = threading.Event()
-        th = threading.Thread(target=self.run, kwargs={"serve_network": serve_network, "ready": ready}, daemon=True, name="openyam-control")
+        errors: list[BaseException] = []
+
+        def target():
+            try:
+                self.run(serve_network=serve_network, ready=ready)
+            except BaseException as e:  # noqa: BLE001
+                errors.append(e)
+                if ready.is_set():
+                    log.exception("control loop stopped")
+
+        th = threading.Thread(target=target, daemon=True, name="openyam-control")
         th.start()
-        if not ready.wait(30):
-            raise RuntimeError("server failed to start")
+        deadline = time.monotonic() + 30
+        while not ready.wait(0.05):
+            if not th.is_alive() or time.monotonic() > deadline:  # run() raised (or hangs): fail now
+                err = errors[0] if errors else None
+                raise RuntimeError(f"server failed to start: {err}" if err else "server failed to start") from err
         return th
 
     # ------------------------------------------------------------------ internals
@@ -242,8 +376,8 @@ class BenchServer:
         self._last_commands = commands
         state = self._publish(be.read())
         t = be.now()
-        # cameras due?
-        due = [s for s in self._cam_subs.values() if t >= s.next_t]
+        # cameras due? (real backends: the camera pumps serve subscribers, not this thread)
+        due = [] if self.async_cameras else [s for s in list(self._cam_subs.values()) if t >= s.next_t]
         rendered = False
         if due or (self.render_hz > 0 and t >= self._next_render):
             be.render()
@@ -296,8 +430,16 @@ class BenchServer:
                 mode=c.mode, motion_id=m,
             )
         self._seq += 1
-        st = RobotState(t=self.backend.now(), seq=self._seq, left=arms["left"], right=arms["right"],
-                        extra={"sim_mode": self.clock.mode, "steps": self.clock.steps})
+        extra: dict[str, Any] = {"sim_mode": self.clock.mode, "steps": self.clock.steps}
+        if self._freshness is not None:
+            try:
+                extra["freshness"] = self._freshness()
+            except Exception as e:  # noqa: BLE001
+                if not self._freshness_failed:
+                    log.exception("backend freshness() failed")
+                    self._freshness_failed = True
+                extra["freshness"] = {"error": f"{type(e).__name__}: {e}"}
+        st = RobotState(t=self.backend.now(), seq=self._seq, left=arms["left"], right=arms["right"], extra=extra)
         self._state = st
         self._state_ready.set()
         return st

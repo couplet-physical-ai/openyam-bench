@@ -1,0 +1,84 @@
+{
+ "generator": "openyam_bench/models/mujoco/build_assets.py",
+ "meshes": {
+  "hand_camera_mount": {
+   "source": "assets/openyam/meshes/visual/hand_camera_mount.obj",
+   "source_sha256": "5b3b1f44bc0a20e83a9608125deca39274ad8c28b6effdbc44652beaed2ac16c",
+   "faces_source": 8000,
+   "faces": 1000
+  },
+  "hand_gripper_base": {
+   "source": "assets/openyam/meshes/visual/hand_gripper_base.obj",
+   "source_sha256": "f8ebb19ddd9da5d41b9b56881302ebbbd001b17eda71345e092ab45a35370c4e",
+   "faces_source": 23999,
+   "faces": 2599
+  },
+  "left_finger_flange": {
+   "source": "assets/openyam/meshes/visual/left_finger_flange.obj",
+   "source_sha256": "1074b3c068eb9957c58fed65e4ab639b6b175b3a17406274fcbede404c8a1bb7",
+   "faces_source": 3986,
+   "faces": 1000
+  },
+  "left_finger_mount": {
+   "source": "assets/openyam/meshes/visual/left_finger_mount.obj",
+   "source_sha256": "a5521ba030b513b1ffa6f090c40430141bea4cfe18c97caf3c6b9d0d765b9f7d",
+   "faces_source": 3000,
+   "faces": 600
+  },
+  "link0": {
+   "source": "assets/openyam/meshes/visual/link0.obj",
+   "source_sha256": "9517e3e6e53e76adda5718ec48bb09879f1465f2bc7860adb3576d96bff6fe2c",
+   "faces_source": 10484,
+   "faces": 1600
+  },
+  "link1": {
+   "source": "assets/openyam/meshes/visual/link1.obj",
+   "source_sha256": "edee6c22544a7240e3eb9922883ec31ada80e6fa14a05bb43428cdea26eb0aae",
+   "faces_source": 10484,
+   "faces": 1400
+  },
+  "link2": {
+   "source": "assets/openyam/meshes/visual/link2.obj",
+   "source_sha256": "04eca0915c09693f91cbf56ca0592f082e09d5e2d5a57231b7f09beb0a70de11",
+   "faces_source": 13708,
+   "faces": 1798
+  },
+  "link3": {
+   "source": "assets/openyam/meshes/visual/link3.obj",
+   "source_sha256": "715867b4a6bbcad54f55c0a20a8f9601cdd183135908061cb0fd7627db1c6bce",
+   "faces_source": 14288,
+   "faces": 1800
+  },
+  "link4": {
+   "source": "assets/openyam/meshes/visual/link4.obj",
+   "source_sha256": "1f0257a122738a487b53d0f65c4923e543193a2e81ec00d92cc06e96bc3253df",
+   "faces_source": 10484,
+   "faces": 1600
+  },
+  "link5": {
+   "source": "assets/openyam/meshes/visual/link5.obj",
+   "source_sha256": "db49ba7af1bceea377c6fb29464ec70aa1aae40764e430e1b896b2d24e47db07",
+   "faces_source": 4970,
+   "faces": 1000
+  },
+  "right_finger_flange": {
+   "source": "assets/openyam/meshes/visual/right_finger_flange.obj",
+   "source_sha256": "eddef6a9bc36c5ed84435b8b99b6e38693252ff9e7f63ffd86c459fc973796f0",
+   "faces_source": 3964,
+   "faces": 1000
+  },
+  "right_finger_mount": {
+   "source": "assets/openyam/meshes/visual/right_finger_mount.obj",
+   "source_sha256": "294244c3be15c808994b21df95f66828da37026c2bfe65b8d270d7cae40030fb",
+   "faces_source": 2998,
+   "faces": 600
+  }
+ },
+ "textures": {
+  "seed": 20261212,
+  "files": {
+   "concrete.png": "03072a300c76f10e66c36f6834d9eb19c25829838a231f316cd1a379a541f829",
+   "maple.png": "64d3b265e287168a8da61152bb1aa1a8c90afc4dd8a28048894c35346aaae065"
+  }
+ }
+}

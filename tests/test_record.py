@@ -317,3 +317,37 @@ def test_anvil_mcap_convert_equivalence(rig, tmp_path):
     assert A["fps"] == 30 and A["robot_type"] == "anvil_yam" and A["task"] == "pour"
     assert A["shapes"]["observation.state"] == [14] and all(A["shapes"][k] == [3, 480, 640] for k in A["shapes"] if "images" in k)
     assert A["pixel_mean"] > 0
+
+
+@pytest.mark.parametrize("lengths", [[5, 1, 5], [2, 1, 3], [1, 30, 1, 1, 7], [3, 1, 1, 2, 1, 40, 1]])
+def test_short_episodes_append_exactly(tmp_path, lengths):
+    """A 1-frame episode (a gap edge on a loaded machine) must not break the next append: the save used to fail
+    (EINVAL from the muxer) or repeat a frame at the boundary. Every episode starts exactly at its first frame."""
+    from openyam_bench.record.lerobot_v3 import LeRobotV3Writer
+
+    key = "observation.images.top"
+    feats = {"observation.state": {"dtype": "float32", "shape": [2], "names": None},
+             "action": {"dtype": "float32", "shape": [2], "names": None},
+             key: {"dtype": "video", "shape": [3, 480, 640], "names": ["channel", "height", "width"]}}
+    fps = 10
+    w = LeRobotV3Writer(tmp_path / "ds", "t/short", fps, feats)
+    k = 0
+    for n in lengths:
+        for _ in range(n):
+            img = np.full((480, 640, 3), (k * 37) % 250, np.uint8)
+            k += 1
+            w.add_frame({"observation.state": np.zeros(2, np.float32), "action": np.zeros(2, np.float32), key: img}, "t")
+        w.save_episode()
+    w.close()
+    eps = pq.read_table(next((tmp_path / "ds" / "meta" / "episodes").rglob("*.parquet"))).to_pylist()
+    (video,) = list((tmp_path / "ds" / "videos").rglob("*.mp4"))
+    with av.open(str(video)) as c:
+        frames = [(f.time, int(f.to_ndarray(format="gray").mean())) for f in c.decode(video=0)]
+    assert len(frames) == sum(lengths)
+    values = [v for _, v in frames]
+    assert all(a != b for a, b in zip(values, values[1:])), "a frame repeats"
+    i = 0
+    for e, n in zip(eps, lengths, strict=True):
+        f0, t1 = e[f"videos/{key}/from_timestamp"], e[f"videos/{key}/to_timestamp"]
+        assert f0 == pytest.approx(frames[i][0], abs=1e-3) and t1 - f0 == pytest.approx(n / fps, abs=1e-3), e
+        i += n

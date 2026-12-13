@@ -109,6 +109,10 @@ Notes on this table:
 
 ## 3. Isaac Sim (PhysX) drive parameters
 
+> What the twin actually uses is in `specs/openyam.yaml` (`drives`, `joints`) and `assets/README.md`. Since twin v2,
+> `sim_hold` there is kp `[400,600,500,120,60,40]`, kd `[20,30,25,4,2,1.2]` (not the table below), and dynamic
+> friction is 0.255 / 0.051 N·m. The `anvil_teleop` gains match.
+
 **Unit convention (O):**
 - **USD:** `UsdPhysics.DriveAPI` angular **stiffness is N·m/deg** (`mass·DIST²/degrees/s²`) and **damping is N·m·s/deg** (USD API doc). Target position is in deg; `maxForce` is in N·m with no angle unit.
 - **Isaac Lab:** `schemas.py` writes `stiffness_usd = kp·π/180` and `damping_usd = kd·π/180`, and writes `physxJoint:maxJointVelocity` as deg/s (`v·180/π`).
@@ -164,6 +168,11 @@ On J1–J3, kd is above the MIT `KD_MAX` of 5, so these gains **can't be sent to
 | 4310 V1.2 | 20.9 rad/s | 10 N·m | ~12.4 N·m |
 
 ## 4. Gripper (DM-J4310-2EC, 110 mm stroke over 2.858 rad)
+
+> Since twin v2 the twin uses the Anvil SDK's finger travel, **r = 0.0174949 m per motor rad** (0.100 m opening),
+> not the docs-derived 19.244 mm below. With the SDK radius: 0.8 N·m gives 45.7 N on `finger_joint1` (τ/r) and a
+> 22.9 N squeeze (τ/2r); the teleop gains map to 326.7 N/m and 130.7 N·s/m; armature is 2.94 kg per finger joint.
+> See `specs/openyam.yaml` `gripper` and `drives.gripper_anvil`.
 
 **Geometry and force formula (D):**
 - Opening rate is 0.110 / 2.858 = **0.038488 m/rad** (total opening).

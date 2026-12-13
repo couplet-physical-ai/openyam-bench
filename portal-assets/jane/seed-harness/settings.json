@@ -1,0 +1,14 @@
+{
+  "escalation": {
+    "escalate_below": 0.55,
+    "on_give_up": true,
+    "on_error": true,
+    "accept_band": [0.35, 0.65],
+    "max_calls_per_shift": 6,
+    "timeout_s": 45,
+    "max_images": 3,
+    "image_side": 512,
+    "max_tokens": 8000,
+    "repeat_family_after": 2
+  }
+}
