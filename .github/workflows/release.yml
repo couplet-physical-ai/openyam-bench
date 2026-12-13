@@ -44,9 +44,10 @@ jobs:
           set -euo pipefail
           bash -n dist/install.sh
           grep -q "releases/download/${TAG}/bench.tar.gz" dist/install.sh
-          tar -tzf dist/bench.tar.gz | grep -qx 'openyam-bench/pyproject.toml'
-          tar -tzf dist/bench.tar.gz | grep -qx 'openyam-bench/LICENSE'
-          if tar -tzf dist/bench.tar.gz | grep -Eq '(^|/)(\.env|.*\.key|.*\.pem)$'; then echo "credential-like file in the archive" >&2; exit 1; fi
+          tar -tzf dist/bench.tar.gz > bench.list   # list once: grep -q closing a pipe would trip pipefail
+          grep -qx 'openyam-bench/pyproject.toml' bench.list
+          grep -qx 'openyam-bench/LICENSE' bench.list
+          if grep -Eq '(^|/)(\.env|.*\.key|.*\.pem)$' bench.list; then echo "credential-like file in the archive" >&2; exit 1; fi
       - name: Create or update the release
         run: |
           set -euo pipefail
