@@ -1,0 +1,146 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # MuJoCo's offscreen renderer for the twin's cameras: EGL on Mesa llvmpipe (no GPU on the runner); the twin falls
+  # back to OSMesa by itself if EGL is unavailable.
+  MUJOCO_GL: egl
+  PYTHONUNBUFFERED: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  jane-assets:
+    # Jane's two large files are not in git: re-make the pinned ResNet-18 weights from download.pytorch.org and build
+    # jane_lib from the pinned Rust sources, once, for the jobs below (portal-assets/jane/README.md).
+    name: Jane assets (weights + jane_lib)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the package (core dependencies only)
+        run: python -m pip install -e .
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            portal-assets/jane/seed-library/models/resnet18.safetensors
+            portal-assets/jane/ext
+          key: jane-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('portal-assets/jane/MANIFEST.json', 'tools/portal_jane_bundle.py', 'tools/fetch_backbone.py') }}
+      - name: Fetch the weights and build jane_lib
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal
+          python tools/portal_jane_bundle.py fetch-weights
+          python tools/portal_jane_bundle.py build-ext --work "$RUNNER_TEMP/jane" --jobs 4
+      - name: Verify every pin
+        run: python tools/portal_jane_bundle.py verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jane-assets
+          path: |
+            portal-assets/jane/seed-library/models/resnet18.safetensors
+            portal-assets/jane/ext
+          if-no-files-found: error
+          retention-days: 3
+
+  tests:
+    name: pytest (py3.12)
+    needs: jane-assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: jane-assets
+          path: portal-assets/jane
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: System libraries (headless GL, video)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libosmesa6
+      - name: Install
+        run: python -m pip install -e '.[portal,twin,dev]'
+      - name: Unit and integration tests
+        run: python -m pytest -q
+
+  acceptance:
+    name: portal acceptance (${{ matrix.mode }})
+    needs: jane-assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [mock, mujoco]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: jane-assets
+          path: portal-assets/jane
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: System libraries (headless GL)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libosmesa6
+      - name: Install
+        run: |
+          python -m pip install -e '.[portal,twin,dev]' playwright==1.66.0
+          python -m playwright install --with-deps chromium
+      - name: Acceptance self-tests and the commissioning wizard
+        if: matrix.mode == 'mock'
+        run: python -m pytest -q portal/acceptance
+      - name: Run the acceptance suite in headless Chromium
+        run: python portal/acceptance/run.py --mode ${{ matrix.mode }} --no-playwright-trace --deadline 840 --out acceptance-out
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-${{ matrix.mode }}
+          path: acceptance-out/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  gitleaks:
+    name: gitleaks (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks 8.30.1
+        run: |
+          set -euo pipefail
+          v=8.30.1
+          f="gitleaks_${v}_linux_x64.tar.gz"
+          curl -fsSL --retry 5 -o "$f" "https://github.com/gitleaks/gitleaks/releases/download/v${v}/$f"
+          curl -fsSL --retry 5 -o sums.txt "https://github.com/gitleaks/gitleaks/releases/download/v${v}/gitleaks_${v}_checksums.txt"
+          grep " $f\$" sums.txt | sha256sum -c -
+          tar -xzf "$f" gitleaks
+      - name: Scan full history
+        run: ./gitleaks git . --log-opts=--all --redact --exit-code 1 -c .gitleaks.toml

@@ -1,0 +1,18 @@
+# gitleaks config for the Jane + Hegemon public repositories: default rules plus documented false positives.
+title = "jane-hegemon public"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exam/cell identifiers and content-digest keys that look like API keys but are not secrets"
+regexTarget = "match"
+regexes = [
+  # cell identifiers: "<task>-<condition>-<profile>-s<seed>" and similar
+  '''cell_key["']?\s*[:=]\s*["'][A-Za-z0-9:_@/.+-]+["']''',
+  # realism kit layer keys: "kit3-abcdef01"
+  '''l\d_key["']?\s*[:=]\s*["']kit\d-[0-9a-f]{8}["']''',
+  # archive manifest object keys: "<16 hex>/episodes/<name>.npz"
+  '''key":\s*"[0-9a-f]{16}/episo''',
+  # prose: "paused key, era2-l10-records-b"
+  '''key, era2-[a-z0-9-]+''',
+]
