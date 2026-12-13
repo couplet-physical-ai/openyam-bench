@@ -6,3 +6,4 @@ renders/**/frames/
 *.log
 *.egg-info/
 site/
+portal/acceptance/out/
