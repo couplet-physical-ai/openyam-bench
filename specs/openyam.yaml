@@ -1,0 +1,209 @@
+# OpenYAM bench kit: machine-readable source of truth.
+# Every leaf is {value, unit, source, confidence[, note]}.
+# confidence: official | derived-from-official-CAD | derived-from-official | measured-from-photo | inferred
+# source ids resolve in `sources:` at the bottom (full URLs, dates and what was taken: specs/SOURCES.md).
+# Consumers: assets/openyam/tools/build_openyam.py (meshes/URDF/MJCF), tools/usd_post.py (USD drives,
+# materials), yam-api (names, limits), yam-world (bracket/lift base/devbox), yam-pour (gripper, cameras).
+schema_version: 1
+retrieved: "2026-11-11"
+
+kit:
+  order: {value: "OY1-QTKIT-D3C2G x1 + OY1-SPARES x1 + ACC-LIFTBASE x1", unit: "", source: [S_ZIP, S_SHOPJSON], confidence: official}
+  arms: {value: 2, unit: count, source: S_SHOPJSON, confidence: official}
+  grippers: {value: 2, unit: count, source: S_SHOPJSON, confidence: official}
+  cameras: {value: 3, unit: count, source: S_SHOPJSON, confidence: official, note: "1 per arm (wrist) + 1 on the bracket camera bar (top/scene)"}
+  arm_colour: {value: black, unit: "", source: S_SHOPJSON, confidence: inferred, note: "OpenYAM sold Black (OY1-ARM-1) or White (OY1-ARM-2); kit SKU does not encode colour; photos of the teleop kit show black. Confirm on delivery."}
+
+names:
+  # Anvil's ROS 2 stack (docs Technical Reference + anvil-embodied-ai converter configs)
+  arm_prefixes: {value: [follower_l_, follower_r_], unit: "", source: [S_DOCS_TECHREF, S_EAI_CFG], confidence: official}
+  arm_joints: {value: [joint1, joint2, joint3, joint4, joint5, joint6], unit: "", source: S_DOCS_TECHREF, confidence: official}
+  gripper_joint: {value: finger_joint1, unit: "", source: S_DOCS_TECHREF, confidence: official, note: "J7 of OpenYAM; metres; command range [-0.003 (closed with squeeze), 0.05 (open)]"}
+  gripper_mimic_joint: {value: finger_joint2, unit: "", source: S_EAI_OPENARM_URDF, confidence: inferred, note: "Anvil OpenARM URDF uses finger_joint2 mimic of finger_joint1; assumed identical for OpenYAM"}
+  links: {value: [link0, link1, link2, link3, link4, link5, link6, hand, left_finger, right_finger, hand_tcp], unit: "", source: S_EAI_OPENARM_URDF, confidence: inferred, note: "Anvil's openarm_v2 URDF pattern (linkN, hand, hand_tcp, left/right_finger) applied to the 6-DoF chain"}
+  tcp_frame: {value: "follower_{l,r}_hand_tcp", unit: "", source: S_DOCS_TECHREF, confidence: official}
+  command_topics: {value: ["/follower_l_forward_position_controller/commands", "/follower_r_forward_position_controller/commands"], unit: "", source: S_DOCS_TECHREF, confidence: official, note: "std_msgs/Float64MultiArray [joint1..joint6, finger_joint1]"}
+  state_topic: {value: /joint_states, unit: "", source: S_DOCS_TECHREF, confidence: official, note: "order differs from command order (names sorted; finger_joint1 first per arm)"}
+  ee_topics: {value: ["/ee_pose_left", "/ee_pose_right", "/commanded_ee_left", "/commanded_ee_right", "/quest_teleop/left_target_pose", "/quest_teleop/right_target_pose"], unit: "", source: S_DOCS_TECHREF, confidence: official}
+  camera_topics: {value: ["/cam_wrist_l/image_raw/compressed", "/cam_wrist_r/image_raw/compressed"], unit: "", source: S_EAI_CFG, confidence: inferred, note: "from OpenARM configs; OpenYAM top-camera topic name unknown (OpenARM uses cam_waist / cam_chest)"}
+  can_ids: {value: {joint1: [0x01, 0x11], joint2: [0x02, 0x12], joint3: [0x03, 0x13], joint4: [0x04, 0x14], joint5: [0x05, 0x15], joint6: [0x06, 0x16], gripper: [0x08, 0x18]}, unit: "[send, recv]", source: [S_OPENARM_CFG, S_DOCS_GRIPPER], confidence: official}
+
+arm:
+  model_version: {value: "OpenYAM v2 (orders after 2026-10-05: bracket arrow points right; J1 -150..180)", unit: "", source: [S_DOCS_SETUP, S_ANVIL_SDK], confidence: inferred, note: "our kit was ordered 2026-10-24; v1 differs only in joint_1 height (0.0631 vs 0.0664 m) and J1 range"}
+  dof: {value: 6, unit: count, source: S_DOCS_OPENYAM, confidence: official}
+  reach_without_gripper: {value: 0.610, unit: m, source: S_DOCS_OPENYAM, confidence: official, note: "= J1 axis to J5 axis at full stretch in Anvil's URDF (0.6102 m)"}
+  reach_with_gripper: {value: 0.680, unit: m, source: S_DOCS_OPENYAM, confidence: official, note: "no URDF frame matches within 5 mm (J2->hand 0.6755); Anvil hand_tcp max radial 0.7755"}
+  mass_without_gripper: {value: 4.6, unit: kg, source: S_DOCS_OPENYAM, confidence: official, note: "Anvil's own URDF sums base_link..link_6 = 5.062 kg; the model uses the URDF inertials"}
+  mass_with_gripper: {value: 5.3, unit: kg, source: S_DOCS_OPENYAM, confidence: official, note: "model total incl. 0.7 kg hand, 2x0.036 kg fingers and the 0.15 kg wrist camera = 5.984 kg"}
+  payload_nominal: {value: 2.5, unit: kg, source: S_DOCS_OPENYAM, confidence: official}
+  payload_nominal_with_gripper: {value: 2.0, unit: kg, source: S_DOCS_OPENYAM, confidence: official}
+  control_modes: {value: [MIT, POS], unit: "", source: S_DOCS_OPENYAM, confidence: official}
+  control_rate: {value: {can: 500, can_fd: 1000}, unit: Hz, source: S_DOCS_OPENYAM, confidence: official}
+  kinematics_source: {value: "Anvil OpenYAM v2 URDF numbers (joint origins, axes, inertials, hand/finger/TCP/wrist-camera frames) read from Anvil's SDK anvil-robotics 2.0.0b4 public API -> specs/reference/anvil_sdk_openyam_v2.yaml", unit: "", source: S_ANVIL_SDK, confidence: official, note: "the SDK is proprietary: its URDF/meshes are NOT in this repo, only the numbers"}
+  link_geometry_source: {value: "MuJoCo Menagerie i2rt_yam @370c439 (MIT) meshes; their body frames equal Anvil's link frames (frame check in assets/openyam/build/manifest.json)", unit: "", source: [S_MENAGERIE, S_ANVIL_SDK], confidence: derived-from-official, note: "lineage: Anvil's OpenYAM URDF = i2RT legacy yam_v0 joint origins to every digit; link_3..link_6 heavier; base housing 3.3 mm lower in the v1 mesh than v2"}
+  sdk_link_names: {value: {link0: base_link, link1: link_1, link2: link_2, link3: link_3, link4: link_4, link5: link_5, link6: link_6, hand: hand, hand_tcp: hand_tcp, cam_wrist_optical: wrist_cam}, unit: "", source: S_ANVIL_SDK, confidence: official, note: "our names follow the ROS stack docs; SDK joint names are joint_1..joint_6 / left_joint_1 (bimanual prefixes left_/right_)"}
+  collision_hulls: {value: {link0: 4, link1: 3, link2: 6, link3: 6, link4: 4, link5: 3}, unit: count, source: [], confidence: inferred, note: "CoACD convex parts per link"}
+
+joints:
+  # NO LIMITS IN THE MODEL (CONTRACT). ref_* values are reference data only (Anvil zero-calibration ranges
+  # = SDK v2 limits; motor ratings). The model carries damping (viscous), friction (Coulomb) and armature.
+  joint1: {motor: {value: DM-J4340P-2EC, source: [S_OPENARM_CFG, S_SPARES, S_ANVIL_SDK], confidence: official}, ref_lower_deg: {value: -150, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_upper_deg: {value: 180, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_effort: {value: 28.0, unit: N*m, source: S_MOTORS, confidence: official, note: 'rated 12 / peak 40 N*m (V1.1; V1.0: 9/27), MIT TMAX 28; reference only, NOT enforced'}, ref_velocity: {value: 5.864, unit: rad/s, source: S_MOTORS, confidence: official, note: '24 V no-load speed; reference only, NOT enforced'}, damping: {value: 0.30, unit: N*m*s/rad, source: S_MOTORS, confidence: inferred, note: 'viscous joint friction (between Damiao readout x N^2 and OpenArm identification)'}, friction: {value: 0.30, unit: N*m, source: S_MOTORS, confidence: inferred, note: 'Coulomb/static friction (i2RT YAM feed-forward value)'}, armature: {value: 0.032, unit: kg*m^2, source: S_MOTORS, confidence: derived-from-official, note: 'rotor inertia x gear ratio^2 (Damiao/Seeed)'}}
+  joint2: {motor: {value: DM-J4340P-2EC, source: [S_OPENARM_CFG, S_SPARES, S_ANVIL_SDK], confidence: official}, ref_lower_deg: {value: 0, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_upper_deg: {value: 210, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_effort: {value: 28.0, unit: N*m, source: S_MOTORS, confidence: official, note: 'rated 12 / peak 40 N*m (V1.1; V1.0: 9/27), MIT TMAX 28; reference only, NOT enforced'}, ref_velocity: {value: 5.864, unit: rad/s, source: S_MOTORS, confidence: official, note: '24 V no-load speed; reference only, NOT enforced'}, damping: {value: 0.30, unit: N*m*s/rad, source: S_MOTORS, confidence: inferred, note: 'viscous joint friction (between Damiao readout x N^2 and OpenArm identification)'}, friction: {value: 0.30, unit: N*m, source: S_MOTORS, confidence: inferred, note: 'Coulomb/static friction (i2RT YAM feed-forward value)'}, armature: {value: 0.032, unit: kg*m^2, source: S_MOTORS, confidence: derived-from-official, note: 'rotor inertia x gear ratio^2 (Damiao/Seeed)'}}
+  joint3: {motor: {value: DM-J4340P-2EC, source: [S_OPENARM_CFG, S_SPARES, S_ANVIL_SDK], confidence: official}, ref_lower_deg: {value: 0, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_upper_deg: {value: 230, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_effort: {value: 28.0, unit: N*m, source: S_MOTORS, confidence: official, note: 'rated 12 / peak 40 N*m (V1.1; V1.0: 9/27), MIT TMAX 28; reference only, NOT enforced'}, ref_velocity: {value: 5.864, unit: rad/s, source: S_MOTORS, confidence: official, note: '24 V no-load speed; reference only, NOT enforced'}, damping: {value: 0.30, unit: N*m*s/rad, source: S_MOTORS, confidence: inferred, note: 'viscous joint friction (between Damiao readout x N^2 and OpenArm identification)'}, friction: {value: 0.30, unit: N*m, source: S_MOTORS, confidence: inferred, note: 'Coulomb/static friction (i2RT YAM feed-forward value)'}, armature: {value: 0.032, unit: kg*m^2, source: S_MOTORS, confidence: derived-from-official, note: 'rotor inertia x gear ratio^2 (Damiao/Seeed)'}}
+  joint4: {motor: {value: DM-J4310-2EC, source: [S_OPENARM_CFG, S_SPARES, S_ANVIL_SDK], confidence: official}, ref_lower_deg: {value: -95, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_upper_deg: {value: 95, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_effort: {value: 10.0, unit: N*m, source: S_MOTORS, confidence: official, note: 'rated 3.5 / peak 12.5 N*m (V1.2; V1.1: 3/7), MIT TMAX 10; reference only, NOT enforced'}, ref_velocity: {value: 20.94, unit: rad/s, source: S_MOTORS, confidence: official, note: '24 V no-load speed; reference only, NOT enforced'}, damping: {value: 0.03, unit: N*m*s/rad, source: S_MOTORS, confidence: inferred, note: 'viscous joint friction (between Damiao readout x N^2 and OpenArm identification)'}, friction: {value: 0.06, unit: N*m, source: S_MOTORS, confidence: inferred, note: 'Coulomb/static friction (i2RT YAM feed-forward value)'}, armature: {value: 0.0018, unit: kg*m^2, source: S_MOTORS, confidence: derived-from-official, note: 'rotor inertia x gear ratio^2 (Damiao/Seeed)'}}
+  joint5: {motor: {value: DM-J4310-2EC, source: [S_OPENARM_CFG, S_SPARES, S_ANVIL_SDK], confidence: official}, ref_lower_deg: {value: -90, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_upper_deg: {value: 90, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_effort: {value: 10.0, unit: N*m, source: S_MOTORS, confidence: official, note: 'rated 3.5 / peak 12.5 N*m (V1.2; V1.1: 3/7), MIT TMAX 10; reference only, NOT enforced'}, ref_velocity: {value: 20.94, unit: rad/s, source: S_MOTORS, confidence: official, note: '24 V no-load speed; reference only, NOT enforced'}, damping: {value: 0.03, unit: N*m*s/rad, source: S_MOTORS, confidence: inferred, note: 'viscous joint friction (between Damiao readout x N^2 and OpenArm identification)'}, friction: {value: 0.06, unit: N*m, source: S_MOTORS, confidence: inferred, note: 'Coulomb/static friction (i2RT YAM feed-forward value)'}, armature: {value: 0.0018, unit: kg*m^2, source: S_MOTORS, confidence: derived-from-official, note: 'rotor inertia x gear ratio^2 (Damiao/Seeed)'}}
+  joint6: {motor: {value: DM-J4310-2EC, source: [S_OPENARM_CFG, S_SPARES, S_ANVIL_SDK], confidence: official}, ref_lower_deg: {value: -135, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_upper_deg: {value: 105, unit: deg, source: [S_OPENARM_CFG, S_ANVIL_SDK], confidence: official, note: 'reference only, NOT in the model'}, ref_effort: {value: 10.0, unit: N*m, source: S_MOTORS, confidence: official, note: 'rated 3.5 / peak 12.5 N*m (V1.2; V1.1: 3/7), MIT TMAX 10; reference only, NOT enforced'}, ref_velocity: {value: 20.94, unit: rad/s, source: S_MOTORS, confidence: official, note: '24 V no-load speed; reference only, NOT enforced'}, damping: {value: 0.03, unit: N*m*s/rad, source: S_MOTORS, confidence: inferred, note: 'viscous joint friction (between Damiao readout x N^2 and OpenArm identification)'}, friction: {value: 0.06, unit: N*m, source: S_MOTORS, confidence: inferred, note: 'Coulomb/static friction (i2RT YAM feed-forward value)'}, armature: {value: 0.0018, unit: kg*m^2, source: S_MOTORS, confidence: derived-from-official, note: 'rotor inertia x gear ratio^2 (Damiao/Seeed)'}}
+  finger_joint1:
+    motor: {value: DM-J4310-2EC, source: [S_DOCS_GRIPPER, S_ANVIL_SDK], confidence: official}
+    ref_lower: {value: 0.0, unit: m, source: S_ANVIL_SDK, confidence: official, note: "per-finger travel, 0 = pads touching; reference only"}
+    ref_upper: {value: 0.05, unit: m, source: S_ANVIL_SDK, confidence: official, note: "SDK: 0..0.05 m per finger, opening 0.100 m; docs say 0-110 mm; Anvil commands -0.003 (squeeze) .. 0.05"}
+    m_per_motor_rad: {value: 0.0174949, unit: m/rad, source: S_ANVIL_SDK, confidence: official, note: "finger = -0.0174949 x motor angle; motor 0..-163.75 deg"}
+    damping: {value: 5.0, unit: N*s/m, source: [], confidence: inferred}
+    friction: {value: 1.0, unit: N, source: [], confidence: inferred}
+    armature: {value: 2.94, unit: kg, source: S_MOTORS, confidence: derived-from-official, note: "DM4310 reflected 0.0018 kg*m^2 / r^2 (r = 0.0174949) = 5.88 kg on the coupled finger coordinate, split over the two mimic-coupled joints"}
+
+gripper:
+  model: {value: "Anvil Customizable Gripper (ACC-GRIPPER)", unit: "", source: S_DOCS_CUSTGRIP, confidence: official}
+  cad: {value: "anvil-robotics/anvil-gripper-hw @3dfd4c3 (STEP)", unit: "", source: S_GRIPPER_HW, confidence: official}
+  mass: {value: 0.72, unit: kg, source: S_DOCS_CUSTGRIP, confidence: official}
+  mass_without_camera_mount: {value: 0.658, unit: kg, source: S_DOCS_OPENARM, confidence: official}
+  mass_with_camera_mount: {value: 0.7165, unit: kg, source: S_DOCS_OPENARM, confidence: official}
+  stroke: {value: 0.110, unit: m, source: [S_DOCS_CUSTGRIP, S_DOCS_GRIPPER], confidence: official}
+  rated_force: {value: 150, unit: N, source: S_DOCS_CUSTGRIP, confidence: official}
+  max_force: {value: 350, unit: N, source: S_DOCS_CUSTGRIP, confidence: official}
+  mechanism: {value: "linear direct (rack and pinion on linear rails), DM-J4310-2EC", unit: "", source: [S_DOCS_CUSTGRIP, S_DOCS_GRIPPER], confidence: official}
+  motor_angle_open: {value: -2.858, unit: rad, source: S_DOCS_GRIPPER, confidence: official, note: "0 rad closed (0 mm), -2.858 rad (-163.8 deg) open (110 mm)"}
+  pinion_effective_radius: {value: 0.0174949, unit: m, source: S_ANVIL_SDK, confidence: official, note: "per-finger m/rad. Docs' 110 mm over 2.858 rad would give 0.01924. Anvil's 150/350 N match tau/r (rack-force sum) at 3/7 N*m; the squeeze on an object is half of tau/r"}
+  squeeze_force_model: {value: "F_squeeze = tau / (2 r); generalized force on finger_joint1 = tau / r", unit: "", source: S_MOTORS, confidence: derived-from-official, note: "0.8 N*m -> 45.7 N on finger_joint1, 22.9 N squeeze; 3.5 N*m rated -> 100 N squeeze; 10 N*m (MIT cap) -> 286 N squeeze"}
+  feedforward_torque_default: {value: 0.8, unit: N*m, source: [S_LOADER, S_DOCS_GRIPPER], confidence: official, note: "applied by the controller while closing -> -45.7 N on finger_joint1 (generalized); docs: up to 3 N*m is safe"}
+  sdk_grip_assist: {value: {max_torque_nm: 1.5, stiffness_nm_per_m: 50.0}, unit: "", source: S_ANVIL_SDK, confidence: official}
+  flange_to_hand: {value: 0.0515, unit: m, source: [S_ANVIL_SDK, S_GRIPPER_HW], confidence: derived-from-official, note: "Anvil hand origin lies 51.5 mm beyond the gripper's wrist interface (CAD fingertip 154.2 mm from the interface vs SDK fingertip 102.7 mm in hand); interface = link_6 origin - 1.5 mm"}
+  error_threshold_default: {value: 0.003, unit: m, source: S_LOADER, confidence: official}
+  ip_rating: {value: IP20, unit: "", source: S_DOCS_CUSTGRIP, confidence: official}
+  cad_stroke_axis_deg: {value: 30.0, unit: deg, source: S_GRIPPER_HW, confidence: derived-from-official-CAD, note: "finger-mount M3 pattern (15 x 21.6 mm) runs at 30 deg in gripper_base.stp XY"}
+  cad_finger_q: {value: 0.0494, unit: m, source: S_GRIPPER_HW, confidence: derived-from-official-CAD, note: "pad face 49.4 mm from the axis at the STEP pose"}
+  camera_plate_thickness: {value: 0.003, unit: m, source: S_GRIPPER_HW, confidence: derived-from-official-CAD, note: "camera.stp disc 3.0 mm; clamped between J6 flange and gripper motor back (camera.stp is in its own frame; photo DSCF3808 shows the silver ring there)"}
+  camera_mount_step_disc_center_mm: {value: [-3.09, -3.92, 11.12], unit: mm, source: S_GRIPPER_HW, confidence: derived-from-official-CAD, note: "disc centre and plate bottom in camera.stp coordinates"}
+  finger_mass_each: {value: 0.036, unit: kg, source: S_ANVIL_SDK, confidence: official, note: "model uses the SDK finger inertials"}
+  finger_mount_mass_fraction: {value: 0.45, unit: "", source: [], confidence: inferred}
+  finger_collision_hulls: {value: 6, unit: count, source: [], confidence: inferred}
+  default_fingers: {value: fine_tip, unit: "", source: [S_SHOP_GRIPPER, S_PHOTOS], confidence: measured-from-photo, note: "packing list: '1 pair standard gripper fingers'; kit photos show the tapered wedge with a dark pad = fine-tip flange"}
+  hand_in_link6: {value: {xyz: [0, 0, 0.05], rpy: [0, 0, 1.5708]}, unit: "m, rad", source: S_ANVIL_SDK, confidence: official, note: "hand +X = camera side, +Y/-Y = finger travel, +Z = approach"}
+  tcp_in_hand: {value: [0, 0, 0.08], unit: m, source: S_ANVIL_SDK, confidence: official, note: "fingertip at hand z 0.1027 (SDK) / 0.1027 (our CAD placement)"}
+  hand_inertial: {value: {mass: 0.7, com: [0, 0.002, 0.03]}, unit: "kg, m", source: S_ANVIL_SDK, confidence: official, note: "model adds the 0.15 kg camera module at the wrist camera"}
+  pad_friction: {value: {static: 1.0, dynamic: 0.8, restitution: 0.0}, unit: "", source: [], confidence: inferred, note: "foam/rubber pad on PLA flange against glazed ceramic/plastic"}
+
+camera_module:
+  model: {value: "Anvil 60 FPS camera module (ACC-CAM60)", unit: "", source: S_DOCS_CAM, confidence: official}
+  imager: {value: Sony IMX678, unit: "", source: S_DOCS_CAM, confidence: official}
+  modes: {value: ["1920x1080@60", "1280x720@60 (recommended)", "640x480@60", "3840x2160@30"], unit: "", source: S_DOCS_CAM, confidence: official}
+  encodings: {value: [MJPEG, YUV422], unit: "", source: S_DOCS_CAM, confidence: official}
+  interface: {value: "screw-lock USB 2.0, UVC", unit: "", source: S_DOCS_CAM, confidence: official}
+  lenses: {value: {fisheye: {dfov: 186, hfov: 149, vfov: 88}, pseudo_fisheye: {dfov: 151, hfov: 133, vfov: 78}, standard: {dfov: 92, hfov: 82, vfov: 57}}, unit: deg, source: S_DOCS_CAM, confidence: official}
+  default_lens_vfov_deg: {value: 57, unit: deg, source: S_DOCS_CAM, confidence: inferred, note: "standard rectilinear assumed in sim; which lens Anvil pre-installs is not stated"}
+  mass: {value: 0.15, unit: kg, source: S_DOCS_CAM, confidence: official}
+  holder_min_z_step_mm: {value: 55.0, unit: mm, source: S_GRIPPER_HW, confidence: derived-from-official-CAD, note: "camera.stp vertices above this belong to the housing"}
+  lens_bore_center_step_mm: {value: [-3.1, 75.8, 70.2], unit: mm, source: S_GRIPPER_HW, confidence: derived-from-official-CAD, note: "11.5 mm bore along (0,1,-1)/sqrt2 in camera.stp; collar exits toward (0,-1,1)"}
+  body_offset_mm: {value: [7.0, 22.1], unit: mm, source: S_GRIPPER_HW, confidence: derived-from-official-CAD, note: "housing cavity span along the plate normal (0,1,-1)/sqrt2"}
+  lens_radius: {value: 0.007, unit: m, source: [], confidence: inferred, note: "M12 lens barrel outer radius"}
+  lens_length: {value: 0.012, unit: m, source: [], confidence: inferred, note: "barrel protrusion beyond the collar"}
+  wrist_cam_in_hand: {value: {xyz: [0.074, 0.001, 0.009], rpy: [-0.8255, 0, 1.5708]}, unit: "m, rad", source: S_ANVIL_SDK, confidence: official, note: "+Z = optical axis, 47.3 deg off the hand +Z toward the fingers; our camera.stp placement puts the lens within ~6 mm"}
+  top_cam_in_mount: {value: {xyz: [0.1441, 0, 0.7248], rpy: [-2.617993877991495, 0, -1.5707963267948966]}, unit: "m, rad", source: S_ANVIL_SDK, confidence: official, note: "pole_cam: 60 deg below horizontal facing +X; axis meets the base plane 0.46 m ahead of the arm bases"}
+  wrist_mount: {value: "camera.stp: disc clamped between J6 flange and gripper; housing forward of the flange on the 'up' side, optical axis 45 deg toward the gripper axis, crossing it near the TCP", unit: "", source: [S_GRIPPER_HW, S_PHOTOS], confidence: derived-from-official-CAD}
+
+drives:
+  # Anvil MIT-mode joint impedance (anvil-loader config/openyam_quest_teleop.yaml), order joint1..6, gripper.
+  # Anvil adds model-based gravity compensation as a feed-forward torque. USD `control` variants:
+  #   anvil_teleop (default): Anvil gains, gravity ON on every link; the controller/server adds the gravity
+  #     feed-forward each physics tick (PhysX articulation view get_gravity_compensation_forces -> set_dof_actuation_forces).
+  #   anvil_teleop_nograv (opt-in): Anvil gains, physxRigidBody:disableGravity on the arm links (not 1:1 with a payload).
+  #   sim_hold: stiff PD below, gravity ON, no feed-forward.
+  default_variant: anvil_teleop
+  anvil_teleop: {kp: [40.0, 65.0, 65.0, 25.0, 12.0, 12.0], kd: [3.0, 4.5, 4.5, 0.7, 0.2, 0.2], gripper_kp: 0.1, gripper_kd: 0.04, unit: "N*m/rad, N*m*s/rad (motor side = joint side, direct drive output)", source: S_LOADER, confidence: official}
+  anvil_homing: {kp: [10.0, 10.0, 10.0, 5.0, 5.0, 5.0], kd: [1.0, 1.0, 1.0, 0.5, 0.5, 0.5], gripper_kp: 5.0, gripper_kd: 0.1, source: S_LOADER, confidence: official}
+  sim_hold: {kp: [400.0, 600.0, 500.0, 120.0, 60.0, 40.0], kd: [20.0, 30.0, 25.0, 4.0, 2.0, 1.2], unit: "N*m/rad, N*m*s/rad", source: [], confidence: inferred, note: "stiff PD for gravity-on sim without feed-forward; ~1 deg sag at full reach with 2 kg"}
+  gripper_anvil: {stiffness: 326.7, damping: 130.7, feedforward_close: 45.7, unit: "N/m, N*s/m, N (generalized on finger_joint1)", source: [S_LOADER, S_ANVIL_SDK], confidence: derived-from-official, note: "Anvil gripper kp 0.1 N*m/rad, kd 0.04 N*m*s/rad, FF 0.8 N*m mapped through r = 0.0174949 m/rad (kp/r^2, kd/r^2, tau/r). Used by anvil_teleop*; the controller applies the closing feed-forward"}
+  gripper: {stiffness: 3000.0, damping: 60.0, unit: "N/m, N*s/m", source: [], confidence: inferred, note: "stiff sim_hold gripper drive on finger_joint1 (finger_joint2 mimics); no maxForce cap (CONTRACT)"}
+
+poses:
+  zero: {value: [0, 0, 0, 0, 0, 0, 0], unit: "rad x6, m", source: S_I2RT, confidence: inferred}
+  anvil_home_a: {value: [0.0, 0.437, 0.437, -0.349, 0.0, 0.0, 0.022], unit: "rad x6, m", source: S_LOADER, confidence: official, note: "second homing waypoint in openyam_quest_teleop.yaml"}
+  anvil_home_b: {value: [0.0, 0.55, 0.573, 0.2, 0.0, 0.0, 0.044], unit: "rad x6, m", source: S_LOADER, confidence: official, note: "third (ready) homing waypoint"}
+
+bracket:
+  description: {value: "Anvil OpenYAM middle bracket for the Wheeled Lift Base: one 800 mm 60x30 rail on the lift top plate (4 clamps), both arm base plates on the rail 0.61 m apart, a 30x30 pole between the arms with a camera mount + ball head on top", unit: "", source: S_ANVIL_SDK, confidence: official, note: "the docs' table-top bracket (rectangular frame with handles, photos) is a different part; measure what ships"}
+  frame: {value: "Anvil robot_mount = lift top-plate surface on the column axis = bracket bottom face; +X forward, +Y robot left, Z up", unit: "", source: S_ANVIL_SDK, confidence: official}
+  rail: {value: {profile: [0.06, 0.03], length: 0.8, x: [0.05, 0.11], z: [0.0, 0.03]}, unit: m, source: S_ANVIL_SDK, confidence: official}
+  pole: {value: {profile: [0.03, 0.03], x: [0.05, 0.08], z: [0.03, 0.765]}, unit: m, source: S_ANVIL_SDK, confidence: official}
+  left_arm_base: {value: {xyz: [0.07974, 0.3055, 0.04001], rpy: [0, 0, 0]}, unit: "m, rad", source: S_ANVIL_SDK, confidence: official, note: "follower_l_link0 (= SDK left_base_link) in the bracket frame; base plate (10 mm) on the rail top"}
+  right_arm_base: {value: {xyz: [0.07974, -0.3045, 0.04001], rpy: [0, 0, 0]}, unit: "m, rad", source: S_ANVIL_SDK, confidence: official}
+  arm_spacing: {value: 0.610, unit: m, source: S_ANVIL_SDK, confidence: official}
+  top_camera: {value: {xyz: [0.1441, 0, 0.7248], rpy: [-2.617993877991495, 0, -1.5707963267948966], pitch_down_deg: 60}, unit: "m, rad", source: S_ANVIL_SDK, confidence: official}
+  mass: {value: 2.5, unit: kg, source: [], confidence: inferred, note: "60x30 rail ~1.5 kg/m x 0.8 + 30x30 pole ~0.85 kg/m x 0.735 + clamps/mount; weigh it"}
+  com_z: {value: 0.12, unit: m, source: [], confidence: inferred}
+  variants: {value: [middle_bracket, frame_with_handles], unit: "", source: [], confidence: inferred, note: "USD variantSet `bracket` on /openyam_bimanual (and on left_arm/right_arm/bracket for sub-root references); default middle_bracket. URDF/MJCF: middle_bracket only"}
+  frame_with_handles:
+    value:
+      outer_y: 0.70
+      outer_x: 0.26
+      bar_x: 0.08
+      bar_z: 0.04
+      end_member_y: 0.06
+      handle: [0.185, 0.045, 0.05]
+      camera_bar: [0.04, 0.02, 0.65]
+      camera_bar_base: [-0.09, 0.0, 0.04]
+      left_arm_base: {xyz: [0.090, 0.216, 0.050], rpy: [0, 0, 0]}
+      right_arm_base: {xyz: [-0.090, -0.215, 0.050], rpy: [0, 0, 0]}
+      top_camera: {xyz: [-0.035, -0.050, 0.665], rpy: [-2.705260340591211, 0, -1.5707963267948966], pitch_down_deg: 65}
+      mass: 5.5
+    unit: m, rad, kg
+    source: S_KITDIMS
+    confidence: measured-from-photo
+    note: "Rectangular 4080 frame (laid flat) with U-handles and a 2040 camera bar on the back bar, from the shop/setup photos (img-kEZv, DSCF5013, DSCF4990). Frame B of specs/kit.md mapped to robot axes: X = y_B (workspace), Y = -x_B, Z up; origin = frame bottom face centre. The photos show the arms STAGGERED: left on the front bar, right on the back bar, J1 axes ~430 mm apart in Y; link0 = plate top = 0.04 + 0.01. Values are +-15..40 mm; the pitch is +-15 deg. Measure on delivery."
+
+lift_base:
+  frame: {value: "floor point under the column axis; +X forward; the bracket sits at top_mount (top-plate surface on the column axis)", unit: "", source: S_ANVIL_SDK, confidence: official}
+  top_height_min_m: {value: 0.542, unit: m, source: S_ANVIL_SDK, confidence: derived-from-official, note: "0.692 at mid-stroke - 0.15"}
+  top_height_mid_m: {value: 0.692, unit: m, source: S_ANVIL_SDK, confidence: official}
+  top_height_max_m: {value: 0.842, unit: m, source: S_ANVIL_SDK, confidence: derived-from-official, note: "stroke 0.30 m; photos: min ~0.51, extended ~0.71 (+-0.05..0.07)"}
+  stroke: {value: 0.30, unit: m, source: S_ANVIL_SDK, confidence: official}
+  base_plate: {value: {size: [0.515, 0.38, 0.008], x: [-0.365, 0.15], top_above_floor: 0.104}, unit: m, source: S_ANVIL_SDK, confidence: official}
+  column: {value: {outer: [0.20, 0.20, 0.34], inner: [0.114, 0.114], foot_flange: [0.22, 0.22, 0.008]}, unit: m, source: S_ANVIL_SDK, confidence: official}
+  top_plate: {value: {size: [0.38, 0.28, 0.008], x: [-0.23, 0.15]}, unit: m, source: S_ANVIL_SDK, confidence: official}
+  casters: {value: "4 swivel casters with total-lock brakes + 2 levelling feet", unit: "", source: [S_ANVIL_SDK, S_KITDIMS], confidence: measured-from-photo}
+  mass: {value: 21.7, unit: kg, source: S_DOCS_OPENARM, confidence: official, note: "shop text says 18 kg"}
+  payload: {value: 40, unit: kg, source: S_DOCS_OPENARM, confidence: official}
+  powered_wheels: {value: false, unit: "", source: S_SHOPJSON, confidence: official}
+
+devbox:
+  model: {value: "Anvil Devbox 2.0", unit: "", source: S_DOCS_DEVBOX, confidence: official}
+  body_size_wdh: {value: [0.180, 0.355, 0.326], unit: m, source: S_KITDIMS, confidence: measured-from-photo, note: "W 180+-8, D 355+-30 (inferred), H 326+-15"}
+  screen: {value: "13.3 in touch monitor flush on the left side panel, landscape, no tilt", unit: "", source: [S_DOCS_DEVBOX, S_KITDIMS], confidence: measured-from-photo}
+  mass: {value: 10, unit: kg, source: S_DOCS_DEVBOX, confidence: official, note: "marketing table says 10 lbs; shipping 18 kg"}
+  placement: {value: "on the lift base plate behind the column (x < -0.1)", unit: "", source: [S_KITDIMS, S_PHOTOS], confidence: measured-from-photo}
+
+sources:
+  S_ZIP: "The kit as ordered from Anvil Robotics, 2026-10-24: OY1-QTKIT-D3C2G, OY1-SPARES, ACC-LIFTBASE"
+  S_SHOPJSON: "https://shop.anvil.bot/products.json?limit=250 (2026-11-11)"
+  S_SHOP_GRIPPER: "https://shop.anvil.bot/products/customizable-gripper (2026-11-11)"
+  S_SPARES: "https://shop.anvil.bot/products/openyam-backup-parts-kit (2026-11-11): 1x 4340P motor, 1x 4310 motor, cables J1-J2..J6-J7"
+  S_DOCS_OPENYAM: "https://docs.anvil.bot/products/openyam (llms-full.txt, 2026-11-11)"
+  S_DOCS_OPENARM: "https://docs.anvil.bot/products/openarm (weights table incl. Anvil gripper, lift base; 2026-11-11)"
+  S_DOCS_CAM: "https://docs.anvil.bot/products/60-fps-camera-module (2026-11-11)"
+  S_DOCS_CUSTGRIP: "https://docs.anvil.bot/products/customizable-gripper (2026-11-11)"
+  S_DOCS_GRIPPER: "https://docs.anvil.bot/reference/technical-reference/controlling-the-customizable-gripper (2026-11-11)"
+  S_DOCS_TECHREF: "https://docs.anvil.bot/reference/technical-reference/* (querying robot state, commanding robot movement, custom message types; 2026-11-11)"
+  S_DOCS_SETUP: "https://docs.anvil.bot/user-guides/setting-up-the-anvil-openyam (2026-11-11)"
+  S_LOADER: "github.com/anvil-robotics/anvil-loader @6851ec7 config/openyam_quest_teleop.yaml (v1.2.20)"
+  S_OPENARM_CFG: "github.com/anvil-robotics/openarm @859bf28 openarm/damiao/config.py OPENYAM2_MOTOR_CONFIGS (2026-10-11)"
+  S_EAI_CFG: "github.com/anvil-robotics/anvil-embodied-ai @main configs/mcap_converter/*.yaml"
+  S_EAI_OPENARM_URDF: "github.com/anvil-robotics/anvil-embodied-ai branch andre/inference-replay @576ffdb packages/inference_replay/src/inference_replay/assets/openarm_v2/openarm_v2_followers.urdf"
+  S_GRIPPER_HW: "github.com/anvil-robotics/anvil-gripper-hw @3dfd4c3 (STEP, CERN-OHL-S-2.0)"
+  S_I2RT: "github.com/i2rt-robotics/i2rt @c8c29ce i2rt/robot_models/arm/yam/v1 (MIT) - lineage reference (v1 of our twin used it)"
+  S_I2RT_STATION: "github.com/i2rt-robotics/i2rt @c8c29ce i2rt/robot_models/station/yam_station_linear_4310_d405"
+  S_MOTORS: "specs/motors.md (Damiao DM-J4340P/DM-J4310 manuals @dmBots, Seeed wiki, i2rt, Menagerie, OpenArm; 2026-11-11)"
+  S_ANVIL_SDK: "PyPI anvil-robotics 2.0.0b4 (2026-11-11), public API: ArmDescription.shipped('openyam/v2'), WorkcellConfig.OPENYAM_V2_*; numbers in specs/reference/anvil_sdk_openyam_v2.yaml (proprietary package; no files copied)"
+  S_MENAGERIE: "github.com/google-deepmind/mujoco_menagerie @370c439 i2rt_yam (MIT, (c) 2025 i2rt robotics)"
+  S_KITDIMS: "specs/kit.md (photo measurements of shop/docs images, 2026-11-11)"
+  S_DOCS_DEVBOX: "https://docs.anvil.bot/products/anvil-devbox + introduction/devbox-2.0 (2026-11-11)"
+  S_PHOTOS: "shop.anvil.bot product photos (DSCF3809, DSCF4997, DSCF3808, DSCF3751), 2026-11-11"

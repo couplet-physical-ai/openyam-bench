@@ -1,0 +1,12 @@
+# Lifecycles for the kit's tracked units (used by the projects that include this library).
+# `orb plan` refuses a change that skips a stage unless an `allow` pair permits it.
+
+lifecycle "openyam_asset" {
+  stages = ["requested", "ordered", "shipped", "received", "inspected", "commissioned", "in_service", "maintenance", "retired"]
+  allow  = [["in_service", "maintenance"], ["maintenance", "in_service"], ["received", "in_service"]]
+}
+
+lifecycle "openyam_spare" {
+  stages = ["ordered", "received", "stocked", "installed", "scrapped"]
+  allow  = [["installed", "scrapped"]]
+}

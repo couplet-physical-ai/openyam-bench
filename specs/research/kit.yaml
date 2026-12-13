@@ -1,0 +1,1542 @@
+# Anvil OpenYAM Quest Teleop Kit + Wheeled Lift Base - machine-readable dimension dossier
+# generated 2026-11-11 by /tmp/yam-research/work/build_yaml.py ; see kit.md for narrative
+# confidence: official | derived-from-official-CAD | measured-from-photo | inferred
+meta:
+  title: Anvil Robotics OpenYAM Quest Teleop Kit (2x OpenYAM, 3 cameras, 2 grippers) + Wheeled Lift Base - dimension dossier for sim assets
+  retrieved: '2026-11-11'
+  variant_sku:
+    value: OY1-QTKIT-D3C2G
+    unit: '-'
+    source: https://shop.anvil.bot/products.json?limit=250
+    confidence: official
+    retrieved: '2026-11-11'
+    note: Dual OpenYAMs / 3 Cameras / 2 Grippers, USD 7490; lift base ACC-LIFTBASE USD 800
+  units: mm, kg, deg, px unless stated
+  confidence_levels:
+  - official
+  - derived-from-official-CAD
+  - measured-from-photo
+  - inferred
+  frames:
+    bracket_frame_B: origin = centre of the bracket's bottom face (table contact); +x = right as seen standing in FRONT of the kit (scene camera
+      facing you), +y = toward the front/workspace (the long bar WITHOUT the L-connectors), +z = up
+    gripper_interface_frame_G: origin = centre of the Ø57 wrist-interface face of the gripper (= gripper-side face of the 2 mm camera-mount plate);
+      +z = along gripper axis toward the fingertips; +y = radial direction toward the wrist camera; x completes right-handed
+    yam_base_link: 'i2rt YAM URDF ''base'' link: origin at bottom-centre of the 200x70x10 base plate, J1 axis = +z through origin (joint1 origin
+      z=0.068 m)'
+  verify_with_tape_measure: 'Exowatt owns the hardware: every ''measured-from-photo''/''inferred'' value below should be replaced by a tape/caliper
+    measurement before final sim tuning (priority list in kit.md).'
+bimanual_bracket:
+  description:
+    value: Black anodised Al-extrusion rectangle (2 long bars + 2 short end members) with black 3D-printed U handles at both ends; separate vertical
+      camera bar slid over two zinc-plated L connectors on the centre of the back long bar; black sheet-metal scene-camera bracket at top.
+    unit: '-'
+    source: https://docs.anvil.bot/llms-full.txt#Setting up the Anvil OpenYAM (OpenYAM Bracket Assembly)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: 'Dream Labs kit docs: ''Bimanual bracket (ships in 2 pieces)'' = frame + camera bar; scene camera mount attaches with 2x M6x12'
+  long_bar_profile:
+    value: '4080 (40x80 mm, 2 T-slot channels on the 80 mm face), laid flat: 80 mm wide (y) x 40 mm tall (z)'
+    unit: '-'
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    note: 'STRONGEST evidence: i2rt base-plate end slots are 6x11 mm elongated across the plate width with centres at ±17.5 mm -> reach ±20 mm
+      = the 40 mm channel pitch of a 4080 face; docs: ''two [screws] in each of the frame''s two channels''. Top view: 2 channels at 1/4 and 3/4
+      of bar width (4080/2040 pattern); bar width/frame-length and bar width vs 40 mm camera-bar face and M6 heads give ~74-80 mm -> 80; front
+      face height = 40 mm is the scale that makes frame length 681 mm consistent (DSCF5013). Docs: plate bolts ''two in each of the frame''s two
+      channels''. Alternative: 2080 (rejected: only 2 channels visible).'
+  slot_system:
+    value: M6 T-slot nuts pre-installed; 40-series channel pitch 40 mm on the 80 face
+    unit: '-'
+    source: https://docs.anvil.bot/llms-full.txt#Setting up the Anvil OpenYAM (OpenYAM Bracket Assembly)
+    confidence: inferred
+    retrieved: '2026-11-11'
+    note: 'docs: ''pre-installed M6 T-slot nuts''; channel pitch inferred from profile'
+  frame_outer_length_x:
+    value: 700
+    unit: mm
+    source: img_5013 + img_kEZv
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±35
+    note: 'DSCF5013 front face (40 mm) -> 681; kEZv: bar=80 ->743, camera-bar face=40 ->703, M6 head Ø10 ->684. Handles may overhang ends by up
+      to ~30 mm (overall ≤ ~760).'
+  frame_outer_depth_y:
+    value: 260
+    unit: mm
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±15
+    note: 241 px at ~0.92 px/mm; = 80 + ~100 opening + 80
+  frame_height_z:
+    value: 40
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±3
+    note: 4080 laid flat; handles rise above
+  inner_opening:
+    value:
+    - 580
+    - 100
+    unit: mm (x,y)
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±40, ±15
+  end_members:
+    value: short cross members at both ends (~40-60 mm wide in plan), carrying the handles
+    unit: '-'
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: profile not resolvable (likely 4040 or 4080 cut)
+  handles:
+    type:
+      value: black 3D-printed (FDM, visible layer lines) U/drawer-pull handle, one per end, grip bar running front-back (y)
+      unit: '-'
+      source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FSmDWnatAyhmNlo9VF0Ld
+        (bimanual bracket photo, docs OpenYAM Bracket Assembly)
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+    length_y:
+      value: 185
+      unit: mm
+      source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±25
+    width_x:
+      value: 45
+      unit: mm
+      source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±10
+    height_above_frame_top:
+      value: 50
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±15
+    hand_clearance_under_grip:
+      value: 30
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±10
+  arm_mounting:
+    rule:
+      value: 'Each OpenYAM base plate (200x70x10) bolted ALONG a long bar at the outer end, directly next to the handle, 4x M6 (OpenYAM guide:
+        M6x10; Dream Labs guide: M6x20) into the bar''s 2 channels via pre-installed T-nuts; grippers face the lower/front bar (side without the
+        two L connectors); seen from the front the base-plate arrow points to the right (+x) for orders after 2026-10-05 (older: forward)'
+      unit: '-'
+      source: https://docs.anvil.bot/llms-full.txt#Setting up the Anvil OpenYAM (OpenYAM Bracket Assembly)
+      confidence: official
+      retrieved: '2026-11-11'
+    observed_layout:
+      value: 'STAGGERED: left arm (-x) on the FRONT bar, right arm (+x) on the BACK bar'
+      unit: '-'
+      source: img_4990 + img_5013 + img_SmDW
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      note: Seen consistently in 3 photos (left J1 base at front edge, right J1 base ~1 bar-pitch further back). Dream Labs single-beam render
+        shows both arms on one beam - different bracket. VERIFY on the delivered kit.
+    left_J1_axis_B:
+      value:
+      - -216
+      - 90
+      - 40
+      unit: mm (x,y,z) in bracket frame B; z = base_link origin (plate bottom)
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: x±25, y±15, z±3
+    right_J1_axis_B:
+      value:
+      - 215
+      - -90
+      - 40
+      unit: mm (x,y,z) in B
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: x±25, y±15, z±3
+    J1_spacing_x:
+      value: 430
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±40
+    J1_spacing_y_stagger:
+      value: 180
+      unit: mm
+      source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±20
+      note: = bar centre-to-centre = 260-80; 0 if both arms are actually on the same bar
+    J1_axis_from_frame_end:
+      value: 135
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±20
+    yam_base_plate:
+      value:
+      - 200
+      - 70
+      - 10
+      unit: mm (L,W,t)
+      source: https://github.com/i2rt-robotics/i2rt/tree/main/i2rt/robot_models/arm/yam/v1/assets/base.stl (local copy, trimesh)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: i2rt base.stl bbox 200.0x70.0 plate + U-bracket to 73.1 mm; end slots 6x11 at ±90 mm (180 c-c), pairs at ±17.5 mm; J1 axis at plate
+        centre. Anvil plate visually identical (docs photo PshdzZ / yam_j1_closeup).
+  camera_bar:
+    profile:
+      value: 2040 (20 mm face toward front, 40 mm deep in y)
+      unit: '-'
+      source: img_kEZv + img_4990
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      note: lying bar shows ~40 mm face (37 px) in top view; from the front it is ~0.5x the 36 mm camera body width
+    length:
+      value: 650
+      unit: mm
+      source: img_kEZv + img_4990
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±25
+    position_B:
+      value:
+      - 0
+      - -90
+      - 40
+      unit: mm (bar bottom centre x,y,z)
+      source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FkEZv5jjBZgudbpZiLvPG%2Fimage.png?alt=media
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: x±10, y±15
+      note: slides over 2 L connectors on the centre of the back bar; set screws
+    top_z_B:
+      value: 690
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF4990.jpg?v=1783394800
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±30
+  scene_camera:
+    device:
+      value: Anvil 60 FPS camera module (same as wrist cameras)
+      unit: '-'
+      source: https://shop.anvil.bot/products/openyam-quest-teleop-kit
+      confidence: official
+      retrieved: '2026-11-11'
+      note: 'kit = 3 cameras: 2 wrist + 1 scene/top'
+    mount:
+      value: black sheet-metal bracket bolted to the camera-bar top front face (2 screws, vertical slot for height) + tilting plate (pivot + arc
+        slot) holding the camera
+      unit: '-'
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5025_2f7c57d6-54c9-402f-96be-1c5840339ff3.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+    optical_centre_B:
+      value:
+      - 50
+      - -35
+      - 665
+      unit: mm (x,y,z)
+      source: img_4990 + img_5013 + img_5025
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: x±15, y±20, z±40
+      note: camera body offset to +x of the bar and ~35 mm in front of the bar front face; centre ≈ bar-top level
+    pitch_down_from_horizontal:
+      value: 65
+      unit: deg
+      source: img_5013 + img_5025
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±15
+      note: from front/top face foreshortening (front face 36x36 seen 110x70 px => ~50° to view ray + ~20° viewer depression); adjustable. Optical
+        axis points +y (toward workspace) and down; yaw ≈ 0, roll ≈ 0.
+  mass_estimate:
+    value: 5.5
+    unit: kg
+    source: inferred from profile linear mass
+    confidence: inferred
+    retrieved: '2026-11-11'
+    uncertainty: ±1.5
+    note: 2x0.70 m 4080 @~2.8 kg/m = 3.9; end members ~0.5; camera bar 0.65 m 2040 @~0.85 kg/m = 0.55; handles 2x~0.12; L connectors, T-nuts,
+      screws, camera bracket ~0.3
+wheeled_lift_base:
+  sku:
+    value: ACC-LIFTBASE
+    unit: '-'
+    source: https://shop.anvil.bot/products.json?limit=250
+    confidence: official
+    retrieved: '2026-11-11'
+  mass_docs:
+    value: 21.7
+    unit: kg
+    source: https://docs.anvil.bot/llms-full.txt#OpenARM (Weights / Wheeled Lift Base tables)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: docs 'Wheeled Lift Base' table
+  mass_shop_text:
+    value: 18
+    unit: kg
+    source: https://shop.anvil.bot/products/wheeled-lift-base
+    confidence: official
+    retrieved: '2026-11-11'
+    note: '''Weighs 18kg''; also Shopify variant weight 18000 g (shipping field)'
+  mass_docs_lifting_platform_row:
+    value: 14.75
+    unit: kg
+    source: https://docs.anvil.bot/llms-full.txt#OpenARM (Weights / Wheeled Lift Base tables)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: OpenARM weights table row 'Lifting platform' - possibly column+top plate only; recommend 21.7 kg total for sim (heaviest/most recent
+      spec), verify by weighing
+  payload:
+    value: 40
+    unit: kg
+    source: https://docs.anvil.bot/llms-full.txt#OpenARM (Weights / Wheeled Lift Base tables)
+    confidence: official
+    retrieved: '2026-11-11'
+  wheels_powered:
+    value: false
+    unit: '-'
+    source: https://shop.anvil.bot/products/wheeled-lift-base
+    confidence: official
+    retrieved: '2026-11-11'
+    note: '''wheels are not powered ... not a robot mobile base'''
+  devbox_on_lower_platform:
+    value: true
+    unit: '-'
+    source: https://shop.anvil.bot/products/wheeled-lift-base
+    confidence: official
+    retrieved: '2026-11-11'
+  oem:
+    value: not identified
+    unit: '-'
+    source: web search attempted 2026-11-11 (bing/duckduckgo/mojeek blocked from this host)
+    confidence: inferred
+    retrieved: '2026-11-11'
+    note: Generic single telescoping lifting column on a flat Al base plate with 4 casters; looks like a Chinese/Taiwanese OEM 'mobile lifting
+      column stand'. No listing found -> all dims below are photo estimates.
+  column_type:
+    value: single square 2-stage telescoping aluminium column (anodised silver, extruded with grooves), white powder-coated square foot flange;
+      no crank handle, hand switch or cable visible in any shop photo
+    unit: '-'
+    source: img_5013 + img_5017
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+  actuation:
+    value: unknown - crank NOT present; most likely an electric DC lifting column (or gas-spring); a small white part on the top plate edge may
+      be the control/release
+    unit: '-'
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5015.jpg?v=1783413077
+    confidence: inferred
+    retrieved: '2026-11-11'
+  column_outer_section:
+    value:
+    - 120
+    - 120
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5022.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±25
+  column_inner_section:
+    value:
+    - 105
+    - 105
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±25
+  column_visible_length_retracted:
+    value: 410
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5022.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±45
+    note: flange top to top-plate underside; scale = Devbox height 326 mm at the adjacent edge
+  column_visible_length_extended_as_photographed:
+    value: 606
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±65
+    note: same camera position as DSCF5022 (base plate pixel-identical); ratio 525/355 px
+  stroke_min_observed:
+    value: 196
+    unit: mm
+    source: img_5022 + img_5013
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±40
+    note: lower bound; true max stroke unknown
+  top_surface_height_min:
+    value: 510
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5022.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±50
+    note: floor to top-plate top = caster ~80 + base plate ~6 + flange ~8 + column 410 + top plate ~6
+  top_surface_height_extended_as_photographed:
+    value: 706
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5013.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±70
+  top_plate:
+    value:
+    - 320
+    - 220
+    - 6
+    unit: mm (x along bracket length, y, thickness)
+    source: img_5013 + img_5017
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±20% (x ±30)
+    note: x from 230/500 px ratio to the ~700 mm bracket in DSCF5013; brushed Al with cut-outs and screw holes; bracket is C-clamped onto it
+  base_plate:
+    value:
+    - 450
+    - 500
+    - 6
+    unit: mm (W,D,t)
+    source: img_5015 + img_5017
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±20%
+    note: brushed Al / galvanised plate, rounded corners, holds Devbox (≈180x355 footprint) beside the column; strong perspective - LOW confidence
+  lower_platform_height:
+    value: 86
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5022.jpg?v=1783413079
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±15
+    note: floor to base-plate top (Devbox sits directly on the base plate - there is no separate shelf)
+  casters:
+    count:
+      value: 4
+      unit: '-'
+      source: img_5017
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+    type:
+      value: plate-mount swivel casters with total-lock brake levers, black wheels, zinc forks
+      unit: '-'
+      source: img_5017
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+    wheel_diameter:
+      value: 55
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5022.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±10
+      note: likely 2 in (50 mm) class
+    caster_height:
+      value: 80
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/DSCF5022.jpg?v=1783413079
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±12
+    placement:
+      value: near the 4 corners of the base plate, inset ~25 mm
+      unit: '-'
+      source: img_5017
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+devbox_2_0:
+  sku:
+    value: DB2-PLAT-120V / DB2-PLAT-230V
+    unit: '-'
+    source: https://shop.anvil.bot/products.json?limit=250
+    confidence: official
+    retrieved: '2026-11-11'
+  mass_docs:
+    value: 10
+    unit: kg
+    source: https://docs.anvil.bot/llms-full.txt#Anvil Devbox (Technical Specs)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: Technical Specs table
+  mass_marketing:
+    value: 10 lbs (4.5 kg)
+    unit: '-'
+    source: https://docs.anvil.bot/llms-full.txt#Devbox 2.0 (Devbox 1.0 -> 2.0 table)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: Devbox 1.0->2.0 table; conflicts with 10 kg. Shopify shipping weight 18 kg (box incl. packaging). Use 10 kg (steel tower + 750 W PSU
+      + 800 W robot PSU + 13" monitor make 4.5 kg implausible).
+  form_factor:
+    value: black powder-coated steel industrial mini-tower, fully enclosed; mITX industrial motherboard; 2x 5.25" bay covers at top front; top
+      carry handle; 13" touchscreen fixed flat on the LEFT side panel (as seen from the front)
+    unit: '-'
+    source: img_5051 + img_5043 + docs_devbox
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+  body_height:
+    value: 326
+    unit: mm
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2F6QcJ7p1Pq4aqkreEEUbK%2FDevbox%20diagram%20(Full).jpg?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±15
+    note: rear panel 887 px at 2.72 px/mm; scale validated by I/O shield 158.75 mm, ATX PSU 150 mm, PCIe pitch 20.32 mm. Excludes handle and feet.
+  body_width:
+    value: 180
+    unit: mm
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2F6QcJ7p1Pq4aqkreEEUbK%2FDevbox%20diagram%20(Full).jpg?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±8
+    note: rear panel width 484 px; without monitor
+  overall_width_incl_monitor:
+    value: 195
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5051.jpg?v=1783323724
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±10
+  body_depth:
+    value: 355
+    unit: mm
+    source: img_5051 + img_5015
+    confidence: inferred
+    retrieved: '2026-11-11'
+    uncertainty: ±30
+    note: 13.3" monitor (~310 mm bezel width) spans ~85-88 % of the side; fits on lift base beside column; typical 4-slot industrial mini-tower
+      depth 345-360
+  handle_height_above_top:
+    value: 40
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5043.jpg?v=1783323679
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±10
+    note: black U handle along depth axis, ~180 mm long
+  feet_height:
+    value: 8
+    unit: mm
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5043.jpg?v=1783323679
+    confidence: inferred
+    retrieved: '2026-11-11'
+    uncertainty: ±4
+  monitor:
+    size:
+      value: 13" built-in touch screen (likely 13.3" 16:9 1920x1080 portable panel)
+      unit: '-'
+      source: https://docs.anvil.bot/llms-full.txt#Anvil Devbox (Technical Specs)
+      confidence: official
+      retrieved: '2026-11-11'
+      note: 'photo ratio active-height/case-height = 0.53-0.55 -> 173-178 mm active height (13.3" = 165, 14" = 174): consistent with 13.3-14"'
+    face:
+      value: left side panel (viewed from front), landscape, flush/vertical - no tilt
+      unit: '-'
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5051.jpg?v=1783323724
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+    bezel_outline:
+      value:
+      - 310
+      - 195
+      - 12
+      unit: mm (L along depth, H, thickness)
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5051.jpg?v=1783323724
+      confidence: inferred
+      retrieved: '2026-11-11'
+      uncertainty: ±15
+      note: typical 13.3" portable monitor
+    top_edge_below_case_top:
+      value: 15
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5051.jpg?v=1783323724
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±10
+    rear_edge_from_case_rear:
+      value: 10
+      unit: mm
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5043.jpg?v=1783323679
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±10
+    ports:
+      value: USB-C x2 + mini-HDMI + controls on the monitor's rear edge (facing rear)
+      unit: '-'
+      source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5043.jpg?v=1783323679
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+  front_panel:
+    value: 'top: 2x 5.25" bay covers; middle: perforated vent, red LED, green power LED, reset, 2x USB-A, rocker PC power switch; lower half:
+      perforated grille'
+    unit: '-'
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5051.jpg?v=1783323724
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+  rear_panel:
+    value: 'top-left: mITX I/O shield (2x USB2, PS/2, VGA, COM, HDMI, DP, 4x USB, 4x USB3, 2x RJ45, audio); top-right: ATX PSU (vertical, IEC
+      C14 + switch) = ''Devbox power''; Quest USB cable; bottom-left: PCIe slots (USB3 4-port camera card = 4 camera ports, CAN card, WiFi antennas);
+      bottom-right: 4x robot CAN/power ports in 2+2 ''XT30'' block, big red robot power rocker + second IEC C14 inlet = ''Robot power'''
+    unit: '-'
+    source: img_diag + docs_devbox
+    confidence: official
+    retrieved: '2026-11-11'
+    note: labels from the official port diagram; positions measured from it
+  robot_power_switch_pos_rear:
+    value:
+    - 150
+    - 105
+    unit: mm (x from rear-panel left edge, z above bottom)
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2F6QcJ7p1Pq4aqkreEEUbK%2FDevbox%20diagram%20(Full).jpg?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±8
+  can_ports_pos_rear:
+    value:
+    - 150
+    - 195
+    unit: mm (x, z) centre of 2x2 port block
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2F6QcJ7p1Pq4aqkreEEUbK%2FDevbox%20diagram%20(Full).jpg?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±8
+  psu_pc:
+    value: 750
+    unit: W
+    source: https://docs.anvil.bot/llms-full.txt#Anvil Devbox (Technical Specs)
+    confidence: official
+    retrieved: '2026-11-11'
+  psu_robot:
+    value: 800
+    unit: W
+    source: https://docs.anvil.bot/llms-full.txt#Anvil Devbox (Technical Specs)
+    confidence: official
+    retrieved: '2026-11-11'
+  robot_ports:
+    value: 4x XT30-style (2+2) CAN+power
+    unit: '-'
+    source: https://shop.anvil.bot/products/anvil-devbox-2-0
+    confidence: official
+    retrieved: '2026-11-11'
+  colour_finish:
+    value: matte/textured black powder coat; black handle; silver PCIe brackets at rear
+    unit: '-'
+    source: https://cdn.shopify.com/s/files/1/0716/3979/3841/files/Copy_of_DSCF5051.jpg?v=1783323724
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+  oem_chassis:
+    value: not identified (industrial 4-slot mini-tower with 2x5.25" bays + handle; monitor added by Anvil)
+    unit: '-'
+    source: web search blocked
+    confidence: inferred
+    retrieved: '2026-11-11'
+camera_60fps:
+  sku:
+    value: ACC-CAM60
+    unit: '-'
+    source: https://shop.anvil.bot/products.json?limit=250
+    confidence: official
+    retrieved: '2026-11-11'
+  mass:
+    value: 0.15
+    unit: kg
+    source: https://docs.anvil.bot/llms-full.txt#60 FPS Camera Module (Technical Specs)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: Shopify shipping weight 0.1 kg
+  body_outer_dims:
+    value:
+    - 36.0
+    - 36.0
+    - 17.5
+    unit: mm (W,H,D) aluminium housing, excl. lens holder
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+      OCP Bnd_Box/GProp)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  lens_holder_boss:
+    value:
+      outer_diameter: 18.0
+      inner_bore: 11.5
+      protrusion: 6.0
+    unit: mm
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+      OCP Bnd_Box/GProp)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+    note: M12x0.5 lens thread bore; lens itself not in CAD
+  lens_length_beyond_holder:
+    value: 10
+    unit: mm
+    source: https://shop.anvil.bot/products/60-fps-camera-module (images DSCF3641..DSCF3781)
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±5 (lens-dependent; fisheye has larger domed front ~14 mm Ø)
+  camera_stp_total_bbox:
+    value:
+    - 57.0
+    - 135.1
+    - 71.2
+    unit: mm (camera + sheet-metal wrist mount, as exported)
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+      OCP Bnd_Box/GProp)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+    note: volume 20.09 cm3 (single solid); file name 'Camera+Camera Mount'
+  wrist_mount_plate:
+    value:
+      diameter: 56.96
+      thickness: 2.0
+      hole_PCD: 38.0
+      holes: 4x Ø3.2 at 45/135/225/315 deg + 2x Ø3.0 at 90/270 deg
+    unit: mm
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+      OCP Bnd_Box/GProp)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+    note: sandwiched between arm wrist flange and gripper (gripper top face is Ø57.0 with 4x Ø3 on PCD 38)
+  wrist_mount_strip:
+    value: 2 mm sheet strip leaving the plate radially at r≈30 mm, bent 45° toward the fingers, camera bolted to its end (2x M3x6)
+    unit: '-'
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+      OCP Bnd_Box/GProp)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  wrist_camera_pose_in_G:
+    lens_holder_face_centre:
+      value:
+      - 0.06
+      - 81.7
+      - 56.67
+      unit: mm (x,y,z) in gripper_interface_frame_G
+      source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+        OCP Bnd_Box/GProp)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+    lens_holder_tip_centre:
+      value:
+      - 0.06
+      - 77.44
+      - 60.92
+      unit: mm
+      source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+        OCP Bnd_Box/GProp)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+    body_centre:
+      value:
+      - 0.0
+      - 87.9
+      - 50.49
+      unit: mm
+      source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+        OCP Bnd_Box/GProp)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+    optical_axis_direction:
+      value:
+      - 0.0
+      - -0.708
+      - 0.706
+      unit: unit vector in G
+      source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+        OCP Bnd_Box/GProp)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: tilted 45.07° from gripper axis, inward toward the axis; crosses the gripper axis at z = 138 mm (≈ fingertip region)
+    image_up_axis:
+      value: +z-ish (toward fingertips) is image bottom; check by test capture
+      unit: '-'
+      source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/camera.stp (local /tmp/yamsrc/anvil-robotics_anvil-gripper-hw/camera.stp,
+        OCP Bnd_Box/GProp)
+      confidence: inferred
+      retrieved: '2026-11-11'
+    azimuth_about_gripper_axis:
+      value: perpendicular to the finger-travel axis (camera looks between the two fingers)
+      unit: '-'
+      source: img_3808 + img_oi6a + img_4997
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      note: CAD hole pattern is 4-fold symmetric so CAD alone cannot fix this
+  sensor:
+    model:
+      value: Sony IMX678 (STARVIS 2)
+      unit: '-'
+      source: https://docs.anvil.bot/llms-full.txt#60 FPS Camera Module (Technical Specs)
+      confidence: official
+      retrieved: '2026-11-11'
+    optical_format:
+      value: Type 1/1.8 (8.86 mm diagonal)
+      unit: '-'
+      source: https://www.sony-semicon.com/files/62/flyer_security/IMX678-AAQR_AAQR1_Flyer.pdf
+      confidence: official
+      retrieved: '2026-11-11'
+    pixel_size:
+      value: 2.0
+      unit: µm
+      source: https://www.sony-semicon.com/files/62/flyer_security/IMX678-AAQR_AAQR1_Flyer.pdf
+      confidence: official
+      retrieved: '2026-11-11'
+    active_pixels:
+      value:
+      - 3856
+      - 2176
+      unit: px
+      source: https://www.sony-semicon.com/files/62/flyer_security/IMX678-AAQR_AAQR1_Flyer.pdf
+      confidence: official
+      retrieved: '2026-11-11'
+    effective_pixels:
+      value:
+      - 3856
+      - 2180
+      unit: px
+      source: https://www.sony-semicon.com/files/62/flyer_security/IMX678-AAQR_AAQR1_Flyer.pdf
+      confidence: official
+      retrieved: '2026-11-11'
+    recommended_recording_pixels:
+      value:
+      - 3840
+      - 2160
+      unit: px
+      source: https://www.sony-semicon.com/files/62/flyer_security/IMX678-AAQR_AAQR1_Flyer.pdf
+      confidence: official
+      retrieved: '2026-11-11'
+    active_area_recording:
+      value:
+      - 7.68
+      - 4.32
+      unit: mm
+      source: https://www.sony-semicon.com/files/62/flyer_security/IMX678-AAQR_AAQR1_Flyer.pdf
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: 3840x2160 x 2.0 µm
+  modes:
+    value:
+    - 1920x1080@60
+    - 1280x720@60 (recommended)
+    - 640x480@60
+    - 3840x2160@30
+    unit: '-'
+    source: https://docs.anvil.bot/llms-full.txt#60 FPS Camera Module (Technical Specs)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: MJPEG / YUV422, USB 2.0 screw-lock
+  mode_assumptions:
+    value: 16:9 modes = full sensor scaled; 640x480 = 4:3 centre crop of the 16:9 field (same vertical FOV). Verify with a calibration capture.
+    unit: '-'
+    source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+    confidence: inferred
+    retrieved: '2026-11-11'
+  lenses:
+    fisheye_186:
+      fov:
+        value:
+          d: 186
+          h: 149
+          v: 88
+        unit: deg
+        source: https://docs.anvil.bot/llms-full.txt#60 FPS Camera Module (Technical Specs)
+        confidence: official
+        retrieved: '2026-11-11'
+      model: equidistant
+      f_mm_equivalent_on_sensor:
+        value: 2.827
+        unit: mm
+        source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+        confidence: inferred
+        retrieved: '2026-11-11'
+      1280x720:
+        fx:
+          value: 471.1
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±4.2% (spread of hFOV/vFOV/dFOV-derived f = 492.2/468.8/452.4)
+        fy:
+          value: 471.1
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 639.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 359.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 155.7
+          - 87.6
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+      1920x1080:
+        fx:
+          value: 706.7
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±4.2% (spread of hFOV/vFOV/dFOV-derived f = 738.3/703.2/678.6)
+        fy:
+          value: 706.7
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 959.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 539.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 155.7
+          - 87.6
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+      640x480:
+        fx:
+          value: 314.1
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±4.2% (spread of hFOV/vFOV/dFOV-derived f = 328.1/312.5/301.6)
+        fy:
+          value: 314.1
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 319.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 239.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 116.7
+          - 87.6
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+    pseudo_fisheye_151:
+      fov:
+        value:
+          d: 151
+          h: 133
+          v: 78
+        unit: deg
+        source: https://docs.anvil.bot/llms-full.txt#60 FPS Camera Module (Technical Specs)
+        confidence: official
+        retrieved: '2026-11-11'
+      model: equidistant
+      f_mm_equivalent_on_sensor:
+        value: 3.275
+        unit: mm
+        source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+        confidence: inferred
+        retrieved: '2026-11-11'
+      1280x720:
+        fx:
+          value: 545.9
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±2.6% (spread of hFOV/vFOV/dFOV-derived f = 551.4/528.9/557.3)
+        fy:
+          value: 545.9
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 639.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 359.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 134.4
+          - 75.6
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+      1920x1080:
+        fx:
+          value: 818.8
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±2.6% (spread of hFOV/vFOV/dFOV-derived f = 827.1/793.3/835.9)
+        fy:
+          value: 818.8
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 959.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 539.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 134.4
+          - 75.6
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+      640x480:
+        fx:
+          value: 363.9
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±2.6% (spread of hFOV/vFOV/dFOV-derived f = 367.6/352.6/371.5)
+        fy:
+          value: 363.9
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 319.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 239.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 100.8
+          - 75.6
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+    standard_92:
+      fov:
+        value:
+          d: 92
+          h: 82
+          v: 57
+        unit: deg
+        source: https://docs.anvil.bot/llms-full.txt#60 FPS Camera Module (Technical Specs)
+        confidence: official
+        retrieved: '2026-11-11'
+      model: pinhole
+      f_mm_equivalent_on_sensor:
+        value: 4.217
+        unit: mm
+        source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+        confidence: inferred
+        retrieved: '2026-11-11'
+      1280x720:
+        fx:
+          value: 702.8
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±5.2% (spread of hFOV/vFOV/dFOV-derived f = 736.2/663.0/709.1)
+        fy:
+          value: 702.8
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 639.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 359.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 84.6
+          - 54.2
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+      1920x1080:
+        fx:
+          value: 1054.2
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±5.2% (spread of hFOV/vFOV/dFOV-derived f = 1104.4/994.6/1063.7)
+        fy:
+          value: 1054.2
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 959.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 539.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 84.6
+          - 54.2
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+      640x480:
+        fx:
+          value: 468.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          uncertainty: ±5.2% (spread of hFOV/vFOV/dFOV-derived f = 490.8/442.0/472.7)
+        fy:
+          value: 468.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: square pixels (2.0 µm)
+        cx:
+          value: 319.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+          note: ideal centre; real modules typically ±20-40 px off
+        cy:
+          value: 239.5
+          unit: px
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+        image_fov_deg_under_model:
+          value:
+          - 68.7
+          - 54.2
+          unit: deg (h,v)
+          source: 'derived: /tmp/yam-research/work/intr2.py from docs FOVs + Sony sensor geometry'
+          confidence: inferred
+          retrieved: '2026-11-11'
+  pinhole_fovy_for_simulators:
+    value:
+      fisheye_186: 88
+      pseudo_fisheye_151: 78
+      standard_92: 57
+    unit: deg (vertical, e.g. MuJoCo fovy)
+    source: https://docs.anvil.bot/llms-full.txt#60 FPS Camera Module (Technical Specs)
+    confidence: official
+    retrieved: '2026-11-11'
+    note: pinhole renders cannot reproduce the fisheye horizontal FOV; render a wider pinhole/cubemap and remap with the equidistant model
+  shipped_default_lens:
+    value: not stated; kit ships 3 lenses unmounted ('camera module (without lens)'). Assembled OpenYAM product photos show a short black M12
+      lens with domed front - consistent with the 186° fisheye or 151° pseudo-fisheye
+    unit: '-'
+    source: p_cam + img_4997
+    confidence: inferred
+    retrieved: '2026-11-11'
+  housing_colour:
+    value: silver/light-grey anodised aluminium, finned rear heat sink, black screw-lock USB cable (10 ft)
+    unit: '-'
+    source: https://shop.anvil.bot/products/60-fps-camera-module (images DSCF3641..DSCF3781)
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+quest_3s_teleop_kit:
+  packing_list:
+    value: 1x Quest 3S headset + original Touch Plus controllers (teleop APK pre-provisioned); 1x 20 W USB power adapter; 1x USB PD / data splitter
+    unit: '-'
+    source: https://shop.anvil.bot/products/quest-3s-teleop-kit
+    confidence: official
+    retrieved: '2026-11-11'
+  kit_mass_total:
+    value: 1.4
+    unit: kg
+    source: https://docs.anvil.bot/llms-full.txt#Quest Teleop Kit
+    confidence: official
+    retrieved: '2026-11-11'
+    note: '''Weight (full kit)''; Shopify shipping weight 2 kg'
+  headset_mass:
+    value: 514
+    unit: g
+    source: https://www.meta.com/quest/quest-3s/
+    confidence: official
+    retrieved: '2026-11-11'
+    note: 'Meta product page: ''Headset weight 514 grams'''
+  headset_dims_no_strap:
+    value:
+    - 191.5
+    - 102
+    - 142.5
+    unit: mm (W,H,D?) without head strap
+    source: https://vr-compare.com/headset/metaquest3s
+    confidence: inferred
+    retrieved: '2026-11-11'
+    note: vr-compare marks this 'estimate'; Meta does not publish dimensions. Treat as ±5 mm.
+  headset_colour:
+    value: white shell, black front sensor 'pills', grey fabric strap
+    unit: '-'
+    source: https://www.meta.com/quest/quest-3s/
+    confidence: official
+    retrieved: '2026-11-11'
+  controller_mass_each:
+    value: 103
+    unit: g
+    source: https://www.meta.com/quest/accessories/quest-touch-plus-controller/
+    confidence: official
+    retrieved: '2026-11-11'
+    note: Touch Plus 'Product Weight 103g' (Meta accessory page; unclear whether incl. the AA battery ~23 g)
+  controller_dims_each:
+    value:
+    - 130
+    - 70
+    - 95
+    unit: mm (approx L,W,H)
+    source: inferred
+    confidence: inferred
+    retrieved: '2026-11-11'
+    uncertainty: ±15 mm each
+    note: no official figure found; ring-less Touch Plus envelope - measure on the delivered unit
+  controller_battery:
+    value: 1x AA per controller
+    unit: '-'
+    source: https://www.meta.com/quest/quest-3s/
+    confidence: official
+    retrieved: '2026-11-11'
+  usb_power_adapter:
+    value: 20 W USB-C PD wall adapter
+    unit: '-'
+    source: https://shop.anvil.bot/products/quest-3s-teleop-kit
+    confidence: official
+    retrieved: '2026-11-11'
+    note: docs Quest Teleop Kit text says 'additional 30W power delivery adapter' - conflict; shop packing list says 20 W
+  usb_pd_data_splitter:
+    value: 'USB-C PD/data splitter (inline Y adapter): charge headset while the data line goes to Devbox rear USB'
+    unit: '-'
+    source: https://shop.anvil.bot/products/quest-3s-teleop-kit
+    confidence: official
+    retrieved: '2026-11-11'
+    note: dimensions not published; model as ~60x25x12 mm box (inferred)
+  connection:
+    value: USB to Devbox (TCP over ADB); 90 Hz poses per controller; controllers via Bluetooth, range 15 ft
+    unit: '-'
+    source: https://docs.anvil.bot/llms-full.txt#Quest Teleop Kit
+    confidence: official
+    retrieved: '2026-11-11'
+customizable_gripper:
+  sku:
+    value: ACC-GRIPPER
+    unit: '-'
+    source: https://shop.anvil.bot/products.json?limit=250
+    confidence: official
+    retrieved: '2026-11-11'
+  mass:
+    value: 0.72
+    unit: kg
+    source: https://docs.anvil.bot/llms-full.txt#Customizable Gripper (Technical Specs) + Controlling the Customizable Gripper
+    confidence: official
+    retrieved: '2026-11-11'
+  stroke:
+    value:
+    - 0
+    - 110
+    unit: mm (jaw opening range)
+    source: https://docs.anvil.bot/llms-full.txt#Customizable Gripper (Technical Specs) + Controlling the Customizable Gripper
+    confidence: official
+    retrieved: '2026-11-11'
+  rated_force:
+    value: 150
+    unit: N
+    source: https://docs.anvil.bot/llms-full.txt#Customizable Gripper (Technical Specs) + Controlling the Customizable Gripper
+    confidence: official
+    retrieved: '2026-11-11'
+  max_force:
+    value: 350
+    unit: N
+    source: https://docs.anvil.bot/llms-full.txt#Customizable Gripper (Technical Specs) + Controlling the Customizable Gripper
+    confidence: official
+    retrieved: '2026-11-11'
+  mechanism:
+    value: linear direct; Damiao DM-J4310-2EC motor, CAN 1 Mbps, send 0x08 / recv 0x18
+    unit: '-'
+    source: https://docs.anvil.bot/llms-full.txt#Customizable Gripper (Technical Specs) + Controlling the Customizable Gripper
+    confidence: official
+    retrieved: '2026-11-11'
+  ip_rating:
+    value: IP20
+    unit: '-'
+    source: https://docs.anvil.bot/llms-full.txt#Customizable Gripper (Technical Specs) + Controlling the Customizable Gripper
+    confidence: official
+    retrieved: '2026-11-11'
+  body_motor_housing:
+    value:
+      diameter: 57.0
+      length: 48.0
+    unit: mm (black cylinder; wrist face 4x Ø3 on PCD 38)
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/gripper_base.stp (local copy, OCP Bnd_Box/GProp + trimesh sections)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  body_rail_housing:
+    value:
+    - 108.0
+    - 51.0
+    - 19.14
+    unit: mm (along finger travel, across, height)
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/gripper_base.stp (local copy, OCP Bnd_Box/GProp + trimesh sections)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+    note: silver anodised Al; CAD frame has it rotated 30° about z
+  body_total_height:
+    value: 67.14
+    unit: mm (wrist face to rail-housing finger face)
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/gripper_base.stp (local copy, OCP Bnd_Box/GProp + trimesh sections)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  gripper_base_stp_bbox:
+    value:
+    - 115.37
+    - 94.51
+    - 67.14
+    unit: mm (as exported, rotated)
+    source: https://github.com/anvil-robotics/anvil-gripper-hw/blob/main/gripper_base.stp (local copy, OCP Bnd_Box/GProp + trimesh sections)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+    note: volume 180.14 cm3 incl. 31 small solids (inserts/screws)
+  standard_fingers:
+    value: black 3D-printed triangular fins (tall blade, ribbed back), screwed to the finger carriages; NOT in the GitHub CAD repo
+    unit: '-'
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FCedPnvCKFNk9VuiDjl1M%2Fimage.png?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+  standard_finger_height_above_rail:
+    value: 85
+    unit: mm
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FCedPnvCKFNk9VuiDjl1M%2Fimage.png?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±10
+    note: scale = Ø57 motor housing (≈7.6 px/mm)
+  standard_finger_base_length:
+    value: 95
+    unit: mm
+    source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FCedPnvCKFNk9VuiDjl1M%2Fimage.png?alt=media
+    confidence: measured-from-photo
+    retrieved: '2026-11-11'
+    uncertainty: ±15
+    note: along travel axis at the carriage
+  finger_pads:
+    material:
+      value: black textured (fine diamond-knurl) elastomer sheet - rubber/foam anti-slip pad, adhesive-mounted on the inner jaw face
+      unit: '-'
+      source: img_CedP + img_3808
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      note: material not stated by Anvil; appearance consistent with silicone/neoprene grip tape
+    dims:
+      value:
+      - 55
+      - 30
+      - 2.5
+      unit: mm (height along finger, width, thickness)
+      source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FCedPnvCKFNk9VuiDjl1M%2Fimage.png?alt=media
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+      uncertainty: ±8, ±8, ±1
+    position:
+      value: upper part of inner face, top edge ~3 mm below fingertip
+      unit: '-'
+      source: https://4223670213-files.gitbook.io/~/files/v0/b/gitbook-x-prod.appspot.com/o/spaces%2FT8swLPls6cg6zxcYD7sj%2Fuploads%2FCedPnvCKFNk9VuiDjl1M%2Fimage.png?alt=media
+      confidence: measured-from-photo
+      retrieved: '2026-11-11'
+  alt_fingers_cad_bbox:
+    fine_tip_flange:
+      value:
+      - 49.0
+      - 78.0
+      - 33.6
+      unit: mm
+      source: https://github.com/anvil-robotics/anvil-gripper-hw (finger STEP files, local copy)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: vol 29.05 cm3 each
+    wide_tip_flange:
+      value:
+      - 49.2
+      - 33.9
+      - 76.0
+      unit: mm
+      source: https://github.com/anvil-robotics/anvil-gripper-hw (finger STEP files, local copy)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: vol 23.9 cm3 each
+    toothed_flange:
+      value:
+      - 49.0
+      - 76.0
+      - 33.6
+      unit: mm
+      source: https://github.com/anvil-robotics/anvil-gripper-hw (finger STEP files, local copy)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: vol 41.41 cm3 each
+    hollow_jaw_flange:
+      value:
+      - 73.8
+      - 34.23
+      - 68.0
+      unit: mm
+      source: https://github.com/anvil-robotics/anvil-gripper-hw (finger STEP files, local copy)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: vol 29.15 cm3
+    finger_mount_carriage:
+      value:
+      - 43.67
+      - 51.73
+      - 18.25
+      unit: mm
+      source: https://github.com/anvil-robotics/anvil-gripper-hw (finger STEP files, local copy)
+      confidence: derived-from-official-CAD
+      retrieved: '2026-11-11'
+      note: left/right_finger_mount.stp, vol 7.26 cm3 each
+openyam_arm_reference:
+  model_source:
+    value: i2rt YAM v1 URDF/MJCF + STL (OpenYAM is Anvil's packaging of the i2rt YAM)
+    unit: '-'
+    source: https://github.com/i2rt-robotics/i2rt/tree/main/i2rt/robot_models/arm/yam/v1/assets/base.stl (local copy, trimesh)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  base_plate:
+    value:
+    - 200
+    - 70
+    - 10
+    unit: mm
+    source: https://github.com/i2rt-robotics/i2rt/tree/main/i2rt/robot_models/arm/yam/v1/assets/base.stl (local copy, trimesh)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  base_total_height:
+    value: 73.1
+    unit: mm (plate + J1 bracket)
+    source: https://github.com/i2rt-robotics/i2rt/tree/main/i2rt/robot_models/arm/yam/v1/assets/base.stl (local copy, trimesh)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  base_slots:
+    value: 4x 6x11 mm slots at x=±90 mm (180 c-c), y pairs ±17.5 mm (35 c-c) -> M6 into the 4080 channels
+    unit: '-'
+    source: https://github.com/i2rt-robotics/i2rt/tree/main/i2rt/robot_models/arm/yam/v1/assets/base.stl (local copy, trimesh)
+    confidence: derived-from-official-CAD
+    retrieved: '2026-11-11'
+  shipping_weight_per_arm:
+    value: 10
+    unit: kg (Shopify variant weight; shipping)
+    source: https://shop.anvil.bot/products.json?limit=250
+    confidence: official
+    retrieved: '2026-11-11'

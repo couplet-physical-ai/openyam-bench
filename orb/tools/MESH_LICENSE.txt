@@ -1,0 +1,11 @@
+Meshes in this folder are copied from couplet-physical-ai/openyam-bench assets/openyam/meshes
+(built by assets/openyam/tools/build_openyam.py; see specs/openyam.yaml for pins and sources).
+
+Arm links: MuJoCo Menagerie i2rt_yam (github.com/google-deepmind/mujoco_menagerie @370c439),
+MIT License, Copyright (c) 2025 i2rt robotics; frames per Anvil's OpenYAM v2 (Anvil SDK numbers).
+
+Gripper (hand, fingers, camera mount): derived from Anvil Robotics anvil-gripper-hw
+(github.com/anvil-robotics/anvil-gripper-hw @3dfd4c3), CERN-OHL-S-2.0.
+
+Bracket (lift middle bracket, rail + pole): Exowatt model from Anvil SDK dimensions.
+See each upstream repository for the full license text.

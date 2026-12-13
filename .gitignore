@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+renders/**/*.exr
+renders/**/frames/
+*.log

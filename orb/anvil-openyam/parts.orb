@@ -1,0 +1,137 @@
+# Bill of materials of the Anvil Robotics OpenYAM kit (dual-arm Quest Teleop Kit, backup parts kit and
+# Wheeled Lift Base, ordered 2026-10-29): what each part is, who sells it, and its
+# geometry and mass. Arm + bracket parts are generated from the URDF (openyam.gen.orb,
+# bracket.gen.orb); the rest take their numbers from spec.orb (PROVISIONAL, see there). Part numbers
+# (pn) are Anvil's SKUs where the part is sold on its own, else ours (OY-...).
+
+let oy = openyam_spec
+let oy_vendor = "Anvil Robotics, Inc."
+
+# Inertia of a uniform box about its centre: [ixx, iyy, izz, ixy, ixz, iyz].
+fn oy_box_inertia(m: mass, s: list) -> list {
+  return [m * (s[1] * s[1] + s[2] * s[2]) / 12, m * (s[0] * s[0] + s[2] * s[2]) / 12,
+          m * (s[0] * s[0] + s[1] * s[1]) / 12, 0 kg*m2, 0 kg*m2, 0 kg*m2]
+}
+
+# ---------------------------------------------------------------- the arm (one OpenYAM)
+# The arm's link parts (openyam_link0..6, openyam_hand, openyam_left_finger, openyam_right_finger)
+# are generated from the URDF: openyam.gen.orb. The bracket (openyam_bracket): bracket.gen.orb.
+
+# Motors: BOM lines, not sim links (their rotor inertia is the joint armature).
+part "dm4340"       { pn = "DM4340"       vendor = "Damiao (DAMIAO Technology)"  description = "Joint motor J1-J3 (DM4340P)"  mass = 0.36 kg  inertia = oy_box_inertia(0.36 kg, [56, 56, 46] mm)  confidence = oy.confidence }
+part "dm4310"       { pn = "DM4310"       vendor = "Damiao (DAMIAO Technology)"  description = "Joint motor J4-J6"            mass = 0.30 kg  inertia = oy_box_inertia(0.30 kg, [56, 56, 40] mm)  confidence = oy.confidence }
+part "dm_j4310_2ec" { pn = "DM-J4310-2EC" vendor = "Damiao (DAMIAO Technology)"  description = "Gripper motor, CAN id 0x08"  mass = 0.30 kg  inertia = oy_box_inertia(0.30 kg, [56, 56, 40] mm)  confidence = oy.confidence }
+
+# ---------------------------------------------------------------- sensing and teleop
+
+part "openyam_camera" {
+  pn = "ACC-CAM60"  vendor = oy_vendor  confidence = "mass, fps official; box shape provisional"
+  description = "60 FPS camera module, Sony IMX678 (3 per kit: two on the grippers, one top camera on the bracket bar)"
+  fps     = oy.camera.fps
+  mass    = oy.camera.mass
+  com     = [0 m, 0 m, 0 m]
+  inertia = oy_box_inertia(oy.camera.mass, oy.camera.size)
+  visual "box" { size = oy.camera.size  color = "#c7c7cc" }
+}
+
+part "quest_3s" {
+  pn = "QUEST-3S"  vendor = "Meta"  confidence = oy.confidence
+  description = "Meta Quest 3S headset, teleop leader (OpenYAM Quest Teleop Kit)"
+  mass    = oy.quest_3s.mass
+  com     = [0 m, 0 m, oy.quest_3s.size[2] / 2]
+  inertia = oy_box_inertia(oy.quest_3s.mass, oy.quest_3s.size)
+  collision "box" { size = oy.quest_3s.size  at = [0 m, 0 m, oy.quest_3s.size[2] / 2]  color = "white" }
+}
+
+# ---------------------------------------------------------------- mount, compute, base
+
+part "anvil_devbox_2" {
+  pn = "ANVIL-DEVBOX-2.0"  vendor = oy_vendor  confidence = "size measured-from-photo, mass official; box shape"
+  description = "Anvil Devbox 2.0 (120 V, software preinstalled): runs the ROS2 stack, CAN, cameras, Quest bridge"
+  mass    = oy.devbox.mass
+  com     = [0 m, 0 m, oy.devbox.size[2] / 2]
+  inertia = oy_box_inertia(oy.devbox.mass, oy.devbox.size)
+  collision "box" { size = oy.devbox.size  at = [0 m, 0 m, oy.devbox.size[2] / 2]  color = "black" }
+}
+
+# Wheeled Lift Base (ACC-LIFTBASE), Anvil's SDK dimensions (specs/openyam.yaml lift_base, official),
+# in two parts so the lift height is a parameter: `anvil_lift_base` (casters, base plate, outer
+# column; origin on the floor under the column axis, +x forward) and `anvil_lift_top` (inner column
+# + top plate; origin on the top-plate surface, where the bracket stands), placed at the lift height
+# (0.542..0.842 m; openyam_bench(lift_height = ...)).
+part "anvil_lift_base" {
+  pn = "ACC-LIFTBASE"  vendor = oy_vendor  confidence = "dimensions official (Anvil SDK); caster shapes simplified"
+  description  = "Wheeled Lift Base: height-adjustable mobile stand, holds the Devbox (lower part)"
+  height_range = oy.lift_base.height_range
+  payload      = 40 kg
+  let lb = oy.lift_base
+  mass    = lb.mass - 4 kg
+  com     = [0 m, 0 m, 0.15 m]
+  inertia = oy_box_inertia(lb.mass - 4 kg, [0.4 m, 0.4 m, 0.4 m])
+  collision "box" { size = lb.base_plate.size  at = [(lb.base_plate.x[0] + lb.base_plate.x[1]) / 2, 0 m, lb.base_plate.top - 0.004 m]  color = "black" }
+  collision "box" { size = lb.column.outer  at = [0 m, 0 m, lb.base_plate.top + lb.column.outer[2] / 2]  color = "#b8bcc2" }
+  collision "sphere" { radius = 37.5 mm  at = [0.115, 0.155, 0.0375] m    color = "black" }    # casters (inset ~35 mm)
+  collision "sphere" { radius = 37.5 mm  at = [0.115, -0.155, 0.0375] m   color = "black" }
+  collision "sphere" { radius = 37.5 mm  at = [-0.33, 0.155, 0.0375] m    color = "black" }
+  collision "sphere" { radius = 37.5 mm  at = [-0.33, -0.155, 0.0375] m   color = "black" }
+}
+
+part "anvil_lift_top" {
+  pn = "ACC-LIFTBASE-TOP"  vendor = oy_vendor  confidence = "dimensions official (Anvil SDK)"
+  description = "Wheeled Lift Base: inner column and top plate (moves with the lift)"
+  let lb = oy.lift_base
+  mass    = 4 kg
+  com     = [0 m, 0 m, -0.15 m]
+  inertia = oy_box_inertia(4 kg, [0.3 m, 0.25 m, 0.4 m])
+  collision "box" { size = lb.top_plate.size  at = [(lb.top_plate.x[0] + lb.top_plate.x[1]) / 2, 0 m, -0.004 m]  color = "#c9ccd1" }
+  collision "box" { size = [lb.column.inner[0], lb.column.inner[1], 0.40 m]  at = [0 m, 0 m, -0.208 m]  color = "#e6e6e6" }   # reaches into the outer column over the whole stroke
+}
+
+# ---------------------------------------------------------------- spares (OY1-SPARES)
+
+part "openyam_spares_kit" {
+  pn = "OY1-SPARES"  vendor = oy_vendor
+  description = "OpenYAM Backup Parts Kit: spare joint motors + full cable set"
+  contents    = ["dm4340", "dm4310", "dm_j4310_2ec", "openyam_cable_set"]
+  mass = 2 kg  inertia = oy_box_inertia(2 kg, [400, 300, 150] mm)  com = [0, 0, 75] mm  confidence = oy.confidence
+  collision "box" { size = [400, 300, 150] mm  at = [0, 0, 75] mm  color = "black" }   # its case
+}
+
+part "openyam_cable_set" { pn = "OY-CABLES"  vendor = oy_vendor  description = "Full OpenYAM cable set (CAN + power)"  mass = 0.5 kg  inertia = oy_box_inertia(0.5 kg, [200, 200, 50] mm)  confidence = oy.confidence }
+
+# ---------------------------------------------------------------- props for the pour demo
+# Rigid stand-ins; the particle water and the real pitcher/cup meshes live in sim/fluids/ (yam-pour).
+
+part "pitcher" {
+  pn = "PROP-PITCHER"  description = "Pitcher (pour demo prop)"  confidence = "placeholder"
+  mass = 0.25 kg
+  com  = [0, 0, 80] mm
+  inertia = [0.0008, 0.0008, 0.0005, 0, 0, 0] kg*m2
+  collision "cylinder" { radius = 45 mm  length = 170 mm  at = [0, 0, 85] mm  color = "#d8e6f0" }
+  collision "box"      { size = [15, 15, 100] mm  at = [-60, 0, 95] mm  color = "#d8e6f0" }   # handle
+}
+
+part "cup" {
+  pn = "PROP-CUP"  description = "Cup (pour demo prop)"  confidence = "placeholder"
+  mass = 0.12 kg
+  com  = [0, 0, 45] mm
+  inertia = [0.00015, 0.00015, 0.0001, 0, 0, 0] kg*m2
+  collision "cylinder" { radius = 40 mm  length = 95 mm  at = [0, 0, 47.5] mm  color = "white" }
+}
+
+# The stage's work table (scenes/bench): 0.75 x 1.20 m maple top at 0.75 m on a steel
+# frame. Origin on the floor under the table centre.
+part "bench_table" {
+  pn = "PROP-TABLE"  description = "Work table in front of the bench (stage table)"  confidence = "matches scenes/bench; not a purchased unit"
+  let t = openyam_cell.table
+  let w = t.x[1] - t.x[0]
+  let d = t.y[1] - t.y[0]
+  mass = 30 kg
+  com  = [0 m, 0 m, t.top - 0.1 m]
+  inertia = [3, 3, 4, 0, 0, 0] kg*m2
+  collision "box" { size = [w, d, 0.04 m]  at = [0 m, 0 m, t.top - 0.02 m]  color = "wood" }
+  collision "box" { size = [0.04 m, 0.04 m, t.top - 0.04 m]  at = [w / 2 - 0.04 m, d / 2 - 0.04 m, (t.top - 0.04 m) / 2]   color = "metal" }
+  collision "box" { size = [0.04 m, 0.04 m, t.top - 0.04 m]  at = [0.04 m - w / 2, d / 2 - 0.04 m, (t.top - 0.04 m) / 2]   color = "metal" }
+  collision "box" { size = [0.04 m, 0.04 m, t.top - 0.04 m]  at = [w / 2 - 0.04 m, 0.04 m - d / 2, (t.top - 0.04 m) / 2]   color = "metal" }
+  collision "box" { size = [0.04 m, 0.04 m, t.top - 0.04 m]  at = [0.04 m - w / 2, 0.04 m - d / 2, (t.top - 0.04 m) / 2]   color = "metal" }
+}

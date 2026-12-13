@@ -1,0 +1,39 @@
+# The bench cell (table + pour anchors) matches the composed stage scenes/bench (a202024):
+let openyam_cell = {
+  table = { top = 0.75 m, x = [0.17, 0.92] m, y = [-0.60, 0.60] m },   # steel-frame workbench, maple top
+  pitcher_at = [0.42, -0.20] m,    # pour anchors on the table top (stage props variant pour_task)
+  cup_at     = [0.42, 0.20] m,
+}
+
+# Kit numbers that are NOT in URDF: lift base, Devbox, Quest 3S, camera module
+# (copied from specs/openyam.yaml with their confidence; the kit USDs land under assets/kit/usd).
+#
+# The arm, gripper, wrist camera and bracket are GENERATED from assets/openyam/urdf + specs/openyam.yaml
+# (openyam.gen.orb, bracket.gen.orb; `orb/tools/regen.sh`): their kinematics, inertials and meshes
+# carry the sources and confidence of specs/openyam.yaml (i2RT YAM v1 lineage + Anvil names/gains +
+# Anvil gripper CAD). The bracket itself is PROVISIONAL there (frame 0.80 x 0.30 m, arm bases at
+# (-0.11, +-0.305, 0.04) m, camera bar 0.70 m: "PROVISIONAL until kit-dims photo measurement").
+#
+# The lift base numbers are Anvil's (official); Devbox size is measured-from-photo; Quest 3S and the
+# box shapes standing in for each are PROVISIONAL. NO LIMITS (CONTRACT): nothing here is a joint limit.
+
+let openyam_spec = {
+  status     = "arm + bracket generated from URDF (Anvil v2); lift base official; Devbox photo-measured; Quest + shapes provisional"
+  confidence = "provisional: structure only, not measured"
+
+  camera    = { mass = 0.15 kg,          # official (docs.anvil.bot 60-fps-camera-module)
+                fps = 60,                # official
+                size = [36, 24, 39] mm,  # holder extent, derived-from-official-CAD (build manifest)
+                vfov = 57 deg },         # standard lens vFOV, official; which lens Anvil installs: inferred
+  # Wheeled Lift Base (specs/openyam.yaml lift_base: Anvil SDK workcell numbers, official) at mid-stroke
+  lift_base = { mass = 21.7 kg,                                      # official (docs; shop says 18 kg)
+                top_height = 0.692 m, height_range = [0.542, 0.842] m,   # top-plate surface above the floor (mid, range)
+                stage_height = 0.842 m,   # the default lift height: the composed stage runs the lift at max (a202024)
+                base_plate = { size = [0.515, 0.38, 0.008] m, x = [-0.365, 0.15] m, top = 0.104 m },
+                column = { outer = [0.20, 0.20, 0.34] m, inner = [0.114, 0.114] m },
+                top_plate = { size = [0.38, 0.28, 0.008] m, x = [-0.23, 0.15] m } },
+  # Anvil Devbox 2.0 (specs devbox): body measured-from-photo, mass official; stands on the base
+  # plate behind the column, turned so its 0.18 m width runs along x (placement: inferred)
+  devbox    = { mass = 10 kg, size = [0.355, 0.180, 0.326] m, at = [-0.195, 0, 0.104] m, yaw = 90 deg },
+  quest_3s  = { mass = 0.514 kg, size = [0.1915, 0.102, 0.1425] m },   # Meta spec numbers; shape PROVISIONAL
+}

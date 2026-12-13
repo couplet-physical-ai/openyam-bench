@@ -1,0 +1,158 @@
+# The bimanual OpenYAM bench (OpenYAM Quest Teleop Kit OY1-QTKIT-D3C2G on the Wheeled Lift Base
+# ACC-LIFTBASE): two OpenYAM followers on the bimanual bracket, the bracket on the lift base's top
+# plate, the Anvil Devbox 2.0 on its shelf, three 60 FPS cameras (one per gripper, one top camera on
+# the bracket's camera bar) and the Quest 3S teleop headset.
+#
+# Two ways to use it:
+#   openyam_bench()                a scene: lift base, bracket, Devbox, mast, top camera, Quest and
+#                                  the two arms as their own articulations (ids follow CONTRACT.md:
+#                                  left_arm, right_arm, lift_base, devbox; the bracket item carries
+#                                  the cam_top camera). hold = true: stiff sim_hold gains;
+#                                  bracket = "middle_bracket" (default) | "frame_with_handles"
+#                                  (USD variantSet). Place it with
+#                                  instance(openyam_bench(), id = "bench", at = ..., yaw = ...).
+#   assembly.openyam_bimanual      one articulation, bracket root, both arms (follower_l_*, follower_r_*):
+#                                  handy for a single MuJoCo model or one Isaac articulation.
+#
+# Frame of the bench: origin on the floor under the lift base column, +x is where the arms face
+# (toward the table / the operator's work area), +y is the left arm's side. Arms and bracket from the
+# URDF (bracket placement PROVISIONAL in specs/openyam.yaml); lift base, Devbox, Quest: spec.orb
+# (PROVISIONAL).
+
+let oy_lb = openyam_spec.lift_base
+let oy_bf = openyam_bracket_frames        # middle_bracket mounts, generated from the bimanual URDF
+
+# The two brackets of USD `bracket` variantSet: name -> mounts (arm link0s, top camera).
+#   middle_bracket      (default) Anvil's lift middle bracket: rail + pole camera (Anvil SDK numbers)
+#   frame_with_handles  rectangular 4080 frame with handles, arms staggered (photo-measured)
+let openyam_brackets = {
+  middle_bracket     = openyam_bracket_frames,
+  frame_with_handles = openyam_bracket_frames_frame_with_handles,
+}
+
+fn oy_bracket_frames(bracket: string) -> object {
+  return contains(openyam_brackets, bracket) ? openyam_brackets[bracket]
+         : error("unknown bracket ${bracket}: use middle_bracket or frame_with_handles")
+}
+
+# A bracket with its camera bar and the top camera (a real camera sensor in every seam).
+module oy_bracket_body {
+  param body
+  param frames
+  link "bracket" {
+    part = body
+    link "cam_top" {
+      part = part.openyam_camera
+      at   = frames.cam_top.at
+      quat = frames.cam_top.quat
+      sensor "cam_top" { type = "camera" }
+    }
+  }
+}
+
+# middle_bracket (default; the bimanual URDF's `bracket` link frame = lift top-plate surface).
+assembly "openyam_bracket_cam" {
+  vendor = "Anvil Robotics, Inc."  model = "OpenYAM lift middle bracket + pole + top camera"  sku = "OY1-QTKIT-D3C2G"
+  variant = "middle_bracket"  fixed_base = true
+  oy_bracket_body "b" { body = part.openyam_bracket  frames = openyam_bracket_frames }
+}
+
+# frame_with_handles (yam-model USD variant; photo-measured, same frame).
+assembly "openyam_bracket_frame_cam" {
+  vendor = "Anvil Robotics, Inc."  model = "OpenYAM frame-with-handles bracket + camera bar + top camera"  sku = "OY1-QTKIT-D3C2G"
+  variant = "frame_with_handles"  confidence = "measured-from-photo"  fixed_base = true
+  oy_bracket_body "b" { body = part.openyam_bracket_frame_with_handles  frames = openyam_bracket_frames_frame_with_handles }
+}
+
+# Where an arm's link0 sits in the bench frame (side +1 left, -1 right).
+fn openyam_arm_mount(side: number, lift_height: length = oy_lb.stage_height, bracket: string = "middle_bracket") -> point {
+  let fr = oy_bracket_frames(bracket)
+  let f  = side > 0 ? fr.follower_l_link0 : fr.follower_r_link0
+  return f.at + [0 m, 0 m, lift_height]
+}
+
+# What a unit of the bench is in inventory: `units = { left_arm = { serial = "...", stage = "in_service" }, ... }`
+# (serial, stage, sku, lifecycle, owner, zip; ids as in openyam_bench). A unit without an entry is untracked geometry.
+fn oy_place_part(of: part, id: string, at: point, units: object, rpy: list = [0, 0, 0] deg, sku: string = "OY1-QTKIT-D3C2G") -> scene {
+  let u = lookup(units, id, {})
+  return contains(units, id)
+    ? instance(of, id = id, at = at, rpy = rpy, body = "static", sku = lookup(u, "sku", sku), serial = lookup(u, "serial", "TBD"),
+               lifecycle = lookup(u, "lifecycle", lifecycle.openyam_asset), stage = lookup(u, "stage", "received"),
+               owner = lookup(u, "owner", "Exowatt"), zip_request = lookup(u, "zip", "none"))
+    : instance(of, id = id, at = at, rpy = rpy, body = "static", sku = sku)
+}
+
+fn oy_place_arm(of: assembly, id: string, at: point, units: object, joints: object = {}) -> scene {
+  let u = lookup(units, id, {})
+  return contains(units, id)
+    ? instance(of, id = id, at = at, joints = joints, sku = lookup(u, "sku", "OY1-QTKIT-D3C2G"), serial = lookup(u, "serial", "TBD"),
+               lifecycle = lookup(u, "lifecycle", lifecycle.openyam_asset), stage = lookup(u, "stage", "received"),
+               owner = lookup(u, "owner", "Exowatt"), zip_request = lookup(u, "zip", "none"))
+    : instance(of, id = id, at = at, joints = joints, sku = "OY1-QTKIT-D3C2G")
+}
+
+fn openyam_bench(left_joints: object = {}, right_joints: object = {}, units: object = {}, hold: bool = false,
+                 lift_height: length = oy_lb.stage_height, bracket: string = "middle_bracket") -> scene {
+  let dv = openyam_spec.devbox
+  let h  = (lift_height < oy_lb.height_range[0] || lift_height > oy_lb.height_range[1])
+           ? error("lift_height ${lift_height} is outside the lift base's travel ${oy_lb.height_range[0]}..${oy_lb.height_range[1]}")
+           : lift_height
+  return compose(
+    oy_place_part(part.anvil_lift_base,          "lift_base", [0, 0, 0] m, units, sku = "ACC-LIFTBASE"),
+    oy_place_part(part.anvil_lift_top,           "lift_top",  [0 m, 0 m, h], units, sku = "ACC-LIFTBASE"),
+    oy_place_arm(bracket == "middle_bracket" ? assembly.openyam_bracket_cam : assembly.openyam_bracket_frame_cam,
+                 "bracket", [0 m, 0 m, h], units),
+    oy_place_part(part.anvil_devbox_2,           "devbox",    dv.at, units, rpy = [0 deg, 0 deg, dv.yaw]),
+    oy_place_part(part.quest_3s,                 "quest_3s",  dv.at + [0 m, 0 m, dv.size[2]], units, rpy = [0 deg, 0 deg, dv.yaw]),
+    oy_place_arm(hold ? assembly.openyam_follower_l_hold : assembly.openyam_follower_l, "left_arm",  openyam_arm_mount(1, h, bracket),  units, left_joints),
+    oy_place_arm(hold ? assembly.openyam_follower_r_hold : assembly.openyam_follower_r, "right_arm", openyam_arm_mount(-1, h, bracket), units, right_joints),
+    label = "OpenYAM bimanual bench",
+  )
+}
+
+# The whole bench arm side as ONE articulation: bracket root (with the top camera), both followers,
+# as in openyam_bimanual.urdf.
+assembly "openyam_bimanual" {
+  vendor     = "Anvil Robotics, Inc."
+  model      = "OpenYAM bimanual (two followers on the bimanual bracket)"
+  sku        = "OY1-QTKIT-D3C2G"
+  source     = openyam_model_source
+  fixed_base = true
+
+  link "bracket" {
+    part = part.openyam_bracket
+    link "cam_top" {
+      part = part.openyam_camera
+      at   = oy_bf.cam_top.at
+      quat = oy_bf.cam_top.quat
+      sensor "cam_top" { type = "camera" }
+    }
+    link "follower_l_link0" {
+      part = part.openyam_link0
+      at   = oy_bf.follower_l_link0.at
+      quat = oy_bf.follower_l_link0.quat
+      openyam_chain "l" { prefix = "follower_l_" }
+    }
+    link "follower_r_link0" {
+      part = part.openyam_link0
+      at   = oy_bf.follower_r_link0.at
+      quat = oy_bf.follower_r_link0.quat
+      openyam_chain "r" { prefix = "follower_r_" }
+    }
+  }
+}
+
+# The bench with the composed stage table in front of it (and, with props = true, the pitcher and cup on
+# the pour anchors), in the bench frame: exactly scenes/bench/openyam_bench.usda's layout.
+fn openyam_bench_cell(props: bool = true, units: object = {}, hold: bool = false,
+                      lift_height: length = oy_lb.stage_height, bracket: string = "middle_bracket") -> scene {
+  let t = openyam_cell.table
+  let table = instance(part.bench_table, id = "table", at = [(t.x[0] + t.x[1]) / 2, (t.y[0] + t.y[1]) / 2, 0 m], body = "static")
+  let bench = instance(openyam_bench(units = units, hold = hold, lift_height = lift_height, bracket = bracket), id = "bench")
+  return props
+    ? compose(bench, table,
+              instance(part.pitcher, id = "pitcher", at = [openyam_cell.pitcher_at[0], openyam_cell.pitcher_at[1], t.top]),
+              instance(part.cup,     id = "cup",     at = [openyam_cell.cup_at[0], openyam_cell.cup_at[1], t.top]),
+              label = "OpenYAM bench cell")
+    : compose(bench, table, label = "OpenYAM bench cell")
+}

@@ -1,0 +1,357 @@
+{
+ "pins": {
+  "menagerie": [
+   "https://github.com/google-deepmind/mujoco_menagerie.git",
+   "370c43965323c0944b433b202aac5058b5f907a9"
+  ],
+  "gripper": [
+   "https://github.com/anvil-robotics/anvil-gripper-hw.git",
+   "3dfd4c32b3c1831fd5b36051d8545b63415699b3"
+  ]
+ },
+ "fingers": "fine_tip",
+ "links": {
+  "link0": {
+   "faces_visual": 10484,
+   "collision_hulls": 4,
+   "geometry": "menagerie i2rt_yam arm",
+   "inertial": "anvil sdk base_link"
+  },
+  "link1": {
+   "faces_visual": 10484,
+   "collision_hulls": 3,
+   "geometry": "menagerie i2rt_yam link_1",
+   "inertial": "anvil sdk link_1"
+  },
+  "link2": {
+   "faces_visual": 13708,
+   "collision_hulls": 6,
+   "geometry": "menagerie i2rt_yam link_2",
+   "inertial": "anvil sdk link_2"
+  },
+  "link3": {
+   "faces_visual": 14288,
+   "collision_hulls": 6,
+   "geometry": "menagerie i2rt_yam link_3",
+   "inertial": "anvil sdk link_3"
+  },
+  "link4": {
+   "faces_visual": 10484,
+   "collision_hulls": 4,
+   "geometry": "menagerie i2rt_yam link_4",
+   "inertial": "anvil sdk link_4"
+  },
+  "link5": {
+   "faces_visual": 4970,
+   "collision_hulls": 3,
+   "geometry": "menagerie i2rt_yam link_5",
+   "inertial": "anvil sdk link_5"
+  }
+ },
+ "frame_check_menagerie_vs_anvil": {
+  "joint1": {
+   "rot_err": 3.673205103346574e-06,
+   "pos_err_m": 0.0032999999999999974
+  },
+  "joint2": {
+   "rot_err": 3.6732051033217936e-06,
+   "pos_err_m": 0.0
+  },
+  "joint3": {
+   "rot_err": 2.65358979335273e-06,
+   "pos_err_m": 0.0
+  },
+  "joint4": {
+   "rot_err": 0.0,
+   "pos_err_m": 3.000000000016878e-07
+  },
+  "joint5": {
+   "rot_err": 3.6732051033217936e-06,
+   "pos_err_m": 3.256821524119522e-06
+  },
+  "joint6": {
+   "rot_err": 3.673205103346574e-06,
+   "pos_err_m": 0.0
+  }
+ },
+ "camera_module": {
+  "holder_extent_m": [
+   0.036,
+   0.039023464765457774,
+   0.02352875607334726
+  ],
+  "lens_dir_hand": [
+   -0.7071067811865474,
+   -1.368551032284387e-16,
+   0.7071067811865476
+  ],
+  "body_center_hand": [
+   0.08616857053236256,
+   2.715982347719151e-06,
+   -0.0009265890242286731
+  ]
+ },
+ "hand": {
+  "mass": 0.85,
+  "com": [
+   0.014949927586236726,
+   0.0016476666560199323,
+   0.02483497535917277
+  ],
+  "fingertip_z_in_hand": 0.10270000000000001,
+  "sdk_fingertip_z_in_hand": 0.1027,
+  "cad_lens_front_in_hand": [
+   0.06740278774169882,
+   1.0000000000014431e-05,
+   0.019897212258301187
+  ],
+  "sdk_wrist_cam_in_hand": [
+   0.074,
+   0.001,
+   0.009
+  ],
+  "finger_info": {
+   "left": {
+    "flange_bounds_in_hand": [
+     [
+      -0.0245,
+      1.734723475976807e-18,
+      0.024700000000000007
+     ],
+     [
+      0.0245,
+      0.033600000000000005,
+      0.10270000000000001
+     ]
+    ],
+    "joint": "finger_joint2"
+   },
+   "right": {
+    "flange_bounds_in_hand": [
+     [
+      -0.0245,
+      -0.033600000000000005,
+      0.02469999999999998
+     ],
+     [
+      0.0245,
+      2.6020852139652106e-17,
+      0.10270000000000001
+     ]
+    ],
+    "joint": "finger_joint1"
+   }
+  },
+  "masses": {
+   "gripper_base": 0.5860000000000001,
+   "camera_mount": 0.058499999999999996,
+   "left_mount": 0.0162,
+   "right_mount": 0.0162,
+   "left_flange": 0.0198,
+   "right_flange": 0.0198
+  }
+ },
+ "bracket": {
+  "visual": "bracket.obj",
+  "visual_metal": "bracket_metal.obj",
+  "collisions": [
+   "bracket_c0.obj",
+   "bracket_c1.obj",
+   "bracket_c2.obj",
+   "bracket_c3.obj"
+  ],
+  "top_cam_xyz": [
+   0.1441,
+   0.0,
+   0.7248
+  ],
+  "top_cam_rpy": [
+   -2.617993877991495,
+   0.0,
+   -1.5707963267948966
+  ],
+  "mounts": {
+   "left": {
+    "xyz": [
+     0.07974,
+     0.3055,
+     0.04001
+    ],
+    "rpy": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "right": {
+    "xyz": [
+     0.07974,
+     -0.3045,
+     0.04001
+    ],
+    "rpy": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "mass": 2.5,
+  "frame_with_handles": {
+   "visual": "bracket_frame.obj",
+   "collisions": [
+    "bracket_frame_c0.obj",
+    "bracket_frame_c1.obj",
+    "bracket_frame_c2.obj",
+    "bracket_frame_c3.obj",
+    "bracket_frame_c4.obj"
+   ],
+   "mounts": {
+    "left": {
+     "xyz": [
+      0.09,
+      0.216,
+      0.05
+     ],
+     "rpy": [
+      0,
+      0,
+      0
+     ]
+    },
+    "right": {
+     "xyz": [
+      -0.09,
+      -0.215,
+      0.05
+     ],
+     "rpy": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "top_cam_xyz": [
+    -0.035,
+    -0.05,
+    0.665
+   ],
+   "top_cam_rpy": [
+    -2.705260340591211,
+    0,
+    -1.5707963267948966
+   ],
+   "mass": 5.5
+  }
+ },
+ "link_mass": {
+  "link0": {
+   "mass": 0.822546,
+   "com": [
+    -7.22812e-05,
+    2.52572e-05,
+    0.0159932
+   ]
+  },
+  "link1": {
+   "mass": 0.12415,
+   "com": [
+    -0.00192861,
+    -0.00795735,
+    0.0208176
+   ]
+  },
+  "link2": {
+   "mass": 1.24434,
+   "com": [
+    0.156500918,
+    0.0169758057,
+    0.000293073
+   ]
+  },
+  "link3": {
+   "mass": 1.22947334,
+   "com": [
+    -0.0963507918,
+    -0.0355265402,
+    -7.71271338e-05
+   ]
+  },
+  "link4": {
+   "mass": 0.673213752,
+   "com": [
+    -0.0172346674,
+    -0.0265532195,
+    0.000106646061
+   ]
+  },
+  "link5": {
+   "mass": 0.39491887,
+   "com": [
+    0.00087215762,
+    -0.0075561134,
+    0.0408136765
+   ]
+  },
+  "link6": {
+   "mass": 0.573229843134,
+   "com": [
+    0.00125289685124,
+    0.0111037437594,
+    -0.06596259975
+   ]
+  },
+  "hand": {
+   "mass": 0.85,
+   "com": [
+    0.014949927586236726,
+    0.0016476666560199323,
+    0.02483497535917277
+   ]
+  },
+  "left_finger": {
+   "mass": 0.03602545343277134,
+   "com": [
+    0.0064528,
+    0.01702,
+    0.0219685
+   ]
+  },
+  "right_finger": {
+   "mass": 0.03602545343277134,
+   "com": [
+    0.0064528,
+    -0.01702,
+    0.0219685
+   ]
+  },
+  "hand_tcp": {
+   "mass": null,
+   "com": null
+  },
+  "cam_wrist_optical": {
+   "mass": null,
+   "com": null
+  }
+ },
+ "inertia_fixes": {
+  "left_finger": {
+   "principal": [
+    1.330813699458585e-07,
+    1.3749999999999991e-06,
+    3.991918630054141e-06
+   ],
+   "fix": "off-diagonals dropped"
+  },
+  "right_finger": {
+   "principal": [
+    1.330813699458585e-07,
+    1.3749999999999991e-06,
+    3.991918630054141e-06
+   ],
+   "fix": "off-diagonals dropped"
+  }
+ },
+ "total_arm_mass_with_gripper": 5.983922711999543
+}

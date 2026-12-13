@@ -1,0 +1,94 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    doc = """Light-unit calibration: 4x4 m pure-diffuse 0.5-grey plane, camera looking straight down
+    (at 1.5 m so the 1x1 m RectLight at 2 m does not block the view; a Lambertian surface's radiance
+    does not depend on view distance). Pick exactly one light with the variant set Lights:light."""
+)
+
+def Xform "World"
+{
+    def Scope "Looks"
+    {
+        def Material "Grey50"
+        {
+            token outputs:mdl:surface.connect = </World/Looks/Grey50/Shader.outputs:out>
+            def Shader "Shader"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:mdl:sourceAsset = @OmniPBR.mdl@
+                uniform token info:mdl:sourceAsset:subIdentifier = "OmniPBR"
+                color3f inputs:diffuse_color_constant = (0.5, 0.5, 0.5)
+                float inputs:reflection_roughness_constant = 1
+                float inputs:metallic_constant = 0
+                float inputs:specular_level = 0
+                token outputs:out
+            }
+        }
+    }
+
+    def Mesh "Plane" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)]
+        normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1)] (interpolation = "vertex")
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (interpolation = "vertex")
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </World/Looks/Grey50>
+    }
+
+    def Camera "TopCam"
+    {
+        float focalLength = 100
+        float horizontalAperture = 36
+        float verticalAperture = 36
+        float2 clippingRange = (0.01, 100)
+        double3 xformOp:translate = (0, 0, 1.5)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Xform "Lights" (
+        variants = { string light = "distant" }
+        prepend variantSets = "light"
+    )
+    {
+        variantSet "light" = {
+            "distant" {
+                def DistantLight "L"
+                {
+                    float inputs:angle = 0.53
+                    float inputs:intensity = 1000
+                }
+            }
+            "distant_normalized" {
+                def DistantLight "L"
+                {
+                    float inputs:angle = 0.53
+                    float inputs:intensity = 1000
+                    bool inputs:normalize = 1
+                }
+            }
+            "dome" {
+                def DomeLight "L"
+                {
+                    float inputs:intensity = 1000
+                }
+            }
+            "rect" {
+                def RectLight "L"
+                {
+                    float inputs:width = 1
+                    float inputs:height = 1
+                    float inputs:intensity = 1000
+                    double3 xformOp:translate = (0, 0, 2)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+        }
+    }
+}

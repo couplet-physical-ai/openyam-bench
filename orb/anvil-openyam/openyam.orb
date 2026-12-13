@@ -1,0 +1,71 @@
+# The OpenYAM arm assemblies, in Anvil's names (CONTRACT.md). The chain itself (link0 .. link6, hand,
+# left_finger, right_finger; joint1..joint6 revolute, finger_joint1 prismatic driven, finger_joint2
+# mimicking it; hand_tcp and wrist_camera sensor frames; meshes, inertials, Anvil teleop gains,
+# home pose) is GENERATED from URDF + specs/openyam.yaml into openyam.gen.orb as
+# `module openyam_chain { param prefix  param gains }`; this file only roots it.
+#
+# NO LIMITS (CONTRACT): no joint carries a position, velocity or effort limit; vendor ranges stay in
+# specs/openyam.yaml as reference data, safety belongs to the controls layer.
+#
+# Gains: `gains = openyam_gains.anvil_teleop` (default, Anvil's MIT kp/kd, which rely on Anvil's
+# gravity feed-forward), `openyam_gains.sim_hold` (stiff PD that holds the arm under gravity without
+# feed-forward) or `openyam_gains.anvil_homing`.
+
+# One arm, bolted down at link0.
+assembly "openyam" {
+  vendor     = "Anvil Robotics, Inc."
+  model      = "OpenYAM"
+  lineage    = "i2RT YAM v1 (MIT) + Anvil limits/names/gains + Anvil gripper CAD (anvil-gripper-hw, CERN-OHL-S-2.0)"
+  source     = openyam_model_source
+  fixed_base = true
+  link "link0" {
+    part = part.openyam_link0
+    openyam_chain "arm" {}
+  }
+}
+
+# The two followers of the bimanual kit, each its own articulation (CONTRACT: left_arm / right_arm),
+# with Anvil's ROS2 prefixes.
+assembly "openyam_follower_l" {
+  vendor     = "Anvil Robotics, Inc."
+  model      = "OpenYAM (left follower)"
+  ros_prefix = "follower_l_"
+  source     = openyam_model_source
+  fixed_base = true
+  link "follower_l_link0" {
+    part = part.openyam_link0
+    openyam_chain "l" { prefix = "follower_l_" }
+  }
+}
+
+assembly "openyam_follower_r" {
+  vendor     = "Anvil Robotics, Inc."
+  model      = "OpenYAM (right follower)"
+  ros_prefix = "follower_r_"
+  source     = openyam_model_source
+  fixed_base = true
+  link "follower_r_link0" {
+    part = part.openyam_link0
+    openyam_chain "r" { prefix = "follower_r_" }
+  }
+}
+
+# The same followers with the stiff `sim_hold` gains (arm holds its pose under gravity without
+# Anvil's feed-forward): what to use for physics demos in plain MuJoCo / Isaac.
+assembly "openyam_follower_l_hold" {
+  vendor = "Anvil Robotics, Inc."  model = "OpenYAM (left follower, sim_hold gains)"  ros_prefix = "follower_l_"
+  source = openyam_model_source    fixed_base = true
+  link "follower_l_link0" {
+    part = part.openyam_link0
+    openyam_chain "l" { prefix = "follower_l_"  gains = openyam_gains.sim_hold }
+  }
+}
+
+assembly "openyam_follower_r_hold" {
+  vendor = "Anvil Robotics, Inc."  model = "OpenYAM (right follower, sim_hold gains)"  ros_prefix = "follower_r_"
+  source = openyam_model_source    fixed_base = true
+  link "follower_r_link0" {
+    part = part.openyam_link0
+    openyam_chain "r" { prefix = "follower_r_"  gains = openyam_gains.sim_hold }
+  }
+}

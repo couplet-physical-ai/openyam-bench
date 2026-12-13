@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenYAM bench · Quest teleop</title>
+<style>
+  :root {
+    --bg: #111214; --fg: #d8d8d8; --muted: #8b8d91; --line: #2a2c30; --btn: #24262a; --btn-hover: #2e3035;
+    --ok: #74c47a; --warn: #d8b34e; --err: #e0705f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 860px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0; }
+  h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  section { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .status { font-size: 14px; white-space: nowrap; }
+  .glyph { font-size: 11px; margin-right: 6px; vertical-align: 1px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); } .idle { color: var(--muted); }
+  .muted { color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button { font: inherit; color: var(--fg); background: var(--btn); border: 1px solid var(--line); border-radius: 6px; padding: 10px 18px; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--btn-hover); }
+  button:disabled { color: var(--muted); cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 500; color: var(--muted); font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px 20px; }
+  .metric .v { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .metric .k { font-size: 12px; color: var(--muted); }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6e6e6; }
+  ol, ul { margin: 6px 0 0; padding-left: 20px; } li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>OpenYAM bench · Quest teleop</h1>
+  <div class="status" id="conn"><span class="glyph idle">●</span><span class="idle">connecting</span></div>
+</header>
+
+<section>
+  <div class="row">
+    <button id="enter-vr" disabled>Enter VR</button>
+    <button id="enter-ar" disabled hidden>Enter passthrough</button>
+    <button id="exit-xr" hidden>Exit</button>
+    <span class="muted" id="xr-note">checking WebXR support</span>
+  </div>
+  <p class="muted" style="margin:12px 0 0">Hold <b>grip</b> to clutch (the arm mirrors your hand; release to reposition), <b>trigger</b> closes the gripper, <b>A</b>/<b>B</b> start/stop recording, <b>Y</b> re-homes.</p>
+</section>
+
+<section>
+  <h2>Link</h2>
+  <div class="metrics">
+    <div class="metric"><div class="v" id="m-rate">0</div><div class="k">sent / s</div></div>
+    <div class="metric"><div class="v" id="m-rtt">–</div><div class="k">round trip, ms</div></div>
+    <div class="metric"><div class="v" id="m-srv">–</div><div class="k">server apply, ms</div></div>
+    <div class="metric"><div class="v" id="m-skip">0</div><div class="k">frames skipped (in flight)</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Arms</h2>
+  <table>
+    <thead><tr><th>Arm</th><th>Controller</th><th>Clutch</th><th>Gripper target (finger_joint1), mm</th><th>TCP world x / y / z, m</th></tr></thead>
+    <tbody id="arms"></tbody>
+  </table>
+  <p class="muted" id="event" style="margin:10px 0 0"></p>
+</section>
+
+<section>
+  <h2>How to connect</h2>
+  <p style="margin:0">WebXR only runs in a secure context (HTTPS or <code>localhost</code>). Either:</p>
+  <ol>
+    <li>Plug the Quest into the machine running the bench server (developer mode, USB debugging allowed), run <code>adb reverse tcp:8765 tcp:8765</code>, then open <code>http://localhost:8765/teleop</code> in the Quest Browser. If the server is on a remote box, first forward it to that machine: <code>ssh -L 8765:localhost:8765 gpu-box</code>.</li>
+    <li>Or serve this page through an HTTPS tunnel/reverse proxy to port 8765 and open its <code>https://</code> URL (the WebSocket then uses <code>wss://</code> on the same host).</li>
+  </ol>
+  <p class="muted" style="margin:10px 0 0">Like Anvil's kit, the headset can hang around your neck. Keep it awake with <code>adb shell am broadcast -a com.oculus.vrpowermanager.prox_close</code> (proximity sensor off until reboot). Stand behind the bench facing the same way as the robot: forward is the direction you face when entering VR.</p>
+</section>
+
+<script>
+"use strict";
+const MAX_IN_FLIGHT = 2;      // teleop.quest requests allowed in flight; newer frames are skipped, never queued
+const REQ_TIMEOUT_MS = 2000;
+const POLL_MS = 200;          // 5 Hz state/status polling for the 2D view
+const $ = (id) => document.getElementById(id);
+
+// ------------------------------------------------------------------ WebSocket (JSON text frames)
+let ws = null, ready = false, nextId = 1;
+const pending = new Map();
+
+function setConn(cls, text) {
+  $("conn").innerHTML = `<span class="glyph ${cls}">●</span><span class="${cls}">${text}</span>`;
+}
+
+function request(op, args) {
+  return new Promise((resolve, reject) => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) { reject(new Error("not connected")); return; }
+    const id = nextId++;
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error(op + " timed out")); }, REQ_TIMEOUT_MS);
+    pending.set(id, { resolve, reject, timer });
+    ws.send(JSON.stringify({ id, op, args: args || {} }));
+  });
+}
+
+function connect() {
+  const url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/";
+  ws = new WebSocket(url);
+  setConn("warn", "connecting");
+  ws.onopen = async () => {
+    try {
+      const r = await request("hello", { protocol: "openyam-bench/1", client: "teleop.html" });
+      ready = true;
+      setConn("ok", `connected · ${r.description.backend}`);
+    } catch (e) { setConn("err", "handshake failed: " + (e.message || e)); }
+  };
+  ws.onmessage = (ev) => {
+    if (typeof ev.data !== "string") return;
+    const m = JSON.parse(ev.data);
+    const p = m.id != null ? pending.get(m.id) : null;
+    if (!p) return;
+    pending.delete(m.id);
+    clearTimeout(p.timer);
+    m.ok ? p.resolve(m.result) : p.reject(new Error(m.error ? `[${m.error.code}] ${m.error.message}` : "error"));
+  };
+  ws.onclose = () => {
+    ready = false;
+    for (const p of pending.values()) { clearTimeout(p.timer); p.reject(new Error("disconnected")); }
+    pending.clear();
+    setConn("err", "disconnected · retrying");
+    setTimeout(connect, 1000);
+  };
+}
+
+// ------------------------------------------------------------------ teleop stream
+let inFlight = 0, skipped = 0, sentWindow = 0, rtt = null, srvMs = null;
+let engaged = { left: false, right: false }, grippers = {}, controllers = { left: "left", right: "right" };
+let xrInputs = [];
+
+function sendQuest(msg) {
+  if (!ready) return;
+  if (inFlight >= MAX_IN_FLIGHT) { skipped++; return; }
+  inFlight++;
+  sentWindow++;
+  const t0 = performance.now();
+  request("teleop.quest", msg).then((r) => {
+    rtt = performance.now() - t0;
+    srvMs = r.server_ms;
+    for (const arm of ["left", "right"]) {
+      if (r.engaged[arm] && !engaged[arm]) pulse(controllers[arm]);
+    }
+    engaged = r.engaged;
+    grippers = r.gripper;
+  }).catch(() => {}).finally(() => { inFlight--; });
+}
+
+function pulse(hand) {
+  const src = xrInputs.find((s) => s.handedness === hand);
+  const act = src && src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0];
+  if (act && act.pulse) act.pulse(0.4, 40);
+}
+
+function controllerSample(frame, refSpace, src) {
+  const pose = src.gripSpace ? frame.getPose(src.gripSpace, refSpace) : null;
+  const b = (src.gamepad && src.gamepad.buttons) || [];
+  const val = (i) => (b[i] ? b[i].value : 0);
+  const prs = (i) => !!(b[i] && b[i].pressed);
+  let p = null;
+  if (pose && !pose.emulatedPosition) {   // tracking lost -> null pose -> the server releases the clutch
+    const { position: t, orientation: q } = pose.transform;
+    p = [t.x, t.y, t.z, q.x, q.y, q.z, q.w];
+  }
+  return {
+    pose: p,
+    trigger: val(0),
+    grip: val(1),
+    buttons: src.handedness === "right" ? { a: prs(4), b: prs(5) } : { x: prs(4), y: prs(5) },
+  };
+}
+
+// ------------------------------------------------------------------ WebXR session
+let session = null;
+
+async function enterXR(mode) {
+  if (session) return;
+  session = await navigator.xr.requestSession(mode, { requiredFeatures: ["local-floor"] });
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl2", { xrCompatible: true }) || canvas.getContext("webgl", { xrCompatible: true });
+  if (gl.makeXRCompatible) await gl.makeXRCompatible();
+  session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+  const refSpace = await session.requestReferenceSpace("local-floor");
+  const passthrough = mode === "immersive-ar";
+  const onFrame = (t, frame) => {
+    const s = frame.session;
+    s.requestAnimationFrame(onFrame);
+    xrInputs = Array.from(s.inputSources);
+    const msg = { t: t / 1000 };
+    for (const src of xrInputs) {
+      if (src.handedness === "left" || src.handedness === "right") msg[src.handedness] = controllerSample(frame, refSpace, src);
+    }
+    sendQuest(msg);
+    // nothing to draw: clear (transparent in passthrough; a slightly lighter grey while a clutch is held)
+    const layer = s.renderState.baseLayer;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+    const g = engaged.left || engaged.right ? 0.16 : 0.07;
+    passthrough ? gl.clearColor(0, 0, 0, 0) : gl.clearColor(g, g, g, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  };
+  session.addEventListener("end", () => {
+    session = null;
+    xrInputs = [];
+    sendQuest({ left: { pose: null, grip: 0 }, right: { pose: null, grip: 0 } });  // release both clutches
+    $("exit-xr").hidden = true;
+  });
+  $("exit-xr").hidden = false;
+  session.requestAnimationFrame(onFrame);
+}
+
+async function setupXR() {
+  const note = $("xr-note");
+  if (!window.isSecureContext) { note.innerHTML = '<span class="err">not a secure context</span>: see How to connect below'; return; }
+  if (!navigator.xr) { note.textContent = "WebXR not available in this browser (open this page in the Quest Browser)"; return; }
+  const [vr, ar] = await Promise.all([
+    navigator.xr.isSessionSupported("immersive-vr").catch(() => false),
+    navigator.xr.isSessionSupported("immersive-ar").catch(() => false),
+  ]);
+  const start = (mode) => enterXR(mode).catch((e) => { session = null; note.innerHTML = `<span class="err">${mode} failed</span>: ${e.message || e}`; });
+  $("enter-vr").disabled = !(vr || ar);
+  $("enter-vr").onclick = () => start(vr ? "immersive-vr" : "immersive-ar");
+  if (ar) { $("enter-ar").hidden = false; $("enter-ar").disabled = false; $("enter-ar").onclick = () => start("immersive-ar"); }
+  $("exit-xr").onclick = () => session && session.end();
+  note.textContent = vr || ar ? `${[vr && "VR", ar && "passthrough"].filter(Boolean).join(" + ")} supported` : "no immersive session support";
+}
+
+// ------------------------------------------------------------------ 2D view
+let tcp = {}, gripState = {};
+
+async function poll() {
+  if (!ready) return;
+  try {
+    const [st, status] = await Promise.all([request("state.get"), request("teleop.status")]);
+    for (const arm of ["left", "right"]) { tcp[arm] = st[arm].tcp; gripState[arm] = st[arm].gripper; }
+    controllers = status.controllers;
+    if (!session) { engaged = status.engaged; grippers = status.gripper; }
+    const ev = status.last_event;
+    $("event").innerHTML = ev ? `last button: ${ev.action} <span class="${ev.ok ? "ok" : "err"}">${ev.ok ? "ok" : ev.error}</span>` : "";
+  } catch (e) { /* shown by the connection status */ }
+}
+
+function renderRate() {
+  $("m-rate").textContent = sentWindow;
+  sentWindow = 0;
+}
+
+function render() {
+  $("m-rtt").textContent = rtt == null ? "–" : rtt.toFixed(1);
+  $("m-srv").textContent = srvMs == null ? "–" : srvMs.toFixed(1);
+  $("m-skip").textContent = skipped;
+  const rows = ["left", "right"].map((arm) => {
+    const on = !!engaged[arm];
+    const g = grippers[arm] != null ? grippers[arm] : (gripState[arm] ? gripState[arm].target : null);
+    const p = tcp[arm];
+    return `<tr><td>${arm}</td><td>${controllers[arm] || "–"}</td>` +
+      `<td><span class="glyph ${on ? "ok" : "idle"}">●</span><span class="${on ? "ok" : "idle"}">${on ? "engaged" : "free"}</span></td>` +
+      `<td>${g == null ? "–" : (g * 1000).toFixed(1)}</td>` +
+      `<td>${p ? p.slice(0, 3).map((v) => v.toFixed(3)).join(" / ") : "–"}</td></tr>`;
+  });
+  $("arms").innerHTML = rows.join("");
+}
+
+connect();
+setupXR();
+setInterval(poll, POLL_MS);
+setInterval(render, POLL_MS);
+setInterval(renderRate, 1000);
+render();
+</script>
+</body>
+</html>

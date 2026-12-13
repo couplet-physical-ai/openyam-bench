@@ -1,0 +1,198 @@
+# OpenYAM lineage, machine-readable. Companion to lineage.md. Units: m, kg, deg unless noted.
+# confidence: official | derived-from-official | measured-from-photo | inferred
+retrieved: 2026-11-11
+sources:
+  anvil_sdk: {url: "https://pypi.org/project/anvil-robotics/2.0.0b4/", version: 2.0.0b4, license: LicenseRef-Proprietary,
+              note: "values read via public API only; do not redistribute URDF/meshes", local: /tmp/yam-research/lineage_work/anvil_sdk_dump}
+  anvil_docs: {url: "https://docs.anvil.bot/llms-full.txt", local: /tmp/yamweb/docs.anvil.bot_llms-full.txt}
+  anvil_shop: ["https://shop.anvil.bot/products/openyam.json", "https://shop.anvil.bot/products/openyam-quest-teleop-kit.json"]
+  i2rt_repo: {url: "https://github.com/i2rt-robotics/i2rt", commit: c8c29ce470410135ba71029f28cdcbac1c787f14, tag: v1.4.3, license: MIT}
+  i2rt_legacy_urdf: {url: "https://github.com/i2rt-robotics/i2rt/blob/d4efb66d81bd8bde42909880b16591d4af82e8c0/robot_models/yam/yam.urdf",
+                     robot_name: yam_v0, onshape_document: d3fe09210e54391ea739d547, local: /tmp/yam-research/lineage_work/old_i2rt/yam_d4efb66.urdf}
+  i2rt_shop: "https://i2rt.com/products.json"
+  menagerie: {url: "https://github.com/google-deepmind/mujoco_menagerie/tree/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam", license: MIT}
+  lerobot: {url: "https://github.com/huggingface/lerobot/tree/e581c1d5701f846788662079d4ac08835c96def9/src/lerobot/robots/yam_follower", license: Apache-2.0}
+  yam_abc_reproduce: {url: "https://github.com/i2rt-robotics/yam-abc-reproduce", commit: 7d9f9d135a2b949de54a349856b65863f81319e1, license: Apache-2.0}
+
+decision:
+  official_openyam_model_exists: {value: true, where: "anvil-robotics SDK (PyPI)", redistributable: false, confidence: official}
+  lineage: {value: "OpenYAM v1 joint origins == legacy i2RT yam_v0 URDF (d4efb66) == Menagerie i2rt_yam/yam.xml; v2 changes joint_1 z 0.0631->0.0664",
+            confidence: derived-from-official}
+  best_open_base_model: {value: "mujoco_menagerie/i2rt_yam/yam.xml (MIT)", confidence: derived-from-official,
+                         edits_needed: ["link_1 z 0.0664 (v2)", "limits J1 -150..180, J3 0..230, J4 -95..95, J6 -135..105",
+                                        "link_3..link_6 inertials -> Anvil values", "Anvil gripper: 0.7 kg hand, 2 prismatic fingers 0..0.05, tcp hand+0.08"]}
+  best_current_i2rt_variant: {value: "yam v1 (or yam_pro v1; identical kinematics/limits, motors match)", rejected: {yam_ultra_v2: "DM4340 on J4", big_yam: "DM6248 J1-2, 1.1 m"},
+                              confidence: derived-from-official}
+
+anvil_docs_specs:   # official
+  openyam: {dof: 6, reach_without_gripper: 0.610, reach_with_gripper: 0.680, weight_arm: 4.6, weight_with_gripper: 5.3,
+            payload_nominal_without_gripper: 2.5, payload_nominal_with_gripper: 2.0, control: "500 Hz CAN / 1 kHz CAN-FD", price_usd: 1900}
+  gripper: {mass: 0.72, range_mm: [0, 110], force_rated_N: 150, force_max_N: 350, mechanism: linear_direct}
+  camera_module: {imager: Sony IMX678, recommended: 720p60, lenses_deg: {fisheye: {d: 186, h: 149, v: 88}, pseudo_fisheye: {d: 151, h: 133, v: 78}, standard: {d: 92, h: 82, v: 57}}, mass: 0.15}
+
+anvil_sdk_openyam:   # official (anvil-robotics 2.0.0b4)
+  joints:
+    - {name: joint_1, motor: J1, model: DM4340, can: [1, 17], limits_v2: [-150, 180], limits_v1: [-225, 90], max_dps: 216, rest_deg: 0}
+    - {name: joint_2, motor: J2, model: DM4340, can: [2, 18], limits: [0, 210], max_dps: 216, rest_deg: 50}
+    - {name: joint_3, motor: J3, model: DM4340, can: [3, 19], limits: [0, 230], max_dps: 216, rest_deg: 50}
+    - {name: joint_4, motor: J4, model: DM4310, can: [4, 20], limits: [-95, 95], max_dps: 720, rest_deg: -40}
+    - {name: joint_5, motor: J5, model: DM4310, can: [5, 21], limits: [-90, 90], max_dps: 720, rest_deg: 0}
+    - {name: joint_6, motor: J6, model: DM4310, can: [6, 22], limits: [-135, 105], max_dps: 720, rest_deg: 0}
+  gripper: {family: anvil-gripper, version: 1, motor: J8, alternate_motor: J7, model: DM4310, can: [8, 24], motor_limits_deg: [-163.75, 0],
+            opening_m: 0.100, fingers: fine_tip, finger_per_motor_rad: -0.017494894507811398, kp: 0.1, kd: 0.05,
+            grip_assist: {max_torque_nm: 1.5, stiffness_nm_per_m: 50.0},
+            inertial: {mass: 0.7, com: [0.0, 0.002, 0.03], inertia_ixx_ixy_ixz_iyy_iyz_izz: [2.473e-4, 1.0e-6, 1.0e-6, 1.763e-5, 1.0e-6, 2.521e-4]}}
+  tuning: {tcp_max_mps: 1.5, kp: [40, 65, 65, 25, 12, 12], kd: [3.0, 4.5, 4.5, 0.7, 0.2, 0.2], leader_follower_kp: [120, 120, 120, 25, 12, 12]}
+  home_rows_deg: [[0, 0, 0, 0, 0, 0], [0, 12, 26, 15, 0, 0], [0, 31.5, 32.8, -1.3, 0, 0]]
+  urdf_v2:   # joint_N: parent->child, xyz, rpy, axis (all revolute axes 0 0 1)
+    joint_1: {xyz: [0, 0, 0.0664], rpy: [0, 0, 1.5708], v1_xyz_z: 0.0631}
+    joint_2: {xyz: [0.000025, -0.02, 0.0409], rpy: [1.5708, 0, 1.5708]}
+    joint_3: {xyz: [0.264, 0, 0], rpy: [-3.14159, 0, 0]}
+    joint_4: {xyz: [-0.245, -0.0600003, 0], rpy: [0, 0, 0]}
+    joint_5: {xyz: [-0.0739968, -0.0395003, 0.0000244738], rpy: [-1.5708, 1.5708, 0]}
+    joint_6: {xyz: [0, 0.0353, 0.0395], rpy: [-1.5708, 0, 0]}
+    hand_joint: {fixed: true, parent: link_6, xyz: [0, 0, 0.05], rpy: [0, 0, 1.5708]}
+    wrist_cam_joint: {fixed: true, parent: hand, xyz: [0.074, 0.001, 0.009], rpy: [-0.8255, 0, 1.5708]}
+    finger_joint1: {prismatic: true, parent: hand, child: right_finger, xyz: [0, -0.006, 0.015], axis: [0, -1, 0], range: [0, 0.05]}
+    finger_joint2: {prismatic: true, parent: hand, child: left_finger, xyz: [0, 0.006, 0.015], axis: [0, 1, 0], range: [0, 0.05], mimic: finger_joint1}
+    hand_tcp_joint: {fixed: true, parent: hand, xyz: [0, 0, 0.08]}
+  link_masses: {base_link: 0.822546, link_1: 0.12415, link_2: 1.24434, link_3: 1.22947334, link_4: 0.673213752,
+                link_5: 0.39491887, link_6: 0.573229843134, hand: 0.7, right_finger: 0.0360255, left_finger: 0.0360255}
+  mass_arm_base_to_link6: {value: 5.0619, confidence: derived-from-official}
+  mass_total_with_gripper: {value: 5.8339, confidence: derived-from-official}
+  fingertip_z_in_hand_frame: {value: 0.1027, method: "bbox of fine_tip finger meshes via anvil.recorder.mesh", confidence: derived-from-official}
+  self_collision_excluded: [[base_link, link_1], [left_finger, right_finger]]   # v1 adds [base_link, link_2]
+  bimanual:   # WorkcellConfig.OPENYAM_V{1,2}_BIMANUAL, stand lift_bracket; frame = lift top plate, x forward, z up
+    mounts: {left_: {xyz: [0.07974, 0.3055, 0.04001], yaw: 0}, right_: {xyz: [0.07974, -0.3045, 0.04001], yaw: 0}}
+    arm_spacing: 0.610
+    pole_cam: {xyz: [0.1441, 0, 0.7248], rpy: [-2.617993877991495, 0, -1.5707963267948966], optical_dir_if_plusZ: [0.5, 0, -0.866], pitch_down_deg: 60,
+               axis_hits_base_plane_x: 0.5395, confidence_dir: derived-from-official}
+    wrist_cam_tilt_from_hand_z_deg: {value: 47.3, confidence: derived-from-official}
+    camera_links: [pole_cam, left_wrist_cam, right_wrist_cam]
+    actuator_names: ["left joint_1", "left joint_2", "left joint_3", "left joint_4", "left joint_5", "left joint_6", "left gripper",
+                     "right joint_1", "right joint_2", "right joint_3", "right joint_4", "right joint_5", "right joint_6", "right gripper"]
+    actuator_urdf_joints: [left_joint_1, left_joint_2, left_joint_3, left_joint_4, left_joint_5, left_joint_6, left_finger_joint1,
+                           right_joint_1, right_joint_2, right_joint_3, right_joint_4, right_joint_5, right_joint_6, right_finger_joint1]
+    tcp_links: [left_hand_tcp, right_hand_tcp]
+    bracket: {rail: {length: 0.80, box_half: [0.03, 0.4, 0.015], pos: [0.08, 0, 0.015]}, pole: {section: 0.030, z: [0.03, 0.765], x: 0.065},
+              camera_mount_pos: [0.088, 0, 0.7375], ball_head_pos: [0.1215, 0, 0.7185]}
+    lift_top_plate_above_ground: 0.692
+    leader_follower_leader_offset_x: -0.6
+  lerobot_export: {image_key: "observation.images.<camera>", state: measured actuator positions, action: commanded, default_codec: av1}
+  bracket_orientation_note: {value: "orders after 2026-10-05: bracket arrow points right of workspace; older: forward", confidence: official}
+
+legacy_i2rt_yam_v0:   # official file; comparison derived-from-official
+  joint_origins_identical_to_openyam_v1: true
+  joint1_z: 0.0631
+  limits_deg: {joint1: [-150, 175], joint2: [0, 180], joint3: [0, 210], joint4: [-90, 90], joint5: [-90, 90], joint6: [-180, 180]}
+  link_masses: {base_link: 0.822546, link_1: 0.12415, link_2: 1.24434, link_3: 0.853698, link_4: 0.463511, link_5: 0.350962, link_6: 0.60366}
+  history: {added: "2025-05-18 73e1b04", moved: "2025-08-25 1671702", deleted: "2026-03-03 f68b07f", replaced_by: "i2rt/robot_models/arm/yam/v1 (2026-08-06 b9d8704)"}
+
+i2rt_variants:   # official (repo READMEs + configs)
+  yam_v1:       {arm_mass: 4.291977, motors: [DM4340, DM4340, DM4340, DM4310, DM4310, DM4310], limits: [[-150, 180], [0, 210], [0, 180], [-97, 90], [-90, 90], [-120, 120]], j2_height: 0.1135, joint1_z: 0.068, last_offset: 0.0356}
+  yam_pro_v1:   {arm_mass: 4.348977, motors: [DM4340, DM4340, DM4340, DM4310, DM4310, DM4310], limits: same_as_yam_v1, j2_height: 0.1135, joint1_z: 0.068, last_offset: 0.0356}
+  yam_ultra_v1: {arm_mass: 4.520578, motors: [DM4340, DM4340, DM4340, DM4310, DM4310, DM4310], limits: same_as_yam_v1, j2_height: 0.1188, joint1_z: 0.0733, last_offset: 0.0419481}
+  yam_ultra_v2: {arm_mass: 4.59718, motors: [DM4340, DM4340, DM4340, DM4340, DM4310, DM4310], limits: same_as_yam_v1, kinematics: identical_to_ultra_v1}
+  big_yam_v1:   {arm_mass: 5.307106, motors: [DM6248, DM6248, DM4340, DM4340, DM4310, DM4310], limits: [[-165, 165], [0, 180], [0, 173], [-97, 90], [-90, 90], [-120, 120]]}
+  common_inplane_geometry: {upper_arm: 0.264, forearm_xy: [0.0600003, 0.244999], j4_j5: [0.074, 0.0403], j5_flange: 0.0405}
+  grippers:
+    linear_4310: {motor: DM4310, mass: 0.695, gripper_stroke: 0.096, motor_stroke_rad: 6.57, finger_slide_each: [0, 0.0475], grasp_site_z: 0.14465, sdk_force_limit_N: 50}
+    crank_4310: {motor: DM4310, mass: 0.600, gripper_stroke: 0.071, shop_throw_mm: 95, note: "stroke mismatch unresolved"}
+    flexible_4310: {motor: DM4310, mass: 0.697}
+    linear_3507: {motor: DM3507, mass: 0.445}
+  max_joint_speeds: {value: null, note: "not published; URDF velocity=1 placeholders", confidence: official}
+  repeatability: {value: null, note: "not published", confidence: official}
+i2rt_shop:   # official, https://i2rt.com/products.json
+  yam: {payload: 2, workspace_range: 0.750, mass_with_gripper: 5.02, gripper_throw: 0.095, price_usd: 2999}
+  yam_pro: {payload: 3, workspace_range: 0.750, mass_with_gripper: 5.06, gripper_throw: 0.095, price_usd: 3499}
+  yam_ultra_2: {payload: 4, workspace_range: 0.750, mass_with_gripper: 5.3, gripper_throw: 0.095, price_usd: 4399, note: "J4 upgraded to 43x40P-10"}
+  big_yam: {payload: 4, workspace_range: 1.100, gripper_throw: 0.095, price_usd: 4999}
+  yam_7: {payload: 4, workspace_range: 0.8027, mass_with_gripper: 6.64, price_usd: 4999}
+
+reach_check:   # derived-from-official; script /tmp/yam-research/lineage_work/reach.py; radial = horizontal distance from J1 axis
+  straight_config_deg: [0, 180, 166.2, 13.8, 0, 0]
+  openyam_v2: {j5_axis: 0.6102, j6_output: 0.6455, flange_hand: 0.6955, hand_tcp: 0.7755, fingertip: 0.7982, shoulder_to_hand: 0.6755, j2_height: 0.1073}
+  openyam_v1: {same_as_v2: true, j2_height: 0.1040}
+  i2rt_yam_v1: {j5_axis: 0.6102, flange: 0.6458, grasp_site: 0.7905, fingertip: 0.7926}
+  i2rt_yam_ultra_v1: {flange: 0.6486, grasp_site: 0.7932}
+  i2rt_big_yam_v1: {flange: 0.8982, grasp_site: 1.0429}
+  anvil_610mm_interpretation: {value: "J1 axis -> J5 axis at full stretch (0.6102)", confidence: inferred}
+  anvil_680mm_interpretation: {value: unresolved, nearest: {shoulder_to_hand: 0.6755, j1_to_hand: 0.6955}, confidence: inferred}
+
+menagerie_i2rt_yam:   # official
+  license: MIT
+  files: [yam.xml, scene.xml, yam_linear_4310.xml, scene_linear_4310.xml]
+  yam_xml: {model: yam_v0, derived_from: "legacy yam.urdf d4efb66", gripper: linear_3507,
+            ranges_rad: [[-2.61799, 3.05433], [0, 3.66519], [0, 3.66519], [-1.5708, 1.5708], [-1.5708, 1.5708], [-2.0944, 2.0944]],
+            armature: {dm4340: 0.032, dm4310: 0.0018}, actuators: {dm4340: {kp: 40, kv: 2.5, force: 28}, dm4310: {kp: 10, kv: 1, force: 10}},
+            frictionloss: 0.1, home_qpos: [0, 1.047, 1.047, 0, 0, 0, 0, 0]}
+  yam_linear_4310_xml: {based_on: "i2rt v1.3.6 (120c3c8)", ranges: "YAM Pro SDK", finger_travel: [0, 0.0475], squeeze: 0.005, grip_force_per_pad_N: 50,
+                        wrist_cam: {parent: link_6, pos: [0, 0.070435, 0.077006], quat_wxyz: [0, 0, 0.21644, -0.976296], focal_m: 1.93e-3,
+                                    sensorsize_m: [3.896e-3, 2.140e-3], resolution: [1280, 720], fx_px_derived: 634.1, fy_px_derived: 649.3, vfov_deg_derived: 58.0}}
+  changelog: {"2025-05-19": initial, "2026-10-02": "added yam_linear_4310", "2026-10-30": "removed spotlight"}
+
+huggingface:
+  anvil_official:
+    - {id: anvil-robotics/openarm-pick-and-place-ikea-red-block, robot_type: anvil_openarm, fps: 50, episodes: 250,
+       cameras: {waist: [480, 640], wrist_r: [480, 640], chest: [480, 640]}, codec: h264,
+       state_names: [right_finger_joint1, right_joint1, right_joint2, right_joint3, right_joint4, right_joint5, right_joint6, right_joint7], license: Apache-2.0}
+  anvil_openyam_datasets: {value: none_found, confidence: official}
+  anvil_associated_unverified: [anvilbot-patrickhhh/*, philiplai/anvil-openarm-0602-testing, ewinchell07/anvil-yam-pi05-*]
+  third_party_openyam:
+    - id: kiteml/dual-openyam-close-box
+      robot_type: dual_openyam
+      fps: 30
+      episodes: 122
+      frames: 97440
+      state_names: [left_joint1, left_joint2, left_joint3, left_joint4, left_joint5, left_joint6, right_joint1, right_joint2, right_joint3,
+                    right_joint4, right_joint5, right_joint6, left_arm/gripper, right_arm/gripper]
+      cameras: {left_wrist: [480, 640], right_wrist: [480, 640], top: [480, 640]}
+      codec: av1
+      extra_features: [complementary_info.is_filled]
+      license: Apache-2.0
+    - {id: huccal/dual-openyam-close-box, same_schema_as: kiteml/dual-openyam-close-box, episodes: 1, tags: [dimos]}
+  yam_abc:
+    - {id: lerobot/abc_130k_v3_train, robot_type: yam_bimanual, fps: 30, episodes: 129225,
+       state_names: [left_arm_joint_1, left_arm_joint_2, left_arm_joint_3, left_arm_joint_4, left_arm_joint_5, left_arm_joint_6, left_gripper,
+                     right_arm_joint_1, right_arm_joint_2, right_arm_joint_3, right_arm_joint_4, right_arm_joint_5, right_arm_joint_6, right_gripper],
+       action_names_pattern: "left_arm_action_N, left_gripper_action, right_arm_action_N, right_gripper_action",
+       cameras: {top: [224, 224], left_wrist: [224, 224], right_wrist: [224, 224]}, license: Apache-2.0}
+    - {id: XDOF/ABC-130k, gated: true, license: Apache-2.0, arxiv: "2606.27375"}
+
+pypi:
+  found: {anvil-robotics: ["0.0.1", "2.0.0b2", "2.0.0b3", "2.0.0b4"]}
+  not_found: [i2rt, i2rt-robotics, openyam, openyam-sdk, anvil-loader, anvil-embodied-ai]
+  unrelated: {anvil: "cloud task runner", yam: "seismology"}
+lerobot:
+  openyam_robot: {value: none, confidence: official}
+  yam_follower: {motors: [joint_1, joint_2, joint_3, joint_4, joint_5, joint_6, gripper], feature_suffix: ".pos", bimanual_prefix: [left_, right_],
+                 limits_rad: [[-2.61799, 3.14159], [0.0, 3.66519], [0.0, 3.14159], [-1.69297, 1.5708], [-1.5708, 1.5708], [-2.0944, 2.0944]],
+                 kp: [80, 80, 80, 10, 10, 10], kd: [5, 5, 5, 1.5, 1.5, 1.5], gripper: {kp: 20, kd: 0.5, force_limit_N: 50}, can_feedback_offset: 0x10}
+anvil_embodied_ai_robot_types: [anvil_openarm, anvil_yam]
+
+i2rt_stations:   # official (repo READMEs / XML); derived numbers marked
+  yam_station_linear_4310_d405: {left_to_right_base: [0, -0.61, 0], top_camera: {xyz: [-0.166, -0.305, 0.954], quat_wxyz: [0.183, -0.683, 0.683, -0.183], pitch_down_deg: 60},
+                                 wrist_cam: {xyz: [0, -0.07, 0.077], quat_wxyz: [-0.976, 0.216, 0, 0], cant_deg: 25}}
+  yam_station_crank_4310_d405: {wrist_cam: {xyz: [0.0017, -0.08, 0.066], quat_wxyz: [-0.906, 0.423, 0, 0], cant_deg: 50}}
+  yambox_linear_4310_d405_decxin: {spacing: 0.61, top_camera: {xyz: [0.027, -0.305, 0.627], pitch_down_deg: 46}}
+  yam_abc_reproduce_sim:
+    arm_bases: [[0.2525, 0.31, 0.76], [0.2525, -0.31, 0.76]]
+    spacing: 0.62
+    table_z: 0.75
+    top_cam: {pos_derived: [0.086, 0, 1.704], pitch_down_deg: 60, fovy: 58}
+    wrist_cam: {parent: link_6, pos: [-0.0107, 0.095, 0.062], quat_wxyz: [0.906, 0.423, 0, 0], fovy: 58}
+    real_cameras: {top: [640, 480, 30], left: [640, 480, 30], right: [640, 480, 30], type: realsense}
+    control_hz: 30
+
+press:
+  youtube_titles: ["Anvil Robotics: OpenYAM Threads and Tightens a Zip Tie", "OpenYAM Tidies Plush Toys Into a Basket",
+                   "Anvil Robotics: OpenYAM Tosses and Catches a Plush Toy", "OpenYAM Pulls LEGO Bricks Apart, Piece by Piece",
+                   "Building the Foundry for Physical AI | Mike Xia, Anvil Robotics"]
+  explicit_bracket_numbers: "only in anvil SDK lift_bracket.xml (800 mm rail)"
+  linkedin_x: not_attempted_login_wall
+
+open_questions:
+  - "Anvil 680 mm with-gripper reach definition"
+  - "4.6 kg doc arm mass vs 5.06 kg URDF base..link_6"
+  - "redistribution rights for Anvil URDF/meshes (license forbids)"
+  - "cross-check anvil-gripper-hw STEP vs SDK fingertip 0.1027 m / 0.7 kg hand"

@@ -1,0 +1,500 @@
+{
+  "isaac_version": "110.4.0+feature.386251.187cf21b.gl",
+  "quick": false,
+  "checks": {
+    "load": {
+      "lift_base": {
+        "file": "lift_base.usda",
+        "size_mb": 2.52,
+        "defaultPrim": "/lift_base",
+        "metersPerUnit": 1.0,
+        "kilogramsPerUnit": 1.0,
+        "upAxis": "Z",
+        "kind": "component",
+        "root_schemas": [
+          "PhysicsMassAPI"
+        ],
+        "meshes": 14,
+        "colliders": 9,
+        "rigid_bodies": [],
+        "variant_sets": {
+          "height": [
+            "max",
+            "mid",
+            "min"
+          ]
+        },
+        "bbox_min": [
+          -0.3729,
+          -0.19,
+          -0.0
+        ],
+        "bbox_max": [
+          0.1579,
+          0.19,
+          0.6924
+        ],
+        "ok": true
+      },
+      "devbox": {
+        "file": "devbox.usda",
+        "size_mb": 2.839,
+        "defaultPrim": "/devbox",
+        "metersPerUnit": 1.0,
+        "kilogramsPerUnit": 1.0,
+        "upAxis": "Z",
+        "kind": "component",
+        "root_schemas": [
+          "PhysicsRigidBodyAPI",
+          "PhysicsMassAPI"
+        ],
+        "meshes": 34,
+        "colliders": 1,
+        "rigid_bodies": [
+          "/devbox"
+        ],
+        "variant_sets": {},
+        "bbox_min": [
+          -0.1853,
+          -0.102,
+          0.0
+        ],
+        "bbox_max": [
+          0.1819,
+          0.09,
+          0.3693
+        ],
+        "ok": true
+      },
+      "camera_module": {
+        "file": "camera_module.usda",
+        "size_mb": 0.592,
+        "defaultPrim": "/camera_module",
+        "metersPerUnit": 1.0,
+        "kilogramsPerUnit": 1.0,
+        "upAxis": "Z",
+        "kind": "component",
+        "root_schemas": [
+          "PhysicsMassAPI",
+          "PhysicsRigidBodyAPI"
+        ],
+        "meshes": 8,
+        "colliders": 1,
+        "rigid_bodies": [
+          "/camera_module"
+        ],
+        "variant_sets": {
+          "lens": [
+            "fisheye",
+            "pseudo_fisheye",
+            "standard"
+          ],
+          "physics": [
+            "dynamic",
+            "static"
+          ]
+        },
+        "bbox_min": [
+          -0.0835,
+          -0.018,
+          -0.018
+        ],
+        "bbox_max": [
+          0.0,
+          0.018,
+          0.018
+        ],
+        "lens_variants": {
+          "standard": {
+            "focalLength_mm": 12.052985191345215,
+            "schemas": [],
+            "fx": null
+          },
+          "pseudo_fisheye": {
+            "focalLength_mm": 7.277982234954834,
+            "schemas": [
+              "OmniLensDistortionOpenCvFisheyeAPI"
+            ],
+            "fx": 545.9000244140625
+          },
+          "fisheye": {
+            "focalLength_mm": 6.102994918823242,
+            "schemas": [
+              "OmniLensDistortionOpenCvFisheyeAPI"
+            ],
+            "fx": 471.1000061035156
+          }
+        },
+        "fisheye_schema_registered": true,
+        "ok": true
+      },
+      "quest3s": {
+        "file": "quest3s.usda",
+        "size_mb": 1.381,
+        "defaultPrim": "/quest3s",
+        "metersPerUnit": 1.0,
+        "kilogramsPerUnit": 1.0,
+        "upAxis": "Z",
+        "kind": "component",
+        "root_schemas": [],
+        "meshes": 29,
+        "colliders": 5,
+        "rigid_bodies": [
+          "/quest3s/headset",
+          "/quest3s/controller_left",
+          "/quest3s/controller_right",
+          "/quest3s/power_adapter",
+          "/quest3s/pd_splitter"
+        ],
+        "variant_sets": {},
+        "bbox_min": [
+          -0.2632,
+          -0.2437,
+          0.0
+        ],
+        "bbox_max": [
+          0.2031,
+          0.2437,
+          0.102
+        ],
+        "ok": true
+      },
+      "ok": true
+    },
+    "height_variants": {
+      "min": {
+        "top_mount_z": 0.542
+      },
+      "mid": {
+        "top_mount_z": 0.692
+      },
+      "max": {
+        "top_mount_z": 0.842
+      },
+      "ok": true,
+      "physics_steps_ok": true
+    },
+    "drop_scene": {
+      "drop_m": 0.02,
+      "duration_s": 2.0,
+      "dt": 0.004166666666666667,
+      "bodies": {
+        "devbox": {
+          "pos_start": [
+            -0.245,
+            0.0,
+            0.12042
+          ],
+          "pos_end": [
+            -0.24502,
+            7e-05,
+            0.104
+          ],
+          "quat_end_xyzw": [
+            0.0,
+            -0.0,
+            0.7071,
+            -0.70711
+          ],
+          "lin_speed": 0.0,
+          "ang_speed": 0.0,
+          "finite": true,
+          "dz_vs_rest_plane": -0.0,
+          "xy_drift": 8e-05,
+          "at_rest": true,
+          "collider_min_z": 0.104,
+          "penetration_m": 0.0,
+          "gap_m": 0.0,
+          "no_penetration": true,
+          "settled_on_plate": true
+        },
+        "camera_module": {
+          "pos_start": [
+            0.62,
+            0.22,
+            0.78442
+          ],
+          "pos_end": [
+            0.62,
+            0.22,
+            0.768
+          ],
+          "quat_end_xyzw": [
+            1e-05,
+            0.0,
+            0.98481,
+            -0.17365
+          ],
+          "lin_speed": 0.0,
+          "ang_speed": 0.0,
+          "finite": true,
+          "dz_vs_rest_plane": 0.0,
+          "xy_drift": 0.0,
+          "at_rest": true,
+          "collider_min_z": 0.75,
+          "penetration_m": 0.0,
+          "gap_m": 0.0,
+          "on_table": true
+        },
+        "headset": {
+          "pos_start": [
+            1.02,
+            0.02,
+            0.76642
+          ],
+          "pos_end": [
+            1.01996,
+            0.02006,
+            0.75
+          ],
+          "quat_end_xyzw": [
+            0.0,
+            0.0,
+            -1e-05,
+            1.0
+          ],
+          "lin_speed": 0.0,
+          "ang_speed": 0.0,
+          "finite": true,
+          "dz_vs_rest_plane": 0.0,
+          "xy_drift": 7e-05,
+          "at_rest": true,
+          "collider_min_z": 0.75,
+          "penetration_m": 0.0,
+          "gap_m": 0.0,
+          "on_table": true
+        },
+        "controller_left": {
+          "pos_start": [
+            1.05,
+            0.22,
+            0.76642
+          ],
+          "pos_end": [
+            1.05004,
+            0.21998,
+            0.75
+          ],
+          "quat_end_xyzw": [
+            -0.0,
+            0.0,
+            1e-05,
+            1.0
+          ],
+          "lin_speed": 0.0,
+          "ang_speed": 0.0,
+          "finite": true,
+          "dz_vs_rest_plane": 0.0,
+          "xy_drift": 4e-05,
+          "at_rest": true,
+          "collider_min_z": 0.75,
+          "penetration_m": 0.0,
+          "gap_m": 0.0,
+          "on_table": true
+        },
+        "controller_right": {
+          "pos_start": [
+            1.05,
+            -0.18,
+            0.76642
+          ],
+          "pos_end": [
+            1.05005,
+            -0.17998,
+            0.75
+          ],
+          "quat_end_xyzw": [
+            0.0,
+            -0.0,
+            -0.0,
+            1.0
+          ],
+          "lin_speed": 0.0,
+          "ang_speed": 0.0,
+          "finite": true,
+          "dz_vs_rest_plane": 0.0,
+          "xy_drift": 6e-05,
+          "at_rest": true,
+          "collider_min_z": 0.75,
+          "penetration_m": 0.0,
+          "gap_m": 0.0,
+          "on_table": true
+        },
+        "power_adapter": {
+          "pos_start": [
+            1.19,
+            0.09,
+            0.76642
+          ],
+          "pos_end": [
+            1.19002,
+            0.09001,
+            0.75
+          ],
+          "quat_end_xyzw": [
+            0.0,
+            -0.0,
+            0.0,
+            1.0
+          ],
+          "lin_speed": 0.0,
+          "ang_speed": 0.0,
+          "finite": true,
+          "dz_vs_rest_plane": 0.0,
+          "xy_drift": 2e-05,
+          "at_rest": true,
+          "collider_min_z": 0.75,
+          "penetration_m": 0.0,
+          "gap_m": 0.0,
+          "on_table": true
+        },
+        "pd_splitter": {
+          "pos_start": [
+            1.19,
+            -0.05,
+            0.76642
+          ],
+          "pos_end": [
+            1.18997,
+            -0.05003,
+            0.75
+          ],
+          "quat_end_xyzw": [
+            -0.0,
+            0.0,
+            9e-05,
+            1.0
+          ],
+          "lin_speed": 0.0,
+          "ang_speed": 0.0,
+          "finite": true,
+          "dz_vs_rest_plane": -0.0,
+          "xy_drift": 5e-05,
+          "at_rest": true,
+          "collider_min_z": 0.75,
+          "penetration_m": 0.0,
+          "gap_m": 0.0,
+          "on_table": true
+        }
+      },
+      "ok": true,
+      "fisheye_cam_schemas": [
+        "OmniRtxCameraAutoExposureAPI_1",
+        "OmniRtxCameraExposureAPI_1",
+        "OmniLensDistortionOpenCvFisheyeAPI"
+      ]
+    }
+  },
+  "renders": [
+    {
+      "file": "lift_heights_min_mid_max.png",
+      "camera": "/World/render_cams/lift_heights_min_mid_max",
+      "mean_rgb": [
+        183.24060112847224,
+        183.60673177083333,
+        182.97972113715278
+      ]
+    },
+    {
+      "file": "bench_overview.png",
+      "camera": "/World/render_cams/bench_overview",
+      "mean_rgb": [
+        173.1448166232639,
+        172.69851236979167,
+        171.11707573784722
+      ]
+    },
+    {
+      "file": "devbox_front_screen.png",
+      "camera": "/World/render_cams/devbox_front_screen",
+      "mean_rgb": [
+        140.74547526041667,
+        140.97878797743056,
+        140.03163628472223
+      ]
+    },
+    {
+      "file": "devbox_rear.png",
+      "camera": "/World/render_cams/devbox_rear",
+      "mean_rgb": [
+        98.29565755208333,
+        98.1595703125,
+        97.20772243923611
+      ]
+    },
+    {
+      "file": "lift_top_plate.png",
+      "camera": "/World/render_cams/lift_top_plate",
+      "mean_rgb": [
+        183.4561306423611,
+        183.76768229166666,
+        182.77522352430555
+      ]
+    },
+    {
+      "file": "casters_closeup.png",
+      "camera": "/World/render_cams/casters_closeup",
+      "mean_rgb": [
+        137.850185546875,
+        138.3304730902778,
+        137.50581488715278
+      ]
+    },
+    {
+      "file": "camera_module_closeup.png",
+      "camera": "/World/render_cams/camera_module_closeup",
+      "mean_rgb": [
+        191.07712239583333,
+        190.29057291666666,
+        188.1547677951389
+      ]
+    },
+    {
+      "file": "quest3s_kit.png",
+      "camera": "/World/render_cams/quest3s_kit",
+      "mean_rgb": [
+        183.04916015625,
+        182.3365234375,
+        180.401630859375
+      ]
+    },
+    {
+      "file": "table_overview.png",
+      "camera": "/World/render_cams/table_overview",
+      "mean_rgb": [
+        186.47943250868056,
+        186.045966796875,
+        184.43554470486112
+      ]
+    },
+    {
+      "file": "quest_controller_closeup.png",
+      "camera": "/World/render_cams/quest_controller_closeup",
+      "mean_rgb": [
+        173.84276475694443,
+        172.72089952256945,
+        170.3293240017361
+      ]
+    },
+    {
+      "file": "cam_rig_standard_lens.png",
+      "camera": "/World/cam_rig/camera",
+      "mean_rgb": [
+        183.40033637152777,
+        183.17190755208333,
+        181.76668511284723
+      ]
+    },
+    {
+      "file": "cam_rig_fisheye_lens.png",
+      "camera": "/World/cam_rig/camera",
+      "mean_rgb": [
+        187.23257161458332,
+        187.185458984375,
+        186.28258246527778
+      ]
+    }
+  ],
+  "elapsed_s": 14.7,
+  "ok": true
+}

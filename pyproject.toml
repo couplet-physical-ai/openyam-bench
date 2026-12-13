@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openyam-bench"
+dynamic = ["version"]
+description = "One interface for the Anvil Robotics OpenYAM bimanual bench: Isaac Sim and MuJoCo digital twins and the real robot"
+readme = "docs/quickstart.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Exowatt" }]
+dependencies = [
+  "numpy>=1.24",
+  "msgpack>=1.0",
+  "websockets>=13",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+# LeRobot v3 dataset writing without the lerobot package (parquet + mp4) and Anvil-layout MCAP
+record = ["pyarrow>=14", "av>=12", "pillow>=10", "mcap>=1.1", "mcap-ros2-support>=0.5", "zstandard>=0.22", "lz4>=4"]
+# Run lerobot policies (ACT, Diffusion, Pi0, SmolVLA) and the lerobot Robot adapter
+lerobot = ["lerobot>=0.4"]
+# 3Dconnexion SpaceMouse teleop (keyboard teleop needs nothing)
+teleop = ["pyspacemouse>=2"]
+# Image encoding for camera streams (JPEG/PNG); falls back to raw frames without it
+images = ["pillow>=10"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "pyarrow>=14", "av>=12", "pillow>=10", "mcap>=1.1", "mcap-ros2-support>=0.5",
+       "zstandard>=0.22", "lz4>=4"]
+
+[project.scripts]
+yam = "openyam_bench.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "openyam_bench._version.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["openyam_bench*"]
+
+[tool.setuptools.package-data]
+openyam_bench = ["models/*.urdf", "models/*.json", "teleop/web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "isaac: needs Isaac Sim on a GPU box",
+  "lerobot: needs the lerobot package",
+]
+addopts = "-m 'not isaac'"

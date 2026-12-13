@@ -1,0 +1,4 @@
+# orb build output and local state
+build/
+orb.state.json
+.orb/

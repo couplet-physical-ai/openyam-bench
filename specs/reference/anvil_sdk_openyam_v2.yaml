@@ -1,0 +1,689 @@
+source: 'Anvil Robotics SDK `anvil-robotics` 2.0.0b4 (PyPI, uploaded 2026-11-11), read 2026-11-11 through its documented public API only (ArmDescription.shipped(''openyam/v2''),
+  WorkcellConfig.OPENYAM_V2_SINGLE/BIMANUAL .composed_urdf, anvil/sim/scenes/*.xml collision boxes). Licence of the package: proprietary (LicenseRef-Proprietary)
+  - its URDF and meshes are NOT copied into this repo; only these numeric facts are recorded as reference data for our own model.'
+confidence: official
+robot: openyam_v2
+links:
+  base_link:
+    mass: 0.822546
+    com:
+    - -7.22812e-05
+    - 2.52572e-05
+    - 0.0159932
+    inertia:
+    - 0.00169415
+    - 2.43507e-07
+    - -1.31515e-07
+    - 0.00066093
+    - -9.11171e-07
+    - 0.00155626
+  link_1:
+    mass: 0.12415
+    com:
+    - -0.00192861
+    - -0.00795735
+    - 0.0208176
+    inertia:
+    - 5.98038e-05
+    - -4.5902e-06
+    - 7.411e-06
+    - 0.000169215
+    - 1.68342e-05
+    - 0.000156182
+  link_2:
+    mass: 1.24434
+    com:
+    - 0.156500918
+    - 0.0169758057
+    - 0.000293073
+    inertia:
+    - 0.000683304
+    - 1.99503e-09
+    - 3.68337e-09
+    - 0.0121902
+    - 3.20067e-09
+    - 0.0121318
+  link_3:
+    mass: 1.22947334
+    com:
+    - -0.0963507918
+    - -0.0355265402
+    - -7.71271338e-05
+    inertia:
+    - 0.00120255
+    - -0.000772865
+    - -1.48502e-05
+    - 0.0100088
+    - -9.19678e-06
+    - 0.0100264
+  link_4:
+    mass: 0.673213752
+    com:
+    - -0.0172346674
+    - -0.0265532195
+    - 0.000106646061
+    inertia:
+    - 0.000845853
+    - -0.000363695
+    - -1.03957e-05
+    - 0.000713327
+    - -4.68386e-06
+    - 0.00108188
+  link_5:
+    mass: 0.39491887
+    com:
+    - 0.00087215762
+    - -0.0075561134
+    - 0.0408136765
+    inertia:
+    - 0.000222572
+    - -3.60083e-07
+    - -2.27026e-07
+    - 0.000194234
+    - -1.249e-05
+    - 0.000171365
+  link_6:
+    mass: 0.573229843134
+    com:
+    - 0.00125289685124
+    - 0.0111037437594
+    - -0.06596259975
+    inertia:
+    - 0.000649266
+    - 1.00035e-05
+    - -3.69568e-06
+    - 0.000517148
+    - 7.22837e-05
+    - 0.00034546
+  hand:
+    mass: 0.7
+    com:
+    - 0.0
+    - 0.002
+    - 0.03
+    inertia:
+    - 0.0002473
+    - 1.0e-06
+    - 1.0e-06
+    - 1.763e-05
+    - 1.0e-06
+    - 0.0002521
+  right_finger:
+    mass: 0.03602545343277134
+    com:
+    - 0.0064528
+    - -0.01702
+    - 0.0219685
+    inertia:
+    - 2.3749999999999997e-06
+    - 1.0e-06
+    - 1.0e-06
+    - 2.3749999999999997e-06
+    - 1.0e-06
+    - 7.5e-07
+  left_finger:
+    mass: 0.03602545343277134
+    com:
+    - 0.0064528
+    - 0.01702
+    - 0.0219685
+    inertia:
+    - 2.3749999999999997e-06
+    - 1.0e-06
+    - 1.0e-06
+    - 2.3749999999999997e-06
+    - 1.0e-06
+    - 7.5e-07
+joints:
+  world_joint:
+    type: fixed
+    parent: world
+    child: base_link
+    xyz:
+    - 0.0
+    - 0.0
+    - 0.0
+    rpy:
+    - 0.0
+    - 0.0
+    - 0.0
+  joint_1:
+    type: revolute
+    parent: base_link
+    child: link_1
+    xyz:
+    - 0.0
+    - 0.0
+    - 0.0664
+    rpy:
+    - 0.0
+    - 0.0
+    - 1.5708
+    axis:
+    - 0.0
+    - 0.0
+    - 1.0
+  joint_2:
+    type: revolute
+    parent: link_1
+    child: link_2
+    xyz:
+    - 2.5e-05
+    - -0.02
+    - 0.0409
+    rpy:
+    - 1.5708
+    - 0.0
+    - 1.5708
+    axis:
+    - 0.0
+    - 0.0
+    - 1.0
+  joint_3:
+    type: revolute
+    parent: link_2
+    child: link_3
+    xyz:
+    - 0.264
+    - 0.0
+    - 0.0
+    rpy:
+    - -3.14159
+    - 0.0
+    - 0.0
+    axis:
+    - 0.0
+    - 0.0
+    - 1.0
+  joint_4:
+    type: revolute
+    parent: link_3
+    child: link_4
+    xyz:
+    - -0.245
+    - -0.0600003
+    - 0.0
+    rpy:
+    - 0.0
+    - 0.0
+    - 0.0
+    axis:
+    - 0.0
+    - 0.0
+    - 1.0
+  joint_5:
+    type: revolute
+    parent: link_4
+    child: link_5
+    xyz:
+    - -0.0739968
+    - -0.0395003
+    - 2.44738e-05
+    rpy:
+    - -1.5708
+    - 1.5708
+    - 0.0
+    axis:
+    - 0.0
+    - 0.0
+    - 1.0
+  joint_6:
+    type: revolute
+    parent: link_5
+    child: link_6
+    xyz:
+    - 0.0
+    - 0.0353
+    - 0.0395
+    rpy:
+    - -1.5708
+    - 0.0
+    - 0.0
+    axis:
+    - 0.0
+    - 0.0
+    - 1.0
+  hand_joint:
+    type: fixed
+    parent: link_6
+    child: hand
+    xyz:
+    - 0.0
+    - 0.0
+    - 0.05
+    rpy:
+    - 0.0
+    - 0.0
+    - 1.5708
+  wrist_cam_joint:
+    type: fixed
+    parent: hand
+    child: wrist_cam
+    xyz:
+    - 0.074
+    - 0.001
+    - 0.009
+    rpy:
+    - -0.8255
+    - 0.0
+    - 1.5708
+  finger_joint1:
+    type: prismatic
+    parent: hand
+    child: right_finger
+    xyz:
+    - 0.0
+    - -0.006
+    - 0.015
+    rpy:
+    - 0.0
+    - 0.0
+    - 0.0
+    axis:
+    - 0.0
+    - -1.0
+    - 0.0
+  finger_joint2:
+    type: prismatic
+    parent: hand
+    child: left_finger
+    xyz:
+    - 0.0
+    - 0.006
+    - 0.015
+    rpy:
+    - 0.0
+    - 0.0
+    - 0.0
+    axis:
+    - 0.0
+    - 1.0
+    - 0.0
+    mimic: finger_joint1
+  hand_tcp_joint:
+    type: fixed
+    parent: hand
+    child: hand_tcp
+    xyz:
+    - 0.0
+    - 0.0
+    - 0.08
+    rpy:
+    - 0.0
+    - 0.0
+    - 0.0
+bimanual_mounts:
+  left_world_joint:
+    xyz:
+    - 0.07974
+    - 0.3055
+    - 0.04001
+    rpy:
+    - 0.0
+    - 0.0
+    - 0.0
+  right_world_joint:
+    xyz:
+    - 0.07974
+    - -0.3045
+    - 0.04001
+    rpy:
+    - 0.0
+    - 0.0
+    - 0.0
+  pole_cam_joint:
+    xyz:
+    - 0.1441
+    - 0.0
+    - 0.7248
+    rpy:
+    - -2.617993877991495
+    - 0.0
+    - -1.5707963267948966
+stand_lift_bracket:
+  note: anvil/sim/scenes/lift_bracket.xml + parts/lift.xml (frame = robot_mount = lift top-plate surface on the column axis, x forward, z up)
+  rail:
+    profile_mm:
+    - 60
+    - 30
+    length: 0.8
+    x:
+    - 0.05
+    - 0.11
+    z:
+    - 0.0
+    - 0.03
+  pole:
+    profile_mm:
+    - 30
+    - 30
+    x:
+    - 0.05
+    - 0.08
+    y:
+    - -0.015
+    - 0.015
+    z:
+    - 0.03
+    - 0.765
+  camera_mount_box:
+    center:
+    - 0.088
+    - 0
+    - 0.7375
+    half:
+    - 0.008
+    - 0.03
+    - 0.0275
+  ball_head_box:
+    center:
+    - 0.1215
+    - 0
+    - 0.7185
+    half:
+    - 0.0285
+    - 0.015
+    - 0.0215
+  clamps:
+    count: 4
+    x:
+    - - 0.032
+      - 0.041
+    - - 0.118
+      - 0.128
+    y_abs:
+    - 0.1225
+    - 0.1325
+    z:
+    - -0.017
+    - 0.02
+  lift:
+    top_plate_above_ground_mid_stroke: 0.692
+    stroke: 0.3
+    base_plate:
+      size:
+      - 0.515
+      - 0.38
+      - 0.008
+      x:
+      - -0.365
+      - 0.15
+    base_plate_top_above_ground: 0.104
+    column_outer:
+    - 0.2
+    - 0.2
+    - 0.34
+    column_inner:
+    - 0.114
+    - 0.114
+    foot_flange:
+    - 0.22
+    - 0.22
+    - 0.008
+    top_plate:
+      size:
+      - 0.38
+      - 0.28
+      - 0.008
+      x:
+      - -0.23
+      - 0.15
+      top_z_lift_frame_mid: 0.588
+arm_description:
+  family: openyam
+  version: 2
+  joints:
+  - name: joint_1
+    motor: J1
+    model: DM4340
+    slave_id: 1
+    master_id: 17
+    reflected: false
+    limits_deg:
+    - -150.0
+    - 180.0
+    max_dps: 216.0
+    gravity:
+      scale: 1.0
+      offset_nm: 0.0
+    rest_pose_deg: 0.0
+  - name: joint_2
+    motor: J2
+    model: DM4340
+    slave_id: 2
+    master_id: 18
+    reflected: false
+    limits_deg:
+    - 0.0
+    - 210.0
+    max_dps: 216.0
+    gravity:
+      scale: 1.0
+      offset_nm: 0.0
+    rest_pose_deg: 50.0
+  - name: joint_3
+    motor: J3
+    model: DM4340
+    slave_id: 3
+    master_id: 19
+    reflected: false
+    limits_deg:
+    - 0.0
+    - 230.0
+    max_dps: 216.0
+    gravity:
+      scale: 1.0
+      offset_nm: 0.0
+    rest_pose_deg: 50.0
+  - name: joint_4
+    motor: J4
+    model: DM4310
+    slave_id: 4
+    master_id: 20
+    reflected: false
+    limits_deg:
+    - -95.0
+    - 95.0
+    max_dps: 720.0
+    gravity:
+      scale: 1.0
+      offset_nm: 0.0
+    rest_pose_deg: -40.0
+  - name: joint_5
+    motor: J5
+    model: DM4310
+    slave_id: 5
+    master_id: 21
+    reflected: false
+    limits_deg:
+    - -90.0
+    - 90.0
+    max_dps: 720.0
+    gravity:
+      scale: 1.0
+      offset_nm: 0.0
+    rest_pose_deg: 0.0
+  - name: joint_6
+    motor: J6
+    model: DM4310
+    slave_id: 6
+    master_id: 22
+    reflected: false
+    limits_deg:
+    - -135.0
+    - 105.0
+    max_dps: 720.0
+    gravity:
+      scale: 1.0
+      offset_nm: 0.0
+    rest_pose_deg: 0.0
+  gripper:
+    family: anvil-gripper
+    version: 1
+    joint:
+      name: gripper
+      motor: J8
+      model: DM4310
+      slave_id: 8
+      master_id: 24
+      reflected: false
+      limits_deg:
+      - -163.75
+      - 0.0
+      max_dps: null
+      gravity:
+        scale: 1.0
+        offset_nm: 0.0
+      rest_pose_deg: 0.0
+    kp: 0.1
+    kd: 0.05
+    closed_deg: 0.0
+    open_deg: -163.75
+    opening_m: 0.1
+    grip_assist:
+      max_torque_nm: 1.5
+      stiffness_nm_per_m: 50.0
+      opening_scale: 1.0
+      shut_torque_nm: 0.0
+    inertial:
+      mass_kg: 0.7
+      com_m:
+      - 0.0
+      - 0.002
+      - 0.03
+      inertia_kgm2:
+      - 0.0002473
+      - 1.0e-06
+      - 1.0e-06
+      - 1.763e-05
+      - 1.0e-06
+      - 0.0002521
+    urdf: null
+    fingers:
+      name: fine_tip
+      urdf: null
+    alternate_motor: J7
+  tuning:
+    joint:
+      joints:
+      - kp: 40.0
+        kd: 3.0
+      - kp: 65.0
+        kd: 4.5
+      - kp: 65.0
+        kd: 4.5
+      - kp: 25.0
+        kd: 0.7
+      - kp: 12.0
+        kd: 0.2
+      - kp: 12.0
+        kd: 0.2
+      max_dps:
+      - 216.0
+      - 216.0
+      - 216.0
+      - 720.0
+      - 720.0
+      - 720.0
+      tcp_max_mps: 1.5
+    joint_trajectory:
+      joints:
+      - kp: 40.0
+        kd: 3.0
+      - kp: 65.0
+        kd: 4.5
+      - kp: 65.0
+        kd: 4.5
+      - kp: 25.0
+        kd: 0.7
+      - kp: 12.0
+        kd: 0.2
+      - kp: 12.0
+        kd: 0.2
+      max_dps:
+      - 216.0
+      - 216.0
+      - 216.0
+      - 720.0
+      - 720.0
+      - 720.0
+      tcp_max_mps: 1.5
+    ee_pose:
+      joints:
+      - kp: 40.0
+        kd: 3.0
+      - kp: 65.0
+        kd: 4.5
+      - kp: 65.0
+        kd: 4.5
+      - kp: 25.0
+        kd: 0.7
+      - kp: 12.0
+        kd: 0.2
+      - kp: 12.0
+        kd: 0.2
+      max_dps:
+      - 216.0
+      - 216.0
+      - 216.0
+      - 720.0
+      - 720.0
+      - 720.0
+      tcp_max_mps: 1.5
+    leader_follower:
+      joints:
+      - kp: 120.0
+        kd: 3.0
+      - kp: 120.0
+        kd: 3.0
+      - kp: 120.0
+        kd: 3.0
+      - kp: 25.0
+        kd: 0.7
+      - kp: 12.0
+        kd: 0.2
+      - kp: 12.0
+        kd: 0.2
+      max_dps:
+      - 216.0
+      - 216.0
+      - 216.0
+      - 720.0
+      - 720.0
+      - 720.0
+      tcp_max_mps: 1.5
+  home:
+    tcp_speed_mps: 0.12
+    rows:
+    - q_deg:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      grip_m: 0.0
+      tcp_speed_mps: null
+    - q_deg:
+      - 0.0
+      - 12.0
+      - 26.0
+      - 15.0
+      - 0.0
+      - 0.0
+      grip_m: 0.0
+      tcp_speed_mps: null
+    - q_deg:
+      - 0.0
+      - 31.5
+      - 32.8
+      - -1.3
+      - 0.0
+      - 0.0
+      grip_m: 0.1
+      tcp_speed_mps: null
+  excluded_pairs:
+  - - base_link
+    - link_1
+  - - left_finger
+    - right_finger

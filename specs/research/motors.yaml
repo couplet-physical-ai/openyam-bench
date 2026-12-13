@@ -1,0 +1,2519 @@
+meta:
+  retrieved: '2026-11-11'
+  author: research agent
+  robot: Anvil Robotics OpenYAM (i2RT YAM derivative)
+  confidence_levels:
+  - official
+  - derived-from-official
+  - measured-from-photo
+  - inferred
+  conventions: Torques/speeds are output-shaft (after gearbox) unless stated. Armature = rotor inertia x GR^2 (output side).
+motors:
+  DM-J4340P-2EC_V1.1:
+    rated_voltage:
+      value: 24
+      unit: V
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    operating_voltage_range_24V_drive:
+      value:
+      - 20
+      - 28
+      unit: V
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+      note: 'manual ''Operating Voltage'': 24-28 V nominal, min 20 V, max 28 V'
+    rated_torque:
+      value: 12
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    peak_torque:
+      value: 40
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    rated_speed:
+      value: 36
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    rated_speed_rad_s:
+      value: 3.7699
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_24V:
+      value: 56
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+      note: '''Maximum No-Load Speed'', output side'
+    no_load_speed_24V_rad_s:
+      value: 5.8643
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_48V:
+      value: 112
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+      note: 48 V drive variant only
+    gear_ratio:
+      value: 40
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    pole_pairs:
+      value: 14
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    rated_phase_current:
+      value: 4.11
+      unit: A
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    peak_phase_current:
+      value: 19.85
+      unit: A
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    phase_inductance:
+      value: 290
+      unit: uH
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    phase_resistance:
+      value: 0.72
+      unit: ohm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    outer_diameter:
+      value: 57
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    height:
+      value: 56.5
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    mass:
+      value: 381
+      unit: g
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+      note: approximate ('~')
+    encoder_resolution:
+      value: 16
+      unit: bit
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+      note: 2 single-turn magnetic encoders (motor side + output side)
+    can:
+      value: CAN 1 Mbps (MIT / pos-vel / vel / force-pos modes)
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    backlash:
+      value: null
+      unit: arcmin
+      source: not published by Damiao, Seeed or the GitHub repos
+      confidence: inferred
+      note: NOT FOUND. Single-stage planetary; inferred 10-30 arcmin (0.17-0.5 deg) typical for this class of low-cost QDD planetary. Measure on hardware before relying on it.
+    variant_meaning:
+      value: P = crossed-roller output bearing (default/no letter = deep-groove ball bearing)
+      unit: '-'
+      source: 'https://github.com/dmBots/DM-J4340P-2EC (any manual) p.6 ''Naming Conventions'': P = crossed roller bearing, default = deep groove ball bearing (retrieved 2026-11-11)'
+      confidence: official
+    supply_current_rated_peak_24V:
+      value:
+      - 3.1
+      - 16.0
+      unit: A
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: official
+    height_tolerance:
+      value: 56.50 ±0.05 (OD 57 -0.05)
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/drawings/2d/DM%204340P%2020250728-%E6%A0%87%E6%B3%A8%E5%85%AC%E5%B7%AE.PDF (retrieved 2026-11-11)
+      confidence: official
+    rotor_inertia_motor_side:
+      value: 2.0e-05
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: inferred
+      note: Seeed value is for V1.0; V1.1 uses the same 43 mm stator / 14 pole pairs so assumed equal
+    armature_output_side:
+      value: 0.032
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: inferred
+      note: 2.0e-5 x 40^2; identical to Menagerie/mjlab ARMATURE_DM_4340=0.032
+    flux_linkage:
+      value: 0.00485
+      unit: Wb
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: inferred
+      note: V1.0 value assumed for V1.1
+    torque_constant_output_ideal:
+      value: 4.074
+      unit: N·m/A
+      source: 'Damiao manuals p.9 (all four models): Kt = 1.5*Npp*psi_f*GR*GREF; Vmax = 0.57735*Vbus/(Npp*GR*psi_f) (retrieved 2026-11-11)'
+      confidence: inferred
+      note: 1.5*14*0.00485*40*GREF(1.0). Datasheet ratios give 12/4.11=2.92 rated and 40/19.85=2.02 peak -> effective ~0.72 at rated (gear efficiency + current definition)
+    torque_constant_effective_rated:
+      value: 2.92
+      unit: N·m/A
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table; same
+        table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: rated torque / rated phase current
+    no_load_speed_measured_24V:
+      value: 56.5
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/test-data/efficiency-curves/V1.1/V1.1/%E6%89%AD%E7%9F%A9%E6%95%88%E7%8E%87.png (24 V T-N curve; identical
+        file in DM-J4340-2EC V1.1) (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: ~0.8 N·m load, read off curve
+    speed_torque_slope_24V:
+      value: -1.21
+      unit: rpm/(N·m)
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/test-data/efficiency-curves/V1.1/V1.1/%E6%89%AD%E7%9F%A9%E6%95%88%E7%8E%87.png (24 V T-N curve; identical
+        file in DM-J4340-2EC V1.1) (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: 56.5 rpm@0.8 N·m -> 35.5 rpm@18.2 N·m; extrapolated zero-speed torque ~47.6 N·m (>40 N·m peak; current-limited first)
+    peak_efficiency:
+      value: 66
+      unit: '%'
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/test-data/efficiency-curves/V1.1/V1.1/%E6%89%AD%E7%9F%A9%E6%95%88%E7%8E%87.png (24 V T-N curve; identical
+        file in DM-J4340-2EC V1.1) (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: at ~8-9 N·m, 24 V
+    min_dyno_torque:
+      value: 0.5
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/test-data/efficiency-curves/V1.1/V1.1/%E6%89%AD%E7%9F%A9%E6%95%88%E7%8E%87.png (24 V T-N curve; identical
+        file in DM-J4340-2EC V1.1) (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: curve starts at ~0.5 N·m; only a weak hint of gearbox drag, not a friction measurement
+  DM-J4340P-2EC_V1.0:
+    rated_voltage:
+      value: 24
+      unit: V
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    operating_voltage_range_24V_drive:
+      value:
+      - 20
+      - 28
+      unit: V
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 'manual ''Operating Voltage'': 24-28 V nominal, min 20 V, max 28 V'
+    rated_torque:
+      value: 9
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    peak_torque:
+      value: 27
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    rated_speed:
+      value: 36
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_speed_rad_s:
+      value: 3.7699
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_24V:
+      value: 52.5
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+      note: '''Maximum No-Load Speed'', output side'
+    no_load_speed_24V_rad_s:
+      value: 5.4978
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_48V:
+      value: 100
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 48 V drive variant only
+    gear_ratio:
+      value: 40
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    pole_pairs:
+      value: 14
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_phase_current:
+      value: 3
+      unit: A
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    peak_phase_current:
+      value: 8
+      unit: A
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_inductance:
+      value: 360
+      unit: uH
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_resistance:
+      value: 0.88
+      unit: ohm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    outer_diameter:
+      value: 57
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    height:
+      value: 56.5
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    mass:
+      value: 381
+      unit: g
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+      note: approximate ('~')
+    encoder_resolution:
+      value: 14
+      unit: bit
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 2 single-turn magnetic encoders (motor side + output side)
+    can:
+      value: CAN 1 Mbps (MIT / pos-vel / vel / force-pos modes)
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20Geared%20Motor%20User%20Manual%20V1.2%202026-09-14.pdf p.7; product page https://www.damiaokeji.com/index.php?c=show&id=101
+        (retrieved 2026-11-11)
+      confidence: official
+    backlash:
+      value: null
+      unit: arcmin
+      source: not published by Damiao, Seeed or the GitHub repos
+      confidence: inferred
+      note: NOT FOUND. Single-stage planetary; inferred 10-30 arcmin (0.17-0.5 deg) typical for this class of low-cost QDD planetary. Measure on hardware before relying on it.
+    rotor_inertia_motor_side: &id001
+      value: 2.0e-05
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: motor-side rotational inertia (Seeed reproduction of Damiao table, J4340/J4340P V1.0)
+    armature_output_side:
+      value: 0.032
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: 2.0e-5 x 40^2
+    flux_linkage:
+      value: 0.00485
+      unit: Wb
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+    torque_constant_output:
+      value: 4.074
+      unit: N·m/A
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: = 1.5*14*0.00485*40
+    mass_seeed:
+      value: 375
+      unit: g
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: Seeed lists ~375 g; Damiao manual V1.2 (weight corrected 2026-09-14) says ~381 g
+    damiao_default_TMAX:
+      value: 28
+      unit: N·m
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: MIT torque encoding range
+    damiao_default_VMAX:
+      value: 8
+      unit: rad/s
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: factory MIT velocity range; i2rt rewrites to 10
+  DM-J4340-2EC_V1.0:
+    rated_voltage:
+      value: 24
+      unit: V
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    operating_voltage_range_24V_drive:
+      value:
+      - 20
+      - 28
+      unit: V
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 'manual ''Operating Voltage'': 24-28 V nominal, min 20 V, max 28 V'
+    rated_torque:
+      value: 9
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    peak_torque:
+      value: 27
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    rated_speed:
+      value: 36
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_speed_rad_s:
+      value: 3.7699
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_24V:
+      value: 52.5
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+      note: '''Maximum No-Load Speed'', output side'
+    no_load_speed_24V_rad_s:
+      value: 5.4978
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_48V:
+      value: 100
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 48 V drive variant only
+    gear_ratio:
+      value: 40
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    pole_pairs:
+      value: 14
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_phase_current:
+      value: 3
+      unit: A
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    peak_phase_current:
+      value: 8
+      unit: A
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_inductance:
+      value: 360
+      unit: uH
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_resistance:
+      value: 0.88
+      unit: ohm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    outer_diameter:
+      value: 57
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    height:
+      value: 53.3
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    mass:
+      value: 362
+      unit: g
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+      note: approximate ('~')
+    encoder_resolution:
+      value: 14
+      unit: bit
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 2 single-turn magnetic encoders (motor side + output side)
+    can:
+      value: CAN 1 Mbps (MIT / pos-vel / vel / force-pos modes)
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20Geared%20Motor%20User%20Manual%20V1.1%202026-09-08.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=100
+        (retrieved 2026-11-11)
+      confidence: official
+    backlash:
+      value: null
+      unit: arcmin
+      source: not published by Damiao, Seeed or the GitHub repos
+      confidence: inferred
+      note: NOT FOUND. Single-stage planetary; inferred 10-30 arcmin (0.17-0.5 deg) typical for this class of low-cost QDD planetary. Measure on hardware before relying on it.
+    rotor_inertia_motor_side: *id001
+    flux_linkage:
+      value: 0.00485
+      unit: Wb
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+    torque_constant_output:
+      value: 4.074
+      unit: N·m/A
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+    difference_vs_P:
+      value: ball-bearing output; 53.3 mm vs 56.5 mm tall; 362 g vs 381 g; electrically identical
+      unit: '-'
+      source: 'https://github.com/dmBots/DM-J4340P-2EC (any manual) p.6 ''Naming Conventions'': P = crossed roller bearing, default = deep groove ball bearing (retrieved 2026-11-11)'
+      confidence: derived-from-official
+  DM-J4340-2EC_V1.1:
+    rated_voltage:
+      value: 24
+      unit: V
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    operating_voltage_range_24V_drive:
+      value:
+      - 20
+      - 28
+      unit: V
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 'manual ''Operating Voltage'': 24-28 V nominal, min 20 V, max 28 V'
+    rated_torque:
+      value: 12
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    peak_torque:
+      value: 40
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    rated_speed:
+      value: 36
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_speed_rad_s:
+      value: 3.7699
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_24V:
+      value: 56
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: '''Maximum No-Load Speed'', output side'
+    no_load_speed_24V_rad_s:
+      value: 5.8643
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_48V:
+      value: 112
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 48 V drive variant only
+    gear_ratio:
+      value: 40
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    pole_pairs:
+      value: 14
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_phase_current:
+      value: 4.11
+      unit: A
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    peak_phase_current:
+      value: 19.85
+      unit: A
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_inductance:
+      value: 290
+      unit: uH
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_resistance:
+      value: 0.72
+      unit: ohm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    outer_diameter:
+      value: 57
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    height:
+      value: 53.3
+      unit: mm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    mass:
+      value: 362
+      unit: g
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: approximate ('~')
+    encoder_resolution:
+      value: 16
+      unit: bit
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 2 single-turn magnetic encoders (motor side + output side)
+    can:
+      value: CAN 1 Mbps (MIT / pos-vel / vel / force-pos modes)
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+    backlash:
+      value: null
+      unit: arcmin
+      source: not published by Damiao, Seeed or the GitHub repos
+      confidence: inferred
+      note: NOT FOUND. Single-stage planetary; inferred 10-30 arcmin (0.17-0.5 deg) typical for this class of low-cost QDD planetary. Measure on hardware before relying on it.
+    note_resistance:
+      value: 0.72
+      unit: ohm
+      source: https://github.com/dmBots/DM-J4340-2EC/blob/986209a45dca29375faf190106eb00a36baa44e9/manual/DM-J4340-2EC%20%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-08-13.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=135
+        (retrieved 2026-11-11)
+      confidence: official
+      note: manual prints '0.72mΩ' - typo, 4340P V1.1 manual says 0.72 Ω
+  DM-J4310-2EC_V1.2:
+    rated_voltage:
+      value: 24
+      unit: V
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    operating_voltage_range_24V_drive:
+      value:
+      - 20
+      - 28
+      unit: V
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 'manual ''Operating Voltage'': 24-28 V nominal, min 20 V, max 28 V'
+    rated_torque:
+      value: 3.5
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    peak_torque:
+      value: 12.5
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    rated_speed:
+      value: 120
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_speed_rad_s:
+      value: 12.5664
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_24V:
+      value: 200
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+      note: '''Maximum No-Load Speed'', output side'
+    no_load_speed_24V_rad_s:
+      value: 20.944
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_48V:
+      value: 450
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 48 V drive variant only
+    gear_ratio:
+      value: 10
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    pole_pairs:
+      value: 14
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_phase_current:
+      value: 4.9
+      unit: A
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    peak_phase_current:
+      value: 20
+      unit: A
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_inductance:
+      value: 320
+      unit: uH
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_resistance:
+      value: 0.58
+      unit: ohm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    outer_diameter:
+      value: 57
+      unit: mm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    height:
+      value: 46
+      unit: mm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    mass:
+      value: 306
+      unit: g
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+      note: approximate ('~')
+    encoder_resolution:
+      value: 16
+      unit: bit
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 2 single-turn magnetic encoders (motor side + output side)
+    can:
+      value: CAN 1 Mbps (MIT / pos-vel / vel / force-pos modes)
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    backlash:
+      value: null
+      unit: arcmin
+      source: not published by Damiao, Seeed or the GitHub repos
+      confidence: inferred
+      note: NOT FOUND. Single-stage planetary; inferred 10-30 arcmin (0.17-0.5 deg) typical for this class of low-cost QDD planetary. Measure on hardware before relying on it.
+    supply_current_rated_peak_24V:
+      value:
+      - 3.1
+      - 16.5
+      unit: A
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: official
+    rotor_inertia_motor_side:
+      value: 1.8e-05
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: inferred
+      note: Seeed value is for V1.1; assumed unchanged (same stator)
+    armature_output_side:
+      value: 0.0018
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: inferred
+      note: 1.8e-5 x 10^2; identical to Menagerie/mjlab ARMATURE_DM_4310=0.0018
+    torque_constant_effective_rated:
+      value: 0.714
+      unit: N·m/A
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: 3.5/4.9
+    torque_constant_output_ideal:
+      value: 0.945
+      unit: N·m/A
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: inferred
+      note: V1.1 value (1.5*14*0.0045*10)
+    no_load_speed_measured_24V:
+      value: 220
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.9 T-N curve at 24
+        V (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: at ~0.15 N·m; higher than the 200 rpm spec
+    speed_torque_slope_24V:
+      value: -17.9
+      unit: rpm/(N·m)
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.9 T-N curve at 24
+        V (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: 220 rpm@0.15 -> 135 rpm@4.9 N·m; extrapolated zero-speed torque ~12.4 N·m (≈ 12.5 N·m peak)
+    peak_efficiency:
+      value: 63
+      unit: '%'
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.9 T-N curve at 24
+        V (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: at ~2.2 N·m
+    min_dyno_torque:
+      value: 0.15
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.9 T-N curve at 24
+        V (retrieved 2026-11-11)
+      confidence: measured-from-photo
+      note: curve start; weak hint of drag only
+    damiao_default_TMAX:
+      value: 10
+      unit: N·m
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: MIT torque encoding range (so MIT commands saturate at 10 N·m < 12.5 N·m peak unless TMAX is raised)
+    damiao_default_VMAX:
+      value: 30
+      unit: rad/s
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+  DM-J4310-2EC_V1.1:
+    rated_voltage:
+      value: 24
+      unit: V
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    operating_voltage_range_24V_drive:
+      value:
+      - 20
+      - 28
+      unit: V
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 'manual ''Operating Voltage'': 24-28 V nominal, min 20 V, max 28 V'
+    rated_torque:
+      value: 3
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    peak_torque:
+      value: 7
+      unit: N·m
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+      note: output side
+    rated_speed:
+      value: 120
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_speed_rad_s:
+      value: 12.5664
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_24V:
+      value: 200
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+      note: '''Maximum No-Load Speed'', output side'
+    no_load_speed_24V_rad_s:
+      value: 20.944
+      unit: rad/s
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    no_load_speed_48V:
+      value: 400
+      unit: rpm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 48 V drive variant only
+    gear_ratio:
+      value: 10
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    pole_pairs:
+      value: 14
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    rated_phase_current:
+      value: 2.5
+      unit: A
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    peak_phase_current:
+      value: 7.5
+      unit: A
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_inductance:
+      value: 340
+      unit: uH
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    phase_resistance:
+      value: 0.65
+      unit: ohm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    outer_diameter:
+      value: 57
+      unit: mm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    height:
+      value: 46
+      unit: mm
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    mass:
+      value: 306
+      unit: g
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+      note: approximate ('~')
+    encoder_resolution:
+      value: 14
+      unit: bit
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+      note: 2 single-turn magnetic encoders (motor side + output side)
+    can:
+      value: CAN 1 Mbps (MIT / pos-vel / vel / force-pos modes)
+      unit: '-'
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: official
+    backlash:
+      value: null
+      unit: arcmin
+      source: not published by Damiao, Seeed or the GitHub repos
+      confidence: inferred
+      note: NOT FOUND. Single-stage planetary; inferred 10-30 arcmin (0.17-0.5 deg) typical for this class of low-cost QDD planetary. Measure on hardware before relying on it.
+    rotor_inertia_motor_side:
+      value: 1.8e-05
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: motor-side rotational inertia (Seeed table, J4310-2EC V1.1)
+    armature_output_side:
+      value: 0.0018
+      unit: kg·m²
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: 1.8e-5 x 10^2
+    flux_linkage:
+      value: 0.0045
+      unit: Wb
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+    torque_constant_output:
+      value: 0.945
+      unit: N·m/A
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+    seeed_current_discrepancy:
+      value:
+      - 3.7
+      - 7.2
+      unit: A
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: Seeed lists rated/peak phase current 3.7/7.2 A; Damiao manual lists 2.5/7.5 A
+    phase_resistance_seeed:
+      value: 0.85
+      unit: ohm
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: official
+      note: Seeed; Damiao manual 0.65 Ω
+generic_debug_tool_readout:
+  _note: Example parameter-identification readout printed in every 43xx manual; motor unit unidentified, use as a cross-check only.
+  phase_resistance:
+    value: 0.68735
+    unit: ohm
+    source: https://github.com/dmBots/DM-J4340P-2EC manual p.26/p.28 DM Debug Tool screenshot (identical image md5 76d846db90 in all 7 English 43xx manuals, so motor unit is unidentified) (retrieved 2026-11-11)
+    confidence: measured-from-photo
+  phase_inductance:
+    value: 315.962
+    unit: uH
+    source: https://github.com/dmBots/DM-J4340P-2EC manual p.26/p.28 DM Debug Tool screenshot (identical image md5 76d846db90 in all 7 English 43xx manuals, so motor unit is unidentified) (retrieved 2026-11-11)
+    confidence: measured-from-photo
+  flux_linkage:
+    value: 0.00449057
+    unit: Wb
+    source: https://github.com/dmBots/DM-J4340P-2EC manual p.26/p.28 DM Debug Tool screenshot (identical image md5 76d846db90 in all 7 English 43xx manuals, so motor unit is unidentified) (retrieved 2026-11-11)
+    confidence: measured-from-photo
+  rotor_inertia:
+    value: 1.7493e-05
+    unit: kg·m²
+    source: https://github.com/dmBots/DM-J4340P-2EC manual p.26/p.28 DM Debug Tool screenshot (identical image md5 76d846db90 in all 7 English 43xx manuals, so motor unit is unidentified) (retrieved 2026-11-11)
+    confidence: measured-from-photo
+    note: x40^2 = 0.0280, x10^2 = 0.00175 kg·m² output side
+  viscous_friction_coeff_motor_side:
+    value: 0.000138623
+    unit: N·m·s/rad (assumed)
+    source: https://github.com/dmBots/DM-J4340P-2EC manual p.26/p.28 DM Debug Tool screenshot (identical image md5 76d846db90 in all 7 English 43xx manuals, so motor unit is unidentified) (retrieved 2026-11-11)
+    confidence: measured-from-photo
+    note: '''Fri Coeff''; Damiao: ''for reference only''. x40^2 = 0.222, x10^2 = 0.0139 N·m·s/rad output side'
+mit_can_mapping_i2rt:
+  DM4340:
+    V_range:
+      value: 10
+      unit: rad/s (±)
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+    T_range:
+      value: 28
+      unit: N·m (±)
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+    P_range:
+      value: 12.5
+      unit: rad (±)
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+    gear_ratio_register:
+      value: 40
+      unit: '-'
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+  DM4310:
+    V_range:
+      value: 30
+      unit: rad/s (±)
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+    T_range:
+      value: 10
+      unit: N·m (±)
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+    P_range:
+      value: 12.5
+      unit: rad (±)
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+    gear_ratio_register:
+      value: 10
+      unit: '-'
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: official
+  kp_range:
+    value:
+    - 0
+    - 500
+    unit: N·m/rad
+    source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+    confidence: official
+    note: 12-bit -> 0.122 resolution
+  kd_range:
+    value:
+    - 0
+    - 5
+    unit: N·m·s/rad
+    source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+    confidence: official
+    note: 12-bit -> 0.00122 resolution; kd > 5 is NOT reproducible on hardware
+  position_feedback_quantization:
+    value: 0.000381
+    unit: rad
+    source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+    confidence: derived-from-official
+    note: 25 rad / 65535
+  registers_to_read_on_real_motor:
+    value: Inertia(12), Damp(11), Flux(19), KT_Value(1), Gr(20), hw_ver(13)
+    unit: '-'
+    source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_config_tool/dm_motor_registers.py (retrieved 2026-11-11)
+    confidence: official
+    note: read with i2rt dm_motor_registers.py to pin the exact revision and rotor inertia
+existing_sim_params:
+  i2rt_yam_v1_xml:
+    armature:
+      value: null
+      unit: kg·m²
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robot_models/arm/yam/v1/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: not set (MuJoCo default 0)
+    damping:
+      value: null
+      unit: N·m·s/rad
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robot_models/arm/yam/v1/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: not set
+    frictionloss:
+      value: null
+      unit: N·m
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robot_models/arm/yam/v1/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: not set
+    actuatorfrcrange_all_joints:
+      value:
+      - -10
+      - 10
+      unit: N·m
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robot_models/arm/yam/v1/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: all six joints, no actuators defined in file
+    joint_ranges:
+      value:
+        joint1:
+        - -2.61799
+        - 3.14159
+        joint2:
+        - 0
+        - 3.66519
+        joint3:
+        - 0
+        - 3.14159
+        joint4:
+        - -1.69297
+        - 1.5708
+        joint5:
+        - -1.5708
+        - 1.5708
+        joint6:
+        - -2.0944
+        - 2.0944
+      unit: rad
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robot_models/arm/yam/v1/yam.xml (retrieved 2026-11-11)
+      confidence: official
+    gripper_linear_4310_finger_range:
+      value:
+      - 0
+      - 0.0475
+      unit: m
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robot_models/arm/yam/v1/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: i2rt/robot_models/gripper/linear_4310/linear_4310.xml; joint8 = joint7 via equality polycoef 0 1
+    gripper_crank_4310_finger_range:
+      value:
+      - 0
+      - 0.039574
+      unit: m
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robot_models/arm/yam/v1/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: crank_4310.xml
+  i2rt_yam_v1_config:
+    kp:
+      value:
+      - 80
+      - 80
+      - 80
+      - 10
+      - 10
+      - 10
+      unit: N·m/rad
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+      confidence: official
+    kd:
+      value:
+      - 5
+      - 5
+      - 5
+      - 1.5
+      - 1.5
+      - 1.5
+      unit: N·m·s/rad
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+      confidence: official
+    gravity_comp_factor:
+      value:
+      - 1.0
+      - 1.1
+      - 1.1
+      - 1.2
+      - 1.0
+      - 1.0
+      unit: '-'
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+      confidence: official
+    grav_comp_kd:
+      value:
+      - 0.1
+      - 0.1
+      - 0.1
+      - 0.3
+      - 0.05
+      - 0.05
+      unit: N·m·s/rad
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+      confidence: official
+    coulomb_friction:
+      value:
+      - 0.3
+      - 0.3
+      - 0.3
+      - 0.06
+      - 0.06
+      - 0.06
+      unit: N·m
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+      confidence: official
+      note: applied as coulomb*sign(qdot) feedforward when use_coulomb_friction=True
+    gripper_linear_4310_kp_kd:
+      value:
+      - 20
+      - 0.5
+      unit: N·m/rad, N·m·s/rad
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/linear_4310.yml + i2rt/robots/utils.py linear_gripper_force_torque_map (retrieved 2026-11-11)
+      confidence: official
+    gripper_linear_4310_strokes:
+      value:
+        motor_stroke_rad: 6.57
+        gripper_stroke_m: 0.096
+      unit: rad, m
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/linear_4310.yml + i2rt/robots/utils.py linear_gripper_force_torque_map (retrieved 2026-11-11)
+      confidence: official
+      note: 'i2rt convention: torque = force * gripper_stroke / motor_stroke (squeeze force)'
+  menagerie_yam_xml:
+    armature_dm4340:
+      value: 0.032
+      unit: kg·m²
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: 'README: ''armature based on reflected inertia values provided by the manufacturer'''
+    armature_dm4310:
+      value: 0.0018
+      unit: kg·m²
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam.xml (retrieved 2026-11-11)
+      confidence: official
+    frictionloss_all:
+      value: 0.1
+      unit: N·m
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: 'README: ''not identified'''
+    damping:
+      value: 0
+      unit: N·m·s/rad
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: not set
+    dm4340_position_kp_kv_forcerange:
+      value:
+        kp: 40
+        kv: 2.5
+        forcerange:
+        - -28
+        - 28
+      unit: N·m/rad, N·m·s/rad, N·m
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam.xml (retrieved 2026-11-11)
+      confidence: official
+    dm4310_position_kp_kv_forcerange:
+      value:
+        kp: 10
+        kv: 1
+        forcerange:
+        - -10
+        - 10
+      unit: N·m/rad, N·m·s/rad, N·m
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: joint4 override kp=20 kv=0.5
+    finger:
+      value:
+        armature: 0.1
+        frictionloss: 0.1
+        kp: 100
+        kv: 10
+        ctrlrange:
+        - 0
+        - 0.041
+      unit: kg, N, N/m, N·s/m, m
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam.xml (retrieved 2026-11-11)
+      confidence: official
+      note: slide joints coupled by equality
+  menagerie_yam_linear_4310_xml:
+    dm4340_position_kp_kv_forcerange:
+      value:
+        kp: 80
+        kv: 5
+        forcerange:
+        - -28
+        - 28
+      unit: SI
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam_linear_4310.xml (retrieved 2026-11-11)
+      confidence: official
+    dm4310_position_kp_kv_forcerange:
+      value:
+        kp: 10
+        kv: 1.5
+        forcerange:
+        - -10
+        - 10
+      unit: SI
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam_linear_4310.xml (retrieved 2026-11-11)
+      confidence: official
+      note: joint4 override kp=40 kv=1.5
+    armature:
+      value:
+        dm4340: 0.032
+        dm4310: 0.0018
+      unit: kg·m²
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam_linear_4310.xml (retrieved 2026-11-11)
+      confidence: official
+    frictionloss_all:
+      value: 0.1
+      unit: N·m
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam_linear_4310.xml (retrieved 2026-11-11)
+      confidence: official
+    finger:
+      value:
+        armature: 0.1
+        frictionloss: 0.1
+        kp: 2000
+        kv: 150
+        forcerange:
+        - -100
+        - 100
+        ctrlrange:
+        - -0.005
+        - 0.0475
+      unit: kg, N, N/m, N·s/m, N, m
+      source: https://github.com/google-deepmind/mujoco_menagerie/blob/370c43965323c0944b433b202aac5058b5f907a9/i2rt_yam/yam_linear_4310.xml (retrieved 2026-11-11)
+      confidence: official
+      note: 'README: matches hardware 50 N per-pad grip force limit'
+  mjlab_i2rt_yam:
+    armature:
+      value:
+        dm4340: 0.032
+        dm4310: 0.0018
+      unit: kg·m²
+      source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+      confidence: official
+    effort_limit:
+      value:
+        dm4340: 28
+        dm4310: 10
+      unit: N·m
+      source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+      confidence: official
+    velocity_limit:
+      value:
+        dm4340: 10
+        dm4310: 30
+      unit: rad/s
+      source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+      confidence: official
+    effective_inertias:
+      value:
+        joint1: 0.123153
+        joint2: 0.277411
+        joint3: 0.232763
+        joint4: 0.030154
+        joint5: 0.009126
+        joint6: 0.002868
+        left_finger: 2.781624
+      unit: kg·m² (kg for finger)
+      source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+      confidence: official
+    gain_rule:
+      value: kp = I_eff*(2*pi*2Hz)^2, kd = 2*2.0*I_eff*(2*pi*2Hz); gripper 1 Hz, effort x0.1
+      unit: '-'
+      source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+      confidence: official
+  openarm_reference_same_motors:
+    dm4340_joints_J3_J4_friction:
+      value:
+        Fc:
+        - 0.4
+        - 0.166
+        Fv:
+        - 0.604
+        - 0.813
+        Fo:
+        - 0.008
+        - -0.058
+        k:
+        - 29.065
+        - 130.038
+      unit: N·m, N·m·s/rad, N·m, s/rad
+      source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+      confidence: official
+      note: identified on OpenArm joints (includes OpenArm link bearings), tau = Fo + Fv*w + Fc*tanh(k*w)
+    dm4310_joints_J5_J7_friction:
+      value:
+        Fc:
+        - 0.05
+        - 0.093
+        - 0.172
+        Fv:
+        - 0.029
+        - 0.072
+        - 0.084
+        Fo:
+        - 0.005
+        - 0.009
+        - -0.059
+      unit: N·m, N·m·s/rad, N·m
+      source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+      confidence: official
+    mujoco_v2:
+      value:
+        DM4340:
+          armature: 0.03
+          damping: 0.9
+          frictionloss: 0.1
+        DM4310:
+          armature: 0.002
+          damping: 0.9
+          frictionloss: 0.04
+      unit: SI
+      source: https://github.com/enactic/openarm_mujoco/blob/1daab06716b779376dbe7f01fb0548f8b539bb35/v2/openarm_bimanual.xml (retrieved 2026-11-11)
+      confidence: official
+      note: 'comment: motor-readout damping refs DM4340 ~0.33, DM4310 ~0.03 N·m·s/rad'
+isaac_sim_drive_convention:
+  usd_angular_stiffness_unit:
+    value: N·m/deg
+    unit: '-'
+    source: 'https://openusd.org/release/api/class_usd_physics_drive_a_p_i.html (stiffness: mass*DIST^2/degrees/s^2; damping: mass*DIST^2/s/degrees; targetPosition: degrees) (retrieved 2026-11-11)'
+    confidence: official
+  usd_angular_damping_unit:
+    value: N·m·s/deg
+    unit: '-'
+    source: 'https://openusd.org/release/api/class_usd_physics_drive_a_p_i.html (stiffness: mass*DIST^2/degrees/s^2; damping: mass*DIST^2/s/degrees; targetPosition: degrees) (retrieved 2026-11-11)'
+    confidence: official
+  conversion:
+    value: stiffness_usd = kp_SI * pi/180 ; damping_usd = kd_SI * pi/180 ; maxForce unchanged (N·m) ; physxJoint:maxJointVelocity_usd = v_SI * 180/pi (deg/s)
+    unit: '-'
+    source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+      (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+    confidence: official
+    note: Isaac Lab ActuatorCfg stiffness/damping/effort/velocity/armature/friction are SI (per rad) and written via the PhysX tensor API; only raw USD authoring needs the per-degree values
+  armature_unit:
+    value: kg·m² (angular), no degree conversion
+    unit: '-'
+    source: https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/actuators/actuator_base_cfg.py (friction / dynamic_friction [N·m], viscous_friction [N·m·s/rad], armature) (retrieved
+      2026-11-11)
+    confidence: derived-from-official
+  friction_units_isaaclab:
+    value: friction (static) and dynamic_friction in N·m; viscous_friction in N·m·s/rad
+    unit: '-'
+    source: https://github.com/isaac-sim/IsaacLab/blob/main/source/isaaclab/isaaclab/actuators/actuator_base_cfg.py (friction / dynamic_friction [N·m], viscous_friction [N·m·s/rad], armature) (retrieved
+      2026-11-11)
+    confidence: official
+recommended_isaac_drives:
+  anvil_teleop:
+    joint1:
+      kp:
+        value: 40
+        unit: N·m/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+        note: 1:1 copy of Anvil MIT teleop_kp/kd (output-side rad). Use targetVelocity = 0 unless the teleop sends v_des; add gravity-comp feedforward like the real stack.
+      kd:
+        value: 3
+        unit: N·m·s/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+      usd_stiffness:
+        value: 0.698132
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0523599
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 28
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 5.864
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table;
+          same table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 336.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.032
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.3
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.25
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.3
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint2:
+      kp:
+        value: 65
+        unit: N·m/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+        note: 1:1 copy of Anvil MIT teleop_kp/kd (output-side rad). Use targetVelocity = 0 unless the teleop sends v_des; add gravity-comp feedforward like the real stack.
+      kd:
+        value: 4.5
+        unit: N·m·s/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+      usd_stiffness:
+        value: 1.134464
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0785398
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 28
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 5.864
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table;
+          same table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 336.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.032
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.3
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.25
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.3
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint3:
+      kp:
+        value: 65
+        unit: N·m/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+        note: 1:1 copy of Anvil MIT teleop_kp/kd (output-side rad). Use targetVelocity = 0 unless the teleop sends v_des; add gravity-comp feedforward like the real stack.
+      kd:
+        value: 4.5
+        unit: N·m·s/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+      usd_stiffness:
+        value: 1.134464
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0785398
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 28
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 5.864
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table;
+          same table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 336.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.032
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.3
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.25
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.3
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint4:
+      kp:
+        value: 25
+        unit: N·m/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+        note: 1:1 copy of Anvil MIT teleop_kp/kd (output-side rad). Use targetVelocity = 0 unless the teleop sends v_des; add gravity-comp feedforward like the real stack.
+      kd:
+        value: 0.7
+        unit: N·m·s/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+      usd_stiffness:
+        value: 0.436332
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0122173
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 10
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 20.944
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+          (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 1200.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.0018
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.06
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.05
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.03
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint5:
+      kp:
+        value: 12
+        unit: N·m/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+        note: 1:1 copy of Anvil MIT teleop_kp/kd (output-side rad). Use targetVelocity = 0 unless the teleop sends v_des; add gravity-comp feedforward like the real stack.
+      kd:
+        value: 0.2
+        unit: N·m·s/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+      usd_stiffness:
+        value: 0.20944
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0034907
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 10
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 20.944
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+          (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 1200.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.0018
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.06
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.05
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.03
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint6:
+      kp:
+        value: 12
+        unit: N·m/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+        note: 1:1 copy of Anvil MIT teleop_kp/kd (output-side rad). Use targetVelocity = 0 unless the teleop sends v_des; add gravity-comp feedforward like the real stack.
+      kd:
+        value: 0.2
+        unit: N·m·s/rad
+        source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+        confidence: official
+      usd_stiffness:
+        value: 0.20944
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0034907
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 10
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 20.944
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+          (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 1200.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.0018
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.06
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.05
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.03
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+  sim_hold:
+    joint1:
+      kp:
+        value: 120
+        unit: N·m/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+        note: 'kp chosen ~2-3x teleop; kd = 2*0.7*sqrt(kp*I_eff) with mjlab effective inertias. J1-J3 kd > 5 cannot be sent over MIT (KD_MAX=5): sim-only.'
+      kd:
+        value: 5.4
+        unit: N·m·s/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+      usd_stiffness:
+        value: 2.094395
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0942478
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 28
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 5.864
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table;
+          same table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 336.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.032
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.3
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.25
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.3
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint2:
+      kp:
+        value: 180
+        unit: N·m/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+        note: 'kp chosen ~2-3x teleop; kd = 2*0.7*sqrt(kp*I_eff) with mjlab effective inertias. J1-J3 kd > 5 cannot be sent over MIT (KD_MAX=5): sim-only.'
+      kd:
+        value: 9.9
+        unit: N·m·s/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+      usd_stiffness:
+        value: 3.141593
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.1727876
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 28
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 5.864
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table;
+          same table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 336.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.032
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.3
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.25
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.3
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint3:
+      kp:
+        value: 180
+        unit: N·m/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+        note: 'kp chosen ~2-3x teleop; kd = 2*0.7*sqrt(kp*I_eff) with mjlab effective inertias. J1-J3 kd > 5 cannot be sent over MIT (KD_MAX=5): sim-only.'
+      kd:
+        value: 9.1
+        unit: N·m·s/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+      usd_stiffness:
+        value: 3.141593
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.158825
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 28
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 5.864
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4340P-2EC/blob/98a29a9df67c83512795f8bb9ca2bdd2423f66dd/manual/DM-J4340P-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7 spec table;
+          same table on https://www.damiaokeji.com/index.php?c=show&id=134 (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 336.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.032
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.3
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.25
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.3
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint4:
+      kp:
+        value: 50
+        unit: N·m/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+        note: 'kp chosen ~2-3x teleop; kd = 2*0.7*sqrt(kp*I_eff) with mjlab effective inertias. J1-J3 kd > 5 cannot be sent over MIT (KD_MAX=5): sim-only.'
+      kd:
+        value: 1.7
+        unit: N·m·s/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+      usd_stiffness:
+        value: 0.872665
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0296706
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 10
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 20.944
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+          (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 1200.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.0018
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.06
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.05
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.03
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint5:
+      kp:
+        value: 25
+        unit: N·m/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+        note: 'kp chosen ~2-3x teleop; kd = 2*0.7*sqrt(kp*I_eff) with mjlab effective inertias. J1-J3 kd > 5 cannot be sent over MIT (KD_MAX=5): sim-only.'
+      kd:
+        value: 0.67
+        unit: N·m·s/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+      usd_stiffness:
+        value: 0.436332
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0116937
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 10
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 20.944
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+          (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 1200.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.0018
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.06
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.05
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.03
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+    joint6:
+      kp:
+        value: 25
+        unit: N·m/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+        note: 'kp chosen ~2-3x teleop; kd = 2*0.7*sqrt(kp*I_eff) with mjlab effective inertias. J1-J3 kd > 5 cannot be sent over MIT (KD_MAX=5): sim-only.'
+      kd:
+        value: 0.38
+        unit: N·m·s/rad
+        source: https://github.com/mujocolab/mjlab/blob/a6a76e59bf021fa79c5bb3e13e0279456bf5cfa7/src/mjlab/asset_zoo/robots/i2rt_yam/yam_constants.py (retrieved 2026-11-11)
+        confidence: inferred
+      usd_stiffness:
+        value: 0.436332
+        unit: N·m/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      usd_damping:
+        value: 0.0066323
+        unit: N·m·s/deg
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      max_effort:
+        value: 10
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 'min(datasheet peak, MIT TMAX): 4340 V1.1 40->28, V1.0 27; 4310 V1.2 12.5->10, V1.1 7 (use 27 / 7 if your motors are V1.0 / V1.1)'
+      max_velocity:
+        value: 20.944
+        unit: rad/s
+        source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+          (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: 24 V no-load speed (56 / 200 rpm)
+      usd_max_joint_velocity:
+        value: 1200.0
+        unit: deg/s
+        source: https://github.com/isaac-sim/IsaacLab/blob/8029e32fcd4962c47f3feb1576d52e55b0f4d9c4/source/isaaclab/isaaclab/sim/schemas/schemas.py L1497-1510 (stiffness*pi/180, damping*pi/180) and L1693-1695
+          (max_joint_velocity*180/pi) (retrieved 2026-11-11)
+        confidence: derived-from-official
+      armature:
+        value: 0.0018
+        unit: kg·m²
+        source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+        confidence: derived-from-official
+        note: rotor inertia x GR^2; matches Menagerie/mjlab
+      static_friction:
+        value: 0.06
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: = i2rt coulomb_friction feedforward for YAM; OpenArm-identified Fc for same motors 0.17-0.40 / 0.05-0.17
+      dynamic_friction:
+        value: 0.05
+        unit: N·m
+        source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/robots/config/yam_v1.yml (retrieved 2026-11-11)
+        confidence: inferred
+        note: ~0.85 x static (no source; typical)
+      viscous_friction:
+        value: 0.03
+        unit: N·m·s/rad
+        source: https://github.com/enactic/openarm_teleop/blob/eb2d49338bf70ace95282ea724903849397b7811/config/follower.yaml (OpenArm J3-J4 = DM4340, J5-J7 = DM4310 per openarm_mujoco v1) (retrieved 2026-11-11)
+        confidence: inferred
+        note: between Damiao readout x GR^2 (0.22 / 0.014) and OpenArm-identified Fv (0.6-0.8 / 0.03-0.08)
+gripper:
+  anvil_facts:
+    motor:
+      value: DM-J4310-2EC
+      unit: '-'
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+    stroke_total:
+      value: 0.11
+      unit: m
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+    motor_travel:
+      value: 2.858
+      unit: rad
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+      note: 0 rad closed -> -2.858 rad fully open
+    rated_grip_force_claim:
+      value: 150
+      unit: N
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+    max_grip_force_claim:
+      value: 350
+      unit: N
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+    teleop_kp_kd:
+      value:
+      - 0.1
+      - 0.04
+      unit: N·m/rad, N·m·s/rad
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+    homing_kp_kd:
+      value:
+      - 5
+      - 0.1
+      unit: N·m/rad, N·m·s/rad
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+    feedforward_torque_default:
+      value: 0.8
+      unit: N·m
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+    feedforward_torque_safe_max:
+      value: 3.0
+      unit: N·m
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: official
+  opening_rate:
+    value: 0.038488
+    unit: m/rad
+    source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+    confidence: derived-from-official
+    note: total opening per motor rad
+  effective_pinion_radius_per_finger:
+    value: 0.019244
+    unit: m
+    source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+    confidence: derived-from-official
+    note: 0.055 m / 2.858 rad (pinion pitch radius if rack-and-pinion with two opposed racks)
+  squeeze_force_formula:
+    value: F_squeeze = eta * tau / (2 r) = eta * tau / 0.03849
+    unit: N
+    source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+    confidence: derived-from-official
+    note: virtual work; same convention as i2rt linear_gripper_force_torque_map; eta = rack/guide efficiency (unknown, eta=1 below)
+  squeeze_force_ideal:
+    ff_0.8Nm:
+      value: 20.8
+      unit: N
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: derived-from-official
+    safe_3Nm:
+      value: 77.9
+      unit: N
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: derived-from-official
+    V1.2_rated_3.5Nm:
+      value: 90.9
+      unit: N
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    V1.2_peak_12.5Nm:
+      value: 324.8
+      unit: N
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    MIT_TMAX_10Nm:
+      value: 259.8
+      unit: N
+      source: https://github.com/i2rt-robotics/i2rt/blob/c8c29ce470410135ba71029f28cdcbac1c787f14/i2rt/motor_drivers/utils.py MotorType.get_motor_constants / _GEAR_RATIO (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: hard cap with factory/i2rt TMAX=10
+    V1.1_rated_3Nm:
+      value: 77.9
+      unit: N
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+    V1.1_peak_7Nm:
+      value: 181.9
+      unit: N
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.1%20Geared%20Motor%20User%20Manual%20V1.3%202026-09-14.pdf p.7; https://www.damiaokeji.com/index.php?c=show&id=84
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+  torque_needed_for_claims:
+    value:
+      150N: 5.77
+      350N: 13.47
+    unit: N·m
+    source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+    confidence: derived-from-official
+    note: exceeds 3.5 N·m rated; 13.47 exceeds 12.5 N·m peak and 10 N·m TMAX
+  claim_reconciliation:
+    value: 'tau/r (sum of both rack forces) with V1.1 torques: 3/0.019244 = 156 N, 7/0.019244 = 364 N ≈ 150/350 N'
+    unit: '-'
+    source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+    confidence: inferred
+    note: Anvil's figures most likely quote total rack force (or per-finger force if a single finger were driven) at V1.1 rated/peak torque, i.e. ~2x the real squeeze force on an object
+  isaac_finger_drive_driven_finger_with_mimic:
+    armature:
+      value: 4.86
+      unit: kg
+      source: https://wiki.seeedstudio.com/damiao_series/ 'Specification' table (reseller reproduction of Damiao datasheet; covers J4310-2EC V1.1, J4340-2EC, J4340P-2EC V1.0 only) (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: 0.0018 / r^2 (mjlab reflect_rotary_to_linear convention); Menagerie uses 0.1 kg
+    max_force_generalized:
+      value:
+        rated_3.5Nm: 181.9
+        TMAX_10Nm: 519.6
+        peak_12.5Nm: 649.5
+      unit: N
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: tau/r on the driven-finger coordinate; object squeeze = half of this
+    max_velocity:
+      value: 0.403
+      unit: m/s
+      source: https://github.com/dmBots/DM-J4310-2EC/blob/2da08d236aa06743f85cde409811c005fbae0d5c/manual/DM-J4310-2EC%20V1.2%20Geared%20Motor%20User%20Manual%20V1.4%202026-09-14.pdf p.7; spec image https://www.damiaokeji.com/uploadfile/ueditor/image/202609/1789380777907481.png
+        (retrieved 2026-11-11)
+      confidence: derived-from-official
+      note: 200 rpm x r
+    teleop_kp_kd_linear:
+      value:
+      - 270.0
+      - 108.0
+      unit: N/m, N·s/m
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: derived-from-official
+      note: kp/r^2, kd/r^2
+    homing_kp_kd_linear:
+      value:
+      - 13501
+      - 270.0
+      unit: N/m, N·s/m
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: derived-from-official
+    feedforward_0.8Nm_generalized_force:
+      value: 41.6
+      unit: N
+      source: Anvil Robotics OpenYAM code/docs (facts supplied as verified in the task brief, 2026-11-11)
+      confidence: derived-from-official
+      note: apply as constant closing effort; = 20.8 N squeeze

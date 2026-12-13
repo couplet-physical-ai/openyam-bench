@@ -1,0 +1,523 @@
+{
+ "isaac_version": "6.2.0.rc.14.6",
+ "checks": {
+  "articulation_hold_anvil_teleop": {
+   "variant": "anvil_teleop",
+   "gravity_feedforward": true,
+   "articulation_root": "/World/openyam_arm/Geometry/link0",
+   "dof_count": 8,
+   "dof_names": [
+    "joint1",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6",
+    "finger_joint1",
+    "finger_joint2"
+   ],
+   "count": 1,
+   "body_names": [
+    "link0",
+    "link1",
+    "link2",
+    "link3",
+    "link4",
+    "link5",
+    "link6",
+    "hand",
+    "right_finger",
+    "left_finger"
+   ],
+   "total_mass_kg": 5.983920097351074,
+   "hold_target": [
+    0.0,
+    0.550000011920929,
+    0.5730000138282776,
+    0.20000000298023224,
+    0.0,
+    0.0
+   ],
+   "hold_q_after_3s": [
+    1.0470328959399922e-07,
+    0.5541978478431702,
+    0.5730800032615662,
+    0.19998709857463837,
+    1.0541167050348577e-08,
+    -3.171027607162813e-10
+   ],
+   "hold_max_err_rad": 0.004197835922241211,
+   "hold_finger": [
+    0.04399999976158142,
+    0.04399999976158142
+   ],
+   "link0_world_pos": [
+    0.30000039935112,
+    -0.20000003278255463,
+    0.7599999904632568
+   ],
+   "root_follows_prim": true,
+   "nan": false
+  },
+  "articulation_hold_anvil_teleop_nograv": {
+   "variant": "anvil_teleop_nograv",
+   "gravity_feedforward": false,
+   "articulation_root": "/World/openyam_arm/Geometry/link0",
+   "dof_count": 8,
+   "dof_names": [
+    "joint1",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6",
+    "finger_joint1",
+    "finger_joint2"
+   ],
+   "count": 1,
+   "body_names": [
+    "link0",
+    "link1",
+    "link2",
+    "link3",
+    "link4",
+    "link5",
+    "link6",
+    "hand",
+    "right_finger",
+    "left_finger"
+   ],
+   "total_mass_kg": 5.983920097351074,
+   "hold_target": [
+    0.0,
+    0.550000011920929,
+    0.5730000138282776,
+    0.20000000298023224,
+    0.0,
+    0.0
+   ],
+   "hold_q_after_3s": [
+    1.0886562918505094e-12,
+    0.550000011920929,
+    0.5730000138282776,
+    0.20000000298023224,
+    -1.214633455664041e-13,
+    -2.3597429467668877e-15
+   ],
+   "hold_max_err_rad": 1.0886562918505094e-12,
+   "hold_finger": [
+    0.04399999976158142,
+    0.04399999976158142
+   ],
+   "link0_world_pos": [
+    0.30000001192092896,
+    -0.20000000298023224,
+    0.7599999904632568
+   ],
+   "root_follows_prim": true,
+   "nan": false
+  },
+  "articulation_hold_sim_hold": {
+   "variant": "sim_hold",
+   "gravity_feedforward": false,
+   "articulation_root": "/World/openyam_arm/Geometry/link0",
+   "dof_count": 8,
+   "dof_names": [
+    "joint1",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6",
+    "finger_joint1",
+    "finger_joint2"
+   ],
+   "count": 1,
+   "body_names": [
+    "link0",
+    "link1",
+    "link2",
+    "link3",
+    "link4",
+    "link5",
+    "link6",
+    "hand",
+    "right_finger",
+    "left_finger"
+   ],
+   "total_mass_kg": 5.983920097351074,
+   "hold_target": [
+    0.0,
+    0.550000011920929,
+    0.5730000138282776,
+    0.20000000298023224,
+    0.0,
+    0.0
+   ],
+   "hold_q_after_3s": [
+    4.4777979724131e-07,
+    0.5489916801452637,
+    0.5532680749893188,
+    0.1813657581806183,
+    -3.3405527233298926e-07,
+    5.6603628451057375e-09
+   ],
+   "hold_max_err_rad": 0.01973193883895874,
+   "hold_finger": [
+    0.04399999976158142,
+    0.04399999976158142
+   ],
+   "link0_world_pos": [
+    0.29999953508377075,
+    -0.20000003278255463,
+    0.7599987983703613
+   ],
+   "root_follows_prim": true,
+   "nan": false
+  },
+  "sweep_sim_hold": {
+   "steps": {
+    "joint1": [
+     {
+      "target": 0.4000000059604645,
+      "reached": 0.39928382635116577,
+      "err": 0.0007161796092987061
+     },
+     {
+      "target": -0.4000000059604645,
+      "reached": -0.3992617726325989,
+      "err": 0.0007382333278656006
+     },
+     {
+      "target": 0.0,
+      "reached": -0.0007217937964014709,
+      "err": 0.0007217937964014709
+     }
+    ],
+    "joint2": [
+     {
+      "target": 0.9500000476837158,
+      "reached": 0.9552710652351379,
+      "err": 0.005271017551422119
+     },
+     {
+      "target": 0.15000000596046448,
+      "reached": 0.14295224845409393,
+      "err": 0.007047757506370544
+     },
+     {
+      "target": 0.550000011920929,
+      "reached": 0.5489909648895264,
+      "err": 0.0010090470314025879
+     }
+    ],
+    "joint3": [
+     {
+      "target": 0.9730000495910645,
+      "reached": 0.957050085067749,
+      "err": 0.01594996452331543
+     },
+     {
+      "target": 0.1730000078678131,
+      "reached": 0.15261080861091614,
+      "err": 0.020389199256896973
+     },
+     {
+      "target": 0.5730000138282776,
+      "reached": 0.5532640218734741,
+      "err": 0.019735991954803467
+     }
+    ],
+    "joint4": [
+     {
+      "target": 0.6000000238418579,
+      "reached": 0.585365891456604,
+      "err": 0.014634132385253906
+     },
+     {
+      "target": -0.20000000298023224,
+      "reached": -0.21940450370311737,
+      "err": 0.019404500722885132
+     },
+     {
+      "target": 0.20000000298023224,
+      "reached": 0.18136952817440033,
+      "err": 0.01863047480583191
+     }
+    ],
+    "joint5": [
+     {
+      "target": 0.4000000059604645,
+      "reached": 0.4000871479511261,
+      "err": 8.71419906616211e-05
+     },
+     {
+      "target": -0.4000000059604645,
+      "reached": -0.4000607132911682,
+      "err": 6.070733070373535e-05
+     },
+     {
+      "target": 0.0,
+      "reached": -0.0008789188577793539,
+      "err": 0.0008789188577793539
+     }
+    ],
+    "joint6": [
+     {
+      "target": 0.4000000059604645,
+      "reached": 0.40064093470573425,
+      "err": 0.0006409287452697754
+     },
+     {
+      "target": -0.4000000059604645,
+      "reached": -0.40034106373786926,
+      "err": 0.00034105777740478516
+     },
+     {
+      "target": 0.0,
+      "reached": -0.0011844867840409279,
+      "err": 0.0011844867840409279
+     }
+    ]
+   },
+   "max_err_rad": 0.020389199256896973,
+   "nan": false
+  },
+  "grasp_cylinder_30mm_sim_hold": {
+   "variant": "sim_hold",
+   "gravity_feedforward": false,
+   "gripper_feedforward_N": 0.0,
+   "ik": {
+    "pre": [
+     -1.377035412808425e-05,
+     1.682806545275911,
+     1.5604582187384555,
+     -1.4484548219908344,
+     -7.049804073400168e-06,
+     -7.460185564411859e-06
+    ],
+    "grip": [
+     -1.2789696071990875e-05,
+     1.6991490298238388,
+     1.2398497923340503,
+     -1.1115047345888405,
+     -7.006740924797583e-06,
+     -6.484723704680562e-06
+    ],
+    "lift": [
+     -1.4138103562544302e-05,
+     1.7147756920025863,
+     1.7588159423338423,
+     -1.6148436481558706,
+     -6.965667816327681e-06,
+     -7.838763618650546e-06
+    ],
+    "err_m": [
+     2.063095527134039e-07,
+     9.910907962564569e-08,
+     1.1912431437492495e-07
+    ]
+   },
+   "cylinder_rest_z": 0.8000001311302185,
+   "finger_after_close": [
+    0.014604276046156883,
+    0.014605130068957806
+   ],
+   "expected_contact_q": 0.015,
+   "finger_after_lift": [
+    0.014604205265641212,
+    0.014605057425796986
+   ],
+   "cylinder_after_lift": [
+    0.6040312051773071,
+    -0.1998472362756729,
+    0.9247410297393799
+   ],
+   "cylinder_dz": 0.12474089860916138,
+   "commanded_dz": 0.125,
+   "hand_after_lift": [
+    0.6011036038398743,
+    -0.19992344081401825,
+    1.0312726497650146
+   ],
+   "held": true
+  },
+  "grasp_cylinder_30mm_anvil_teleop": {
+   "variant": "anvil_teleop",
+   "gravity_feedforward": true,
+   "gripper_feedforward_N": 45.72761204693939,
+   "ik": {
+    "pre": [
+     -1.377035412808425e-05,
+     1.682806545275911,
+     1.5604582187384555,
+     -1.4484548219908344,
+     -7.049804073400168e-06,
+     -7.460185564411859e-06
+    ],
+    "grip": [
+     -1.2789696071990875e-05,
+     1.6991490298238388,
+     1.2398497923340503,
+     -1.1115047345888405,
+     -7.006740924797583e-06,
+     -6.484723704680562e-06
+    ],
+    "lift": [
+     -1.4138103562544302e-05,
+     1.7147756920025863,
+     1.7588159423338423,
+     -1.6148436481558706,
+     -6.965667816327681e-06,
+     -7.838763618650546e-06
+    ],
+    "err_m": [
+     2.063095527134039e-07,
+     9.910907962564569e-08,
+     1.1912431437492495e-07
+    ]
+   },
+   "cylinder_rest_z": 0.8000001311302185,
+   "finger_after_close": [
+    0.014176702126860619,
+    0.014176801778376102
+   ],
+   "expected_contact_q": 0.015,
+   "finger_after_lift": [
+    0.014166160486638546,
+    0.014166264794766903
+   ],
+   "cylinder_after_lift": [
+    0.5992201566696167,
+    -0.20020362734794617,
+    0.9223639369010925
+   ],
+   "cylinder_dz": 0.12236380577087402,
+   "commanded_dz": 0.125,
+   "hand_after_lift": [
+    0.5999537706375122,
+    -0.20008563995361328,
+    1.0386159420013428
+   ],
+   "held": true
+  },
+  "grasp_cylinder_30mm_anvil_teleop_nograv": {
+   "variant": "anvil_teleop_nograv",
+   "gravity_feedforward": false,
+   "gripper_feedforward_N": 45.72761204693939,
+   "ik": {
+    "pre": [
+     -1.377035412808425e-05,
+     1.682806545275911,
+     1.5604582187384555,
+     -1.4484548219908344,
+     -7.049804073400168e-06,
+     -7.460185564411859e-06
+    ],
+    "grip": [
+     -1.2789696071990875e-05,
+     1.6991490298238388,
+     1.2398497923340503,
+     -1.1115047345888405,
+     -7.006740924797583e-06,
+     -6.484723704680562e-06
+    ],
+    "lift": [
+     -1.4138103562544302e-05,
+     1.7147756920025863,
+     1.7588159423338423,
+     -1.6148436481558706,
+     -6.965667816327681e-06,
+     -7.838763618650546e-06
+    ],
+    "err_m": [
+     2.063095527134039e-07,
+     9.910907962564569e-08,
+     1.1912431437492495e-07
+    ]
+   },
+   "cylinder_rest_z": 0.8000001311302185,
+   "finger_after_close": [
+    0.014186554588377476,
+    0.014186649583280087
+   ],
+   "expected_contact_q": 0.015,
+   "finger_after_lift": [
+    0.014173684641718864,
+    0.014173784293234348
+   ],
+   "cylinder_after_lift": [
+    0.5992681980133057,
+    -0.20017068088054657,
+    0.9225979447364807
+   ],
+   "cylinder_dz": 0.12259781360626221,
+   "commanded_dz": 0.125,
+   "hand_after_lift": [
+    0.5999938249588013,
+    -0.20008207857608795,
+    1.038184642791748
+   ],
+   "held": true
+  },
+  "bimanual": {
+   "roots": [
+    "/World/Bench/left_arm/Geometry/follower_l_link0",
+    "/World/Bench/right_arm/Geometry/follower_r_link0"
+   ],
+   "bracket": "middle_bracket",
+   "/World/Bench/left_arm/Geometry/follower_l_link0": [
+    "follower_l_joint1",
+    "follower_l_joint2",
+    "follower_l_joint3",
+    "follower_l_joint4",
+    "follower_l_joint5",
+    "follower_l_joint6",
+    "follower_l_finger_joint1",
+    "follower_l_finger_joint2"
+   ],
+   "/World/Bench/right_arm/Geometry/follower_r_link0": [
+    "follower_r_joint1",
+    "follower_r_joint2",
+    "follower_r_joint3",
+    "follower_r_joint4",
+    "follower_r_joint5",
+    "follower_r_joint6",
+    "follower_r_finger_joint1",
+    "follower_r_finger_joint2"
+   ],
+   "/World/Bench/left_arm/Geometry/follower_l_link0:nan": false,
+   "/World/Bench/right_arm/Geometry/follower_r_link0:nan": false
+  },
+  "bimanual_frame_with_handles": {
+   "roots": [
+    "/World/Bench/left_arm/Geometry/follower_l_link0",
+    "/World/Bench/right_arm/Geometry/follower_r_link0"
+   ],
+   "bracket": "frame_with_handles",
+   "/World/Bench/left_arm/Geometry/follower_l_link0": [
+    "follower_l_joint1",
+    "follower_l_joint2",
+    "follower_l_joint3",
+    "follower_l_joint4",
+    "follower_l_joint5",
+    "follower_l_joint6",
+    "follower_l_finger_joint1",
+    "follower_l_finger_joint2"
+   ],
+   "/World/Bench/right_arm/Geometry/follower_r_link0": [
+    "follower_r_joint1",
+    "follower_r_joint2",
+    "follower_r_joint3",
+    "follower_r_joint4",
+    "follower_r_joint5",
+    "follower_r_joint6",
+    "follower_r_finger_joint1",
+    "follower_r_finger_joint2"
+   ],
+   "/World/Bench/left_arm/Geometry/follower_l_link0:nan": false,
+   "/World/Bench/right_arm/Geometry/follower_r_link0:nan": false
+  }
+ },
+ "wall_s": 40.585559368133545
+}

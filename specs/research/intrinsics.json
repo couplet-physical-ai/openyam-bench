@@ -1,0 +1,113 @@
+{
+ "fisheye_186": {
+  "model": "equidistant",
+  "1920x1080": {
+   "f_from_hfov": 738.3,
+   "f_from_vfov": 703.2,
+   "f_from_dfov": 678.6,
+   "f_recommended": 706.7,
+   "cx": 959.5,
+   "cy": 539.5,
+   "image_hfov_deg": 155.7,
+   "image_vfov_deg": 87.6,
+   "spread_pct": 8.5
+  },
+  "1280x720": {
+   "f_from_hfov": 492.2,
+   "f_from_vfov": 468.8,
+   "f_from_dfov": 452.4,
+   "f_recommended": 471.1,
+   "cx": 639.5,
+   "cy": 359.5,
+   "image_hfov_deg": 155.7,
+   "image_vfov_deg": 87.6,
+   "spread_pct": 8.5
+  },
+  "640x480": {
+   "f_from_hfov": 328.1,
+   "f_from_vfov": 312.5,
+   "f_from_dfov": 301.6,
+   "f_recommended": 314.1,
+   "cx": 319.5,
+   "cy": 239.5,
+   "image_hfov_deg": 116.7,
+   "image_vfov_deg": 87.6,
+   "spread_pct": 8.5
+  },
+  "f_mm_on_sensor": 2.827
+ },
+ "pseudo_fisheye_151": {
+  "model": "equidistant",
+  "1920x1080": {
+   "f_from_hfov": 827.1,
+   "f_from_vfov": 793.3,
+   "f_from_dfov": 835.9,
+   "f_recommended": 818.8,
+   "cx": 959.5,
+   "cy": 539.5,
+   "image_hfov_deg": 134.4,
+   "image_vfov_deg": 75.6,
+   "spread_pct": 5.2
+  },
+  "1280x720": {
+   "f_from_hfov": 551.4,
+   "f_from_vfov": 528.9,
+   "f_from_dfov": 557.3,
+   "f_recommended": 545.9,
+   "cx": 639.5,
+   "cy": 359.5,
+   "image_hfov_deg": 134.4,
+   "image_vfov_deg": 75.6,
+   "spread_pct": 5.2
+  },
+  "640x480": {
+   "f_from_hfov": 367.6,
+   "f_from_vfov": 352.6,
+   "f_from_dfov": 371.5,
+   "f_recommended": 363.9,
+   "cx": 319.5,
+   "cy": 239.5,
+   "image_hfov_deg": 100.8,
+   "image_vfov_deg": 75.6,
+   "spread_pct": 5.2
+  },
+  "f_mm_on_sensor": 3.275
+ },
+ "standard_92": {
+  "model": "pinhole",
+  "1920x1080": {
+   "f_from_hfov": 1104.4,
+   "f_from_vfov": 994.6,
+   "f_from_dfov": 1063.7,
+   "f_recommended": 1054.2,
+   "cx": 959.5,
+   "cy": 539.5,
+   "image_hfov_deg": 84.6,
+   "image_vfov_deg": 54.2,
+   "spread_pct": 10.4
+  },
+  "1280x720": {
+   "f_from_hfov": 736.2,
+   "f_from_vfov": 663.0,
+   "f_from_dfov": 709.1,
+   "f_recommended": 702.8,
+   "cx": 639.5,
+   "cy": 359.5,
+   "image_hfov_deg": 84.6,
+   "image_vfov_deg": 54.2,
+   "spread_pct": 10.4
+  },
+  "640x480": {
+   "f_from_hfov": 490.8,
+   "f_from_vfov": 442.0,
+   "f_from_dfov": 472.7,
+   "f_recommended": 468.5,
+   "cx": 319.5,
+   "cy": 239.5,
+   "image_hfov_deg": 68.7,
+   "image_vfov_deg": 54.2,
+   "spread_pct": 10.4
+  },
+  "f_mm_on_sensor": 4.217
+ }
+}

@@ -1,0 +1,35 @@
+# `wave`: 12 s that move every arm joint of both followers through part of its range and open
+# and close both grippers, starting and ending at Anvil's home pose. It proves the joints move in
+# every seam (MuJoCo / Isaac playback, glb animation, usd time samples).
+#
+# Joint values are offsets around home inside Anvil's vendor ranges (specs/openyam.yaml; the model itself is unlimited); retime or
+# re-aim them once the real limits land.
+
+timeline "wave" {
+  duration = 12 s
+  loop     = true
+  label    = "OpenYAM joint check"
+
+  joints "bench/left_arm" {
+    ease = "smooth"
+    key { t = 0 s   follower_l_joint1 = 0 deg    follower_l_joint2 = 25 deg  follower_l_joint3 = 25 deg  follower_l_joint4 = -20 deg  follower_l_joint5 = 0 deg    follower_l_joint6 = 0 deg    follower_l_finger_joint1 = 0.022 m }
+    key { t = 3 s   follower_l_joint1 = 40 deg   follower_l_joint2 = 40 deg  follower_l_joint3 = 70 deg  follower_l_joint4 = 30 deg   follower_l_joint5 = 45 deg   follower_l_joint6 = 60 deg   follower_l_finger_joint1 = 0.05 m }
+    key { t = 6 s   follower_l_joint1 = -30 deg  follower_l_joint2 = 55 deg  follower_l_joint3 = 40 deg  follower_l_joint4 = -45 deg  follower_l_joint5 = -45 deg  follower_l_joint6 = -60 deg  follower_l_finger_joint1 = 0.005 m }
+    key { t = 9 s   follower_l_joint1 = 20 deg   follower_l_joint2 = 45 deg  follower_l_joint3 = 90 deg  follower_l_joint4 = 10 deg   follower_l_joint5 = 30 deg   follower_l_joint6 = 90 deg   follower_l_finger_joint1 = 0.04 m }
+    key { t = 12 s  follower_l_joint1 = 0 deg    follower_l_joint2 = 25 deg  follower_l_joint3 = 25 deg  follower_l_joint4 = -20 deg  follower_l_joint5 = 0 deg    follower_l_joint6 = 0 deg    follower_l_finger_joint1 = 0.022 m }
+  }
+
+  joints "bench/right_arm" {
+    ease = "smooth"
+    key { t = 0 s   follower_r_joint1 = 0 deg    follower_r_joint2 = 25 deg  follower_r_joint3 = 25 deg  follower_r_joint4 = -20 deg  follower_r_joint5 = 0 deg    follower_r_joint6 = 0 deg    follower_r_finger_joint1 = 0.022 m }
+    key { t = 3 s   follower_r_joint1 = -40 deg  follower_r_joint2 = 55 deg  follower_r_joint3 = 40 deg  follower_r_joint4 = -45 deg  follower_r_joint5 = -45 deg  follower_r_joint6 = -60 deg  follower_r_finger_joint1 = 0.005 m }
+    key { t = 6 s   follower_r_joint1 = 30 deg   follower_r_joint2 = 40 deg  follower_r_joint3 = 70 deg  follower_r_joint4 = 30 deg   follower_r_joint5 = 45 deg   follower_r_joint6 = 60 deg   follower_r_finger_joint1 = 0.05 m }
+    key { t = 9 s   follower_r_joint1 = -20 deg  follower_r_joint2 = 45 deg  follower_r_joint3 = 90 deg  follower_r_joint4 = 10 deg   follower_r_joint5 = -30 deg  follower_r_joint6 = -90 deg  follower_r_finger_joint1 = 0.04 m }
+    key { t = 12 s  follower_r_joint1 = 0 deg    follower_r_joint2 = 25 deg  follower_r_joint3 = 25 deg  follower_r_joint4 = -20 deg  follower_r_joint5 = 0 deg    follower_r_joint6 = 0 deg    follower_r_finger_joint1 = 0.022 m }
+  }
+}
+
+shot "wave" { timeline = timeline.wave  t = [0, 12] s  camera = camera.overview }
+
+seam "mujoco" { timestep = 2 ms  timeline = "wave" }
+seam "isaac"  { timeline = "wave" }

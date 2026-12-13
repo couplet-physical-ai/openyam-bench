@@ -1,0 +1,29 @@
+# The bimanual OpenYAM bench on its own: the kit from ../anvil-openyam on a plain floor, with the
+# work table and the pour-demo props in front of it, and a short joint-motion timeline (`wave`)
+# that exercises all 14 arm joints and both grippers.
+#
+#   orb validate .  &&  orb plan .  &&  orb apply . --seam all
+#   orb run mujoco . --video wave.mp4        # or: orb run isaac . --video wave.mp4 (GPU box)
+#
+# Arms + bracket from URDF; bracket, lift base, Devbox dims PROVISIONAL (../anvil-openyam/spec.orb).
+
+include "../anvil-openyam"
+
+site "bench_floor" {
+  floor = [4, 4] m
+  color = "#c9c5bd"
+}
+
+# The lift height (top-plate surface above the floor, 0.542..0.842 m); default = the composed stage (max).
+let lift_height = openyam_spec.lift_base.stage_height
+# The bracket: "middle_bracket" (default, Anvil SDK) or "frame_with_handles" (photo-measured), as USD variantSet.
+let bracket = "middle_bracket"
+
+output "bench" {
+  prefix = ""          # items: bench/left_arm, bench/right_arm, bench/bracket, ..., table, pitcher, cup
+  label  = "OpenYAM bimanual bench"
+  value  = openyam_bench_cell(lift_height = lift_height, bracket = bracket)
+}
+
+camera "overview" { view = overview(outputs.bench, yaw = -35 deg, pitch = 28 deg) }
+camera "front"    { view = overview(outputs.bench, path = "bench", yaw = 0 deg, pitch = 15 deg, margin = 0.25) }

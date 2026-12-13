@@ -1,0 +1,114 @@
+{
+ "schema": 1,
+ "world_frame": "world",
+ "frame": "Anvil robot_mount = lift top-plate surface on the column axis = bracket bottom face; +X forward, +Y robot left, Z up",
+ "arms": {
+  "left": {
+   "base_pose": [
+    0.07974,
+    0.3055,
+    0.04001,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "right": {
+   "base_pose": [
+    0.07974,
+    -0.3045,
+    0.04001,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "top_camera_pose": [
+  0.1441,
+  0.0,
+  0.7248,
+  -0.683011093,
+  0.683013601,
+  -0.183014362,
+  0.18301369
+ ],
+ "wrist_camera_in_hand": [
+  0.074,
+  0.001,
+  0.009,
+  -0.283641151,
+  -0.283642193,
+  0.647725978,
+  0.647723599
+ ],
+ "tcp_in_hand": [
+  0.0,
+  0.0,
+  0.08,
+  0.0,
+  0.0,
+  0.0,
+  1.0
+ ],
+ "home_path": [
+  [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.437,
+   0.437,
+   -0.349,
+   0.0,
+   0.0,
+   0.022
+  ],
+  [
+   0.0,
+   0.55,
+   0.573,
+   0.2,
+   0.0,
+   0.0,
+   0.044
+  ]
+ ],
+ "kp": [
+  40.0,
+  65.0,
+  65.0,
+  25.0,
+  12.0,
+  12.0,
+  0.1
+ ],
+ "kd": [
+  3.0,
+  4.5,
+  4.5,
+  0.7,
+  0.2,
+  0.2,
+  0.04
+ ],
+ "gripper": {
+  "m_per_rad": 0.0174949,
+  "feedforward_torque": 0.8,
+  "error_threshold": 0.003
+ },
+ "sources": {
+  "specs": "specs/openyam.yaml",
+  "frames": "assets/openyam/urdf/openyam_bimanual.urdf",
+  "arm": "assets/openyam/urdf/openyam.urdf",
+  "retrieved": "2026-11-11"
+ }
+}
