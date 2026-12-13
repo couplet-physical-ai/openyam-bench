@@ -7,8 +7,9 @@ One set of rules for both build modes, so ``--worktree`` and a git commit leave 
 - ``--slim``: only what an installed portal runs from (``SLIM_PATHS``): the package, the installer, pyproject plus the
   readme it names, specs, URDFs, MJCF and meshes the SDK and the MuJoCo twin load, the mesh license
   notice, and Jane's pinned assets with the tool that rebuilds her extension on other CPUs;
-- Jane: every file ``portal-assets/jane/MANIFEST.json`` pins must be in the archive with its pinned sha256 (the three
-  large binaries are tracked; any worktree fallback must also match the manifest).
+- Jane: every file ``portal-assets/jane/MANIFEST.json`` pins must be in the archive with its pinned sha256, except the
+  large files the manifest lists under ``large_files`` (not in git; an installed portal fetches or builds them with
+  ``tools/portal_jane_bundle.py``); a worktree copy of one is included when it matches the manifest.
 
 Commands::
 
@@ -42,6 +43,7 @@ LOG_DIRS = {"logs"}
 
 # --slim: the paths an installed portal needs (files or whole directories), relative to the checkout.
 SLIM_PATHS = (
+    "LICENSE", "NOTICE", "LICENSES", "REUSE.toml",   # licence texts and attributions travel with every copy
     "pyproject.toml",
     "docs/quickstart.md",                        # pyproject's readme: the editable install needs it
     "openyam_bench",                             # the package (portal, SDK, Jane runtime, MuJoCo twin models)
@@ -182,13 +184,17 @@ def cmd_jane(stage: str, src: str) -> None:
     if manifest.get("format") != "openyam-jane-assets/1":
         sys.exit("build-archive: error: portal-assets/jane/MANIFEST.json is not an openyam-jane-assets/1 manifest")
     pins = jane_pins(manifest)
-    added = 0
+    large = {str(x) for x in manifest.get("large_files") or []}
+    added, absent = 0, []
     for rel, sha in sorted(pins.items()):
         if ".." in rel.split("/") or rel.startswith("/"):
             sys.exit(f"build-archive: error: unsafe path in Jane manifest: {rel!r}")
         dst = os.path.join(root, rel)
         if not os.path.isfile(dst):
             cand = os.path.join(src_root, rel)
+            if (not os.path.isfile(cand) or os.path.islink(cand)) and rel in large:
+                absent.append(rel)   # not in git: the installed portal fetches or builds it (portal_jane_bundle.py)
+                continue
             if not os.path.isfile(cand) or os.path.islink(cand):
                 sys.exit(f"build-archive: error: Jane asset {JANE_DIR}/{rel} is missing (stage it with "
                          "tools/portal_jane_bundle.py install, or build with --no-jane)")
@@ -207,12 +213,15 @@ def cmd_jane(stage: str, src: str) -> None:
                 rel = os.path.relpath(os.path.join(d, n), root).replace(os.sep, "/")
                 if rel not in pins:
                     sys.exit(f"build-archive: error: {JANE_DIR}/{rel} is not pinned by MANIFEST.json")
-    print(f"build-archive: Jane assets: {len(pins)} pinned files verified"
+    print(f"build-archive: Jane assets: {len(pins) - len(absent)} pinned files verified"
           + (f" ({added} large file(s) taken from the worktree)" if added else ""), file=sys.stderr)
+    if absent:
+        print(f"build-archive: note: {len(absent)} large Jane file(s) not included ({', '.join(absent)}); on the robot run "
+              "tools/portal_jane_bundle.py fetch-weights and build-ext (see portal-assets/jane/README.md)", file=sys.stderr)
 
 
 def _secret_values() -> list[bytes]:
-    vals = [os.environ.get(k, "") for k in ("OPENYAM_JANE_GATEWAY_KEY", "OPENYAM_ARCHIVE_TOKEN")]
+    vals = [os.environ.get(k, "") for k in ("JANE_LLM_API_KEY", "OPENYAM_ARCHIVE_TOKEN")]
     conf = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
     path = os.path.join(conf, "openyam-portal", "secrets.env")
     try:
@@ -242,7 +251,7 @@ def cmd_scan(root: str) -> None:
                     buf = tail + block
                     if any(v in buf for v in values):
                         sys.exit(f"build-archive: error: {os.path.relpath(p, root)} contains a credential value "
-                                 "(gateway key or archive token); remove it from the source")
+                                 "(model API key or archive token); remove it from the source")
                     tail = buf[-keep:]
 
 

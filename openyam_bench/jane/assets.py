@@ -143,14 +143,17 @@ def load_manifest(root: Path | None = None) -> dict:
     return m
 
 
-def _check_tree(root: Path, sub: str, block: dict) -> dict:
+def _check_tree(root: Path, sub: str, block: dict, optional: tuple[str, ...] = ()) -> dict:
+    """Every pinned file of ``sub`` present and matching. A file in ``optional`` (the champion's pinned x86_64 build,
+    which the public repository does not ship) may be absent; then every other file must still match its pin, and the
+    tree's files_sha cannot be recomputed (reported as None, with the file under ``absent``)."""
     d = root / sub
     want = block.get("files") or {}
-    missing, changed, extra = [], [], []
+    missing, changed, extra, absent = [], [], [], []
     for rel, sha in sorted(want.items()):
         p = d / rel
         if not p.is_file():
-            missing.append(rel)
+            (absent if rel in optional else missing).append(rel)
         elif sha256_file(p) != sha:
             changed.append(rel)
     if d.is_dir():
@@ -158,6 +161,9 @@ def _check_tree(root: Path, sub: str, block: dict) -> dict:
         extra = sorted(have - set(want))
     ok = not (missing or changed or extra)
     got = None
+    if ok and absent:
+        return {"dir": str(d), "want": block.get("files_sha"), "files_sha": None, "ok": True, "files": len(want),
+                "missing": [], "changed": [], "extra": [], "absent": absent}
     if ok:  # every file matches its pin: recompute the identity once per process for this exact content
         key = (str(d.resolve()), tuple(sorted(want.items())))
         with _lock:
@@ -168,7 +174,7 @@ def _check_tree(root: Path, sub: str, block: dict) -> dict:
                 _tree_cache[key] = got
     return {"dir": str(d), "want": block.get("files_sha"), "files_sha": got,
             "ok": ok and got == block.get("files_sha"), "files": len(want),
-            "missing": missing, "changed": changed, "extra": extra}
+            "missing": missing, "changed": changed, "extra": extra, "absent": absent}
 
 
 def extension_for(root: Path, manifest: dict, tag: str | None = None) -> dict:
@@ -184,12 +190,15 @@ def extension_for(root: Path, manifest: dict, tag: str | None = None) -> dict:
         lacks = missing_cpu_flags() if tag == platform_tag() else []
         if lacks and (d / f"{MODULE}.abi3.so").is_file():
             pass   # this CPU cannot run the pinned x86-64-v3 build: use the generic rebuild below
+        elif not p.is_file() and (d / f"{MODULE}.abi3.so").is_file():
+            pass   # the pinned build is not shipped (public repository): use the rebuild from the pinned sources
         elif lacks:
             return {"ok": False, "path": str(p), "origin": "pinned",
                     "detail": f"the champion's x86_64 build needs x86-64-v3 (this CPU lacks {', '.join(lacks)}); run "
                               "tools/portal_jane_bundle.py build-ext --force on this machine for a generic build"}
         elif not p.is_file():
-            return {"ok": False, "path": str(p), "origin": "pinned", "detail": "the pinned x86_64 jane_lib is missing"}
+            return {"ok": False, "path": str(p), "origin": "pinned",
+                    "detail": "no jane_lib for linux-x86_64: run tools/portal_jane_bundle.py build-ext on this machine"}
         else:
             sha = sha256_file(p)
             ok = sha == x.get("sha256") and elf_machine(p) == "x86_64"
@@ -234,7 +243,8 @@ def verify(root: Path | None = None, *, tag: str | None = None) -> dict:
     except (OSError, ValueError) as e:
         out["problems"].append(f"no Jane assets manifest at {root} ({type(e).__name__}: {e})"[:300])
         return out
-    out["library"] = _check_tree(root, LIBRARY_DIR, m.get("champion") or {})
+    pinned_x86 = ((m.get("champion") or {}).get("x86_64_extension") or {}).get("path", "library/jane_lib.abi3.so")
+    out["library"] = _check_tree(root, LIBRARY_DIR, m.get("champion") or {}, optional=(pinned_x86,))
     out["harness"] = _check_tree(root, HARNESS_DIR, m.get("harness") or {})
     notes = {}
     for rel, info in sorted((m.get("notes") or {}).items()):

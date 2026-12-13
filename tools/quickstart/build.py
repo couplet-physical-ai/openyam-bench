@@ -66,7 +66,7 @@ FACTS: list[tuple[str, str, str]] = [
 # Text the card itself must still contain, so a fact check above is not left guarding a removed line.
 CARD_NEEDLES = ["8026", "127.0.0.1:8787", "--host 127.0.0.1", "--listen", "--check", "openyam-portal link",
                 "couplet-physical-ai/openyam-bench", "Export ZIP", "Arm bench", "Run task", "jane-key set",
-                "10 cm down, 5 cm", "raw.githubusercontent.com/couplet-physical-ai/openyam-bench"]
+                "10 cm down, 5 cm", "couplet-physical-ai/openyam-bench/releases/latest/download/install.sh"]
 
 
 def check_facts() -> list[str]:

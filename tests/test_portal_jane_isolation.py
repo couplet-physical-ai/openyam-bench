@@ -35,7 +35,7 @@ from openyam_bench.jane.supervisor import Cancelled, LibraryLost, Shift, Sup
 ROOT = Path(__file__).resolve().parents[1]
 CHECK, WHY = C.check()
 needs_payload = pytest.mark.skipif(CHECK is None, reason=f"Jane payload not installed here: {WHY}")
-SECRETS = {"OPENYAM_JANE_GATEWAY_KEY": "gw-secret-for-test", "LLM_API_KEY": "llm-secret-for-test",
+SECRETS = {"JANE_LLM_API_KEY": "gw-secret-for-test", "LLM_API_KEY": "llm-secret-for-test",
            "ANTHROPIC_API_KEY": "anthropic-secret-for-test", "AWS_SECRET_ACCESS_KEY": "aws-secret-for-test",
            "GH_TOKEN": "gh-secret-for-test", "OPENYAM_PORTAL_OPERATOR_KEY": "operator-secret-for-test"}
 ENV = {**os.environ, "TMPDIR": os.environ.get("TMPDIR", "/tmp"), "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
@@ -252,7 +252,7 @@ def test_child_has_no_secret_no_robot_and_no_inherited_descriptor(bench, monkeyp
             assert sum(x.startswith("socket:") for x in fds) == 1, fds   # its end of the pair: no robot, no listener
         maps = Path(f"/proc/{lib.pid}/maps").read_text()
         assert CHECK["extension"]["path"] in maps    # the pinned extension, loaded in the child
-        assert lib.ready["files_sha"] == "3c8b1959" and lib.ready["info"]["extension"]["sha256"] == \
+        assert lib.ready["files_sha"] in ("493ea8b6", None) and lib.ready["info"]["extension"]["sha256"] == \
             CHECK["extension"]["sha256"]
     finally:
         champ.close()
@@ -610,7 +610,7 @@ def test_portal_on_loopback_keeps_the_controls_while_jane_runs(tmp_path):
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
     root = tmp_path / "portal"
-    env = {**ENV, **SECRETS, "OPENYAM_JANE_GATEWAY_URL": "https://127.0.0.1:9/v1/chat/completions",
+    env = {**ENV, **SECRETS, "JANE_LLM_API": "openai", "JANE_LLM_BASE_URL": "https://127.0.0.1:9/v1",
            "PYTHONPATH": str(ROOT)}
     log = (tmp_path / "portal.log").open("wb")
     proc = subprocess.Popen([sys.executable, "-m", "openyam_bench.portal", "--mode", "mock", "--host", "127.0.0.1",

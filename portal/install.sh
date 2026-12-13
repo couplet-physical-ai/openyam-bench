@@ -4,13 +4,11 @@
 # Installs the portal (python -m openyam_bench.portal) as an unprivileged systemd service on the
 # operator's Linux machine (the tower next to the bench, or a laptop on the authorized robot VLAN).
 #
-#   Private GitHub (needs `gh auth login` with access to the repo):
-#     gh api -H 'Accept: application/vnd.github.raw' \
-#       repos/couplet-physical-ai/openyam-bench/contents/portal/install.sh | bash -s -- --host 10.0.0.20
-#   Internal source archive (no GitHub account needed):
-#     curl -fsSL https://<internal>/install.sh | bash -s -- --host 10.0.0.20
+#   Latest GitHub Release (no GitHub account needed):
+#     curl -fsSL https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/install.sh \
+#       | bash -s -- --host 192.0.2.20
 #   Local checkout:
-#     bash portal/install.sh --host 10.0.0.20
+#     bash portal/install.sh --host 192.0.2.20
 #
 # Run `install.sh --help` for every option. The installer never commands robot motion, never starts
 # vendor processes, never changes the host network and never scans the network unless --scan is given.
@@ -20,6 +18,9 @@ set -Eeuo pipefail
 OPENYAM_DEFAULT_ARCHIVE_URL="${OPENYAM_ARCHIVE_URL:-}"
 
 DEFAULT_REPO="couplet-physical-ai/openyam-bench"
+# With no source given anywhere: the newest GitHub Release of DEFAULT_REPO (release.yml attaches bench.tar.gz and
+# bench.tar.gz.sha256 to every v* tag).
+RELEASES_URL="https://github.com/$DEFAULT_REPO/releases"
 DEFAULT_REF="main"
 SERVICE="openyam-portal"
 HEALTH="openyam-portal-health"
@@ -48,11 +49,12 @@ OpenYAM bench portal installer (Linux, systemd, unprivileged)
 Usage: install.sh [options]
 
 Source (first that applies: flag, saved config, the checkout holding this script,
-the archive URL stamped into a served copy, private GitHub through gh):
+the archive URL stamped into a release copy, the latest GitHub Release):
   --source DIR           install from a local checkout of openyam-bench
+  --release TAG          install the bench.tar.gz of that GitHub Release (default: the latest release)
   --archive URL|FILE     install from a source archive (bench.tar.gz); URLs must be https
   --sha256 HEX           expected archive SHA-256 (default: read URL.sha256 next to it)
-  --github [OWNER/REPO]  install from private GitHub using gh auth (default couplet-physical-ai/openyam-bench)
+  --github [OWNER/REPO]  install a commit through the GitHub CLI (gh auth; default couplet-physical-ai/openyam-bench)
   --ref REF              branch, tag or commit for --github (default main)
   OPENYAM_ARCHIVE_TOKEN  env: bearer token sent only to the archive host (never logged or saved)
 
@@ -78,13 +80,15 @@ Service:
 
 Jane's language model (optional):
   The service loads ~/.config/openyam-portal/secrets.env (EnvironmentFile=, read by systemd; mode 0600, owned
-  by you). Put OPENYAM_JANE_GATEWAY_KEY=... there with `openyam-portal jane-key set` (reads stdin). The
-  installer never takes the key as a flag and never writes it to units, settings, logs or the terminal.
+  by you). Jane calls a model only when JANE_LLM_API is set there (openai = OpenAI-compatible Chat Completions,
+  anthropic = Anthropic Messages API), with JANE_LLM_MODEL, optional JANE_LLM_BASE_URL, and JANE_LLM_API_KEY, which
+  `openyam-portal jane-key set` writes (reads stdin). The installer never takes the key as a flag and never writes
+  it to units, settings, logs or the terminal.
 
 Python:
   --python PATH          base interpreter (>= 3.10; default newest python3.1x found)
   --installer uv|pip     dependency installer (default uv when present, else pip)
-  --index-url URL        package index (e.g. an internal PyPI mirror)
+  --index-url URL        package index (e.g. a PyPI mirror)
   --find-links DIR|URL   extra wheel location; a wheels/ dir in the source is used automatically
   --offline              no package index: wheels only from --find-links / wheels/
   --extras LIST          extra pyproject extras, comma separated (portal is always included)
@@ -113,6 +117,9 @@ parse_args() {
     case "$1" in
       --source) need_arg "$@"; A_SOURCE_KIND=local; A_SOURCE="$2"; shift ;;
       --archive) need_arg "$@"; A_SOURCE_KIND=archive; A_SOURCE="$2"; shift ;;
+      --release)
+        need_arg "$@"; [[ "$2" =~ ^[A-Za-z0-9._-]+$ ]] || die "--release expects a tag name such as v0.1.0"
+        A_SOURCE_KIND=archive; A_SOURCE="$RELEASES_URL/download/$2/bench.tar.gz"; shift ;;
       --sha256) need_arg "$@"; A_SHA256="$2"; shift ;;
       --github)
         A_SOURCE_KIND=github
@@ -230,7 +237,7 @@ resolve_settings() {
   elif [[ -n "$OPENYAM_DEFAULT_ARCHIVE_URL" ]]; then
     SOURCE_KIND=archive SOURCE="$OPENYAM_DEFAULT_ARCHIVE_URL"
   else
-    SOURCE_KIND=github SOURCE="$DEFAULT_REPO"
+    SOURCE_KIND=archive SOURCE="$RELEASES_URL/latest/download/bench.tar.gz"
   fi
   REF="$(pick "$A_REF" OPENYAM_REF "$DEFAULT_REF")"
   [[ "$SOURCE_KIND" == github ]] || REF=""
@@ -557,7 +564,7 @@ secrets_state() { # prints missing|link|foreign|notfile|open|ok
   else printf ok; fi
 }
 
-secrets_has_key() { grep -Eq '^[[:space:]]*OPENYAM_JANE_GATEWAY_KEY=[^[:space:]]' "$SECRETS" 2>/dev/null; }
+secrets_has_key() { grep -Eq '^[[:space:]]*JANE_LLM_API_KEY=[^[:space:]]' "$SECRETS" 2>/dev/null; }
 
 secrets_preflight() {
   case "$(secrets_state)" in
@@ -568,10 +575,10 @@ secrets_preflight() {
     open) SECRETS_FIX=1; pf warn jane-key "$SECRETS is readable by others; the installer sets it to 0600" ;;
   esac
   if secrets_has_key; then
-    pf ok jane-key "OPENYAM_JANE_GATEWAY_KEY set in $SECRETS (loaded by systemd, value not shown)"
+    pf ok jane-key "JANE_LLM_API_KEY set in $SECRETS (loaded by systemd, value not shown)"
     if [[ "$PREVIEW" == 1 ]]; then pf warn jane-key "preview has no operator key: anyone who reaches it can make Jane's model calls with this key"; fi
   else
-    pf ok jane-key "$SECRETS has no OPENYAM_JANE_GATEWAY_KEY: Jane answers from her fast layer only"
+    pf ok jane-key "$SECRETS has no JANE_LLM_API_KEY: Jane answers from her fast layer only"
   fi
 }
 

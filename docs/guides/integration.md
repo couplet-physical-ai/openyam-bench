@@ -19,7 +19,7 @@ real arms yet, so record what differs on the bench and fix this page.
 3. Run one command on the Devbox, as a normal user:
 
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/couplet-physical-ai/openyam-bench/main/portal/install.sh | bash -s -- --host 127.0.0.1
+    curl -fsSL https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/install.sh | bash -s -- --host 127.0.0.1
     ```
 
 4. Open the portal. Bring the robot up in the Anvil web app (Activate: the arms move), then open the operator link the
@@ -167,18 +167,28 @@ that the Anvil web app is on the same machine.
 The one command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/couplet-physical-ai/openyam-bench/main/portal/install.sh | bash -s -- --host 127.0.0.1
+curl -fsSL https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/install.sh | bash -s -- --host 127.0.0.1
 ```
 
-Piped like this, the installer installs the repository tree from GitHub with `gh` (run `gh auth login` first). To
-install without GitHub access, build the bundle with `portal/ops/build-archive.sh --out DIR`, copy `install.sh`,
+This installs the latest GitHub Release: the installer downloads its `bench.tar.gz` and refuses it unless its
+SHA-256 matches the release's `bench.tar.gz.sha256` (`--release v0.1.0` pins a release). To install without
+internet access, build the bundle with `portal/ops/build-archive.sh --out DIR`, copy `install.sh`,
 `bench.tar.gz` and `bench.tar.gz.sha256` to the Devbox and run `bash install.sh --archive bench.tar.gz --host
 127.0.0.1`; the installer refuses an archive whose SHA-256 does not match. The Devbox needs PyPI or a package mirror
 (`--index-url`).
 
-Jane's compiled library (`jane_lib.abi3.so`) and her model weights are not in the repository; see
-`portal-assets/jane/README.md` for how to provide them. Without them the portal runs and Jane's tasks report the
-missing files.
+Jane's compiled library (`jane_lib.abi3.so`) and her checker's ResNet-18 weights are not in the repository or the
+release archive. Get them once on the Devbox, from the installed release (the build needs a Rust toolchain,
+`rustup`):
+
+```bash
+cd ~/.local/lib/openyam-portal/current
+.venv/bin/python tools/portal_jane_bundle.py fetch-weights   # download.pytorch.org, sha256-checked
+.venv/bin/python tools/portal_jane_bundle.py build-ext       # jane_lib from the pinned Rust sources
+openyam-portal restart
+```
+
+Without them the portal runs and Jane's tasks say which files are missing ([details](https://github.com/couplet-physical-ai/openyam-bench/blob/main/portal-assets/jane/README.md)).
 
 Useful flags (all from `install.sh --help`):
 
@@ -222,7 +232,7 @@ Day-to-day commands (`~/.local/bin/openyam-portal`):
 | `openyam-portal restart` | restart the service (disarms the bench) |
 | `openyam-portal update` | install the newest source; refuses while armed, busy, recording or running Jane, unless `--force`. All or nothing: if the new release fails its health check, code, settings and units go back as they were |
 | `openyam-portal rollback` | switch back to the previous release, with the port, mode and source it was installed with |
-| `openyam-portal jane-key set` | store Jane's language-model gateway key (read from stdin, never echoed) |
+| `openyam-portal jane-key set` | store Jane's model API key, `JANE_LLM_API_KEY` (read from stdin, never echoed) |
 | `openyam-portal uninstall` | remove the service and code, keep recordings, key and config |
 
 ## 5. Set up the Quest 3S
@@ -418,9 +428,13 @@ What Jane does not do:
 
 Jane's language model is optional. Without it, the champion still supervises every task, chat answers from the
 portal state by fixed rules and says so, and decisions the harness is unsure about are recorded instead of being
-escalated. To turn it on, store a gateway key issued for the bench, then restart while the arms are idle:
+escalated. To turn it on, name the API and model in `~/.config/openyam-portal/secrets.env` (`JANE_LLM_API=openai`
+for any OpenAI-compatible Chat Completions endpoint, `anthropic` for the Anthropic Messages API; `JANE_LLM_MODEL`;
+`JANE_LLM_BASE_URL` for anything but the provider's public endpoint), store the key, then restart while the arms are
+idle (all variables: [`portal/ops/README.md`](https://github.com/couplet-physical-ai/openyam-bench/blob/main/portal/ops/README.md#janes-language-model)):
 
 ```bash
+printf 'JANE_LLM_API=anthropic\nJANE_LLM_MODEL=claude-opus-5-5\n' >>~/.config/openyam-portal/secrets.env
 openyam-portal jane-key set      # asks for the key with hidden input (or reads one line from stdin)
 openyam-portal restart
 openyam-portal jane-key status   # set or not set; the key itself is never printed
@@ -429,9 +443,10 @@ openyam-portal jane-key status   # set or not set; the key itself is never print
 The key lives in `~/.config/openyam-portal/secrets.env` (mode 0600), which systemd loads into the service. It never
 goes to the unit files, the logs or the terminal. `openyam-portal jane-key clear` removes it.
 
-The installed bundle carries Jane's library for x86_64 (the champion's pinned build, which needs a CPU with the
-x86-64-v3 instructions) and for linux-aarch64 (a rebuild from the same pinned sources). The portal loads the one that
-matches the CPU and checks it against the bundle's manifest first.
+Jane's library is built on the Devbox from the champion's pinned Rust sources (`tools/portal_jane_bundle.py
+build-ext`, see section 4); the portal checks that the build names those sources and their Cargo.lock before it loads
+it. Where the champion's own pinned x86_64 build is present (it needs a CPU with the x86-64-v3 instructions), that
+build is used instead.
 
 If the Jane panel says she is not ready, its detail says why (for example, the assets did not verify, or an x86_64 CPU
 lacks the x86-64-v3 instructions the champion's build needs). See [Troubleshooting](troubleshooting.md#jane).

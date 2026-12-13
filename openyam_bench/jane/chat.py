@@ -1,6 +1,6 @@
 """Jane's chat on the portal: answers questions about the bench and her last job. It never moves the robot.
 
-With a language model configured (``OPENYAM_JANE_GATEWAY_KEY``) the reply comes from Jane's model with her harness's
+With a language model configured (``JANE_LLM_API`` and ``JANE_LLM_API_KEY``, see harness.py) the reply comes from Jane's model with her harness's
 notes (AGENT.md + the realtime skill) as the system prompt and the portal state as context. Without one, the reply is
 built from the portal state by fixed rules and says so; the champion library itself has no chat.
 """

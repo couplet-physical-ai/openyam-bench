@@ -8,7 +8,7 @@ SERVICE="openyam-portal"
 HEALTH="openyam-portal-health"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/openyam-portal/portal.env"
 SECRETS="${XDG_CONFIG_HOME:-$HOME/.config}/openyam-portal/secrets.env"
-KEY_NAME="OPENYAM_JANE_GATEWAY_KEY"
+KEY_NAME="JANE_LLM_API_KEY"
 JK_TMP=""
 trap '[[ -z "$JK_TMP" ]] || rm -f -- "$JK_TMP"' EXIT
 
@@ -70,7 +70,7 @@ pyrun() { # a Python for small JSON reads: the release venv, else the installer'
 }
 
 # secrets.env holds KEY=VALUE lines that systemd loads into the service (EnvironmentFile=-). Only the
-# OPENYAM_JANE_GATEWAY_KEY line is touched here; other lines (OPENYAM_JANE_GATEWAY_URL ...) are kept.
+# JANE_LLM_API_KEY line is touched here; other lines (JANE_LLM_API, JANE_LLM_BASE_URL, JANE_LLM_MODEL ...) are kept.
 jane_key() {
   local sub="${1:-status}" key="" tmp dir
   dir="$(dirname "$SECRETS")"
@@ -88,7 +88,7 @@ jane_key() {
     set|clear)
       if [[ "$sub" == set ]]; then
         if [[ -t 0 ]]; then
-          read -r -s -p "Jane gateway key (input hidden): " key; echo >&2
+          read -r -s -p "Jane model API key (input hidden): " key; echo >&2
         else
           IFS= read -r key || true
         fi

@@ -5,8 +5,12 @@ Semantics follow jane-hegemon ``floor/realtime.py`` and ``floor/escalation.py`` 
 
 - system prompt = ``AGENT.md`` + ``skills/realtime/SKILL.md`` (identical concatenation);
 - settings = ``settings.json`` flattened over the realtime defaults (``escalation`` block wins);
-- the model is Claude Opus 5.5 at effort ``high`` behind an OpenAI-compatible gateway; the key is read from the
-  environment per call (``OPENYAM_JANE_GATEWAY_KEY``) and never logged, stored or echoed;
+- the model is configured from the environment (the same names as the other Jane repositories): ``JANE_LLM_API``
+  (``openai`` = OpenAI-compatible Chat Completions, ``anthropic`` = Anthropic Messages API), ``JANE_LLM_BASE_URL``,
+  ``JANE_LLM_API_KEY``, ``JANE_LLM_MODEL`` (default ``claude-opus-5-5``: on the floor Jane is Claude Opus 5.5) and
+  ``JANE_LLM_EFFORT`` (``high``, the floor's, or ``xhigh``). Without ``JANE_LLM_API`` nothing is sent and every answer
+  comes from the fast layer (the offline mode tests and CI use). The key is read per call and never logged, stored or
+  echoed;
 - one shift (one portal job) has ``max_calls_per_shift`` calls; an error, timeout or unparseable reply fails open to
   the fast layer's answer;
 - the reply is typed JSON ``{"action", "why"}`` parsed the same way.
@@ -43,11 +47,14 @@ from pathlib import Path
 from . import assets as A
 from . import veil
 
-GATEWAY_URL = "https://llm.example.internal/v1/chat/completions"
-KEY_ENV = "OPENYAM_JANE_GATEWAY_KEY"
-URL_ENV = "OPENYAM_JANE_GATEWAY_URL"
-EFFORT_ENV = "OPENYAM_JANE_EFFORT"
-MODEL_ENV = "OPENYAM_JANE_MODEL"   # e.g. "opus" where the gateway allowlists the bare alias
+API_ENV = "JANE_LLM_API"            # "openai" (Chat Completions) or "anthropic" (Messages API); unset = off
+URL_ENV = "JANE_LLM_BASE_URL"        # default: the provider's public endpoint below
+KEY_ENV = "JANE_LLM_API_KEY"
+MODEL_ENV = "JANE_LLM_MODEL"
+EFFORT_ENV = "JANE_LLM_EFFORT"
+APIS = ("openai", "anthropic")
+DEFAULT_BASE_URLS = {"openai": "https://api.openai.com/v1", "anthropic": "https://api.anthropic.com"}
+ANTHROPIC_VERSION = "2023-06-01"
 MODEL = "claude-opus-5-5"   # floor/realtime.py MODEL: Jane is Opus 5.5
 EFFORTS = ("high", "xhigh")  # floor/realtime.py uses "high"; xhigh is the only other effort allowed here
 
@@ -211,6 +218,14 @@ def parse_reply(text, allowed) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------- the gateway
+def _anthropic_image(url: str) -> dict:
+    """A ``data:<type>;base64,<data>`` URL as an Anthropic image block (other URLs as a URL source)."""
+    if url.startswith("data:") and ";base64," in url:
+        head, data = url[5:].split(";base64,", 1)
+        return {"type": "image", "source": {"type": "base64", "media_type": head or "image/jpeg", "data": data}}
+    return {"type": "image", "source": {"type": "url", "url": url}}
+
+
 def _content_text(msg: dict) -> str:
     c = (msg or {}).get("content")
     if isinstance(c, list):
@@ -218,34 +233,61 @@ def _content_text(msg: dict) -> str:
     return c or ""
 
 
-class Gateway:
-    """One synchronous chat completion (floor/realtime.py Gateway). Never raises; the key is read per call."""
+def _api() -> str:
+    return (os.environ.get(API_ENV) or "").strip().lower()
 
-    def __init__(self, url: str | None = None, model: str | None = None, effort: str | None = None):
-        self.url = url or os.environ.get(URL_ENV) or GATEWAY_URL
+
+class Gateway:
+    """One synchronous model call (floor/realtime.py Gateway). Never raises; the configuration and key are read per
+    call. ``openai``: POST {base}/chat/completions; ``anthropic``: POST {base}/v1/messages."""
+
+    def __init__(self, url: str | None = None, model: str | None = None, effort: str | None = None,
+                 api: str | None = None):
+        self._api = (api or "").strip().lower() or None
+        self._url = url
         self.model = model or os.environ.get(MODEL_ENV) or MODEL
         e = (effort or os.environ.get(EFFORT_ENV) or "high").strip().lower()
         self.effort = e if e in EFFORTS else "high"
         self.effort_param = "reasoning_effort"
 
-    @staticmethod
-    def configured() -> bool:
-        return bool(os.environ.get(KEY_ENV))
+    @property
+    def api(self) -> str:
+        return self._api or _api()
+
+    @property
+    def url(self) -> str:
+        api = self.api
+        base = (self._url or os.environ.get(URL_ENV) or DEFAULT_BASE_URLS.get(api, "")).rstrip("/")
+        if api == "anthropic":
+            return base + "/messages" if base.endswith("/v1") else base + "/v1/messages"
+        return base + "/chat/completions" if base and not base.endswith("/chat/completions") else base
+
+    def configured(self) -> bool:
+        """On when JANE_LLM_API names a supported API and there is a key (or a base URL of a server that needs none)."""
+        return self.api in APIS and bool(os.environ.get(KEY_ENV) or self._url or os.environ.get(URL_ENV))
 
     def describe(self) -> str:
+        if self.api and self.api not in APIS:
+            return f"off ({API_ENV}={self.api!r} is not one of {', '.join(APIS)})"
         if not self.configured():
-            return f"off ({KEY_ENV} is not set: escalations are recorded, not sent)"
-        return f"on ({self.model}, effort {self.effort}, {self.url.split('/v1/')[0]})"
+            return f"off ({API_ENV} / {KEY_ENV} not set: escalations are recorded, not sent)"
+        host = self.url.split("://", 1)[-1].split("/", 1)[0]
+        return f"on ({self.api}, {self.model}, effort {self.effort}, {host})"
 
     def _effort(self) -> dict:
-        if self.effort_param == "reasoning_effort":
-            return {"reasoning_effort": self.effort}
-        return {"thinking": {"type": "adaptive"}, "output_config": {"effort": self.effort}}
+        if self.api == "anthropic" or self.effort_param != "reasoning_effort":
+            return {"thinking": {"type": "adaptive"}, "output_config": {"effort": self.effort}}
+        return {"reasoning_effort": self.effort}
 
     def _post(self, body: dict, key: str, timeout_s: float):
-        req = urllib.request.Request(self.url, data=json.dumps(body).encode(), method="POST",
-                                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
-                                              "User-Agent": "openyam-portal-jane/1"})
+        headers = {"Content-Type": "application/json", "User-Agent": "openyam-portal-jane/1"}
+        if self.api == "anthropic":
+            headers["anthropic-version"] = ANTHROPIC_VERSION
+            if key:
+                headers["x-api-key"] = key
+        elif key:
+            headers["Authorization"] = f"Bearer {key}"
+        req = urllib.request.Request(self.url, data=json.dumps(body).encode(), method="POST", headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=max(1.0, timeout_s)) as r:
                 return r.status, r.read()
@@ -262,7 +304,7 @@ class Gateway:
         """-> {"ok", "text", "latency_ms", "usage", "error"}."""
         key = os.environ.get(KEY_ENV, "")
         t0 = time.perf_counter()
-        if not key:
+        if not self.configured():
             return {"ok": False, "error": "not_configured", "latency_ms": 0.0}
         hits = veil.lint(system + "\n" + text)
         if hits:   # fail closed: a Jane-facing message that names what she must not see is never sent
@@ -270,11 +312,17 @@ class Gateway:
 
         def clean(s: str) -> str:
             s = re.sub(r"(?i)bearer\s+\S+", "Bearer ***", str(s))
-            return s.replace(key, "***")[:300]
+            return (s.replace(key, "***") if key else s)[:300]
 
-        content = [{"type": "text", "text": text}] + [{"type": "image_url", "image_url": {"url": u}} for _, u in images]
-        body = {"model": self.model, "max_tokens": int(max_tokens),
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
+        anthropic = self.api == "anthropic"
+        if anthropic:
+            content = [{"type": "text", "text": text}] + [_anthropic_image(u) for _, u in images]
+            body = {"model": self.model, "max_tokens": int(max_tokens), "system": system,
+                    "messages": [{"role": "user", "content": content}]}
+        else:
+            content = [{"type": "text", "text": text}] + [{"type": "image_url", "image_url": {"url": u}} for _, u in images]
+            body = {"model": self.model, "max_tokens": int(max_tokens),
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
         status, raw = None, b""
         for _ in range(2):
             left = float(timeout_s) - (time.perf_counter() - t0)
@@ -285,7 +333,7 @@ class Gateway:
             except Exception as e:  # noqa: BLE001 - timeout, DNS, TLS, reset: fail open
                 return {"ok": False, "error": clean(f"{type(e).__name__}: {e}"),
                         "latency_ms": 1e3 * (time.perf_counter() - t0)}
-            if status == 400 and self.effort_param == "reasoning_effort" and b"reasoning_effort" in raw:
+            if status == 400 and not anthropic and self.effort_param == "reasoning_effort" and b"reasoning_effort" in raw:
                 self.effort_param = "output_config"   # floor/realtime.py: the native effort form
                 continue
             break
@@ -295,8 +343,13 @@ class Gateway:
                     "latency_ms": lat}
         try:
             d = json.loads(raw)
-            msg = (d.get("choices") or [{}])[0].get("message") or {}
             usage = d.get("usage") or {}
+            if anthropic:
+                msg = {"content": [b for b in d.get("content") or [] if isinstance(b, dict) and b.get("type") == "text"]}
+                usage = {"prompt_tokens": usage.get("input_tokens"), "completion_tokens": usage.get("output_tokens"),
+                         "total_tokens": (usage.get("input_tokens") or 0) + (usage.get("output_tokens") or 0)}
+            else:
+                msg = (d.get("choices") or [{}])[0].get("message") or {}
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "error": clean(f"bad_json: {e}"), "latency_ms": lat}
         return {"ok": True, "text": _content_text(msg), "latency_ms": lat, "model": d.get("model"),

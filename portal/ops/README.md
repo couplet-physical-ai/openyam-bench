@@ -7,18 +7,16 @@ never changes the host network and only scans the network when `--scan` is given
 
 ## One-line installs
 
-Private GitHub, for accounts that can read `couplet-physical-ai/openyam-bench` (`gh auth login` first):
+The latest GitHub Release (no GitHub account needed). Each release carries `install.sh` with its own archive URL
+stamped in, `bench.tar.gz` and `bench.tar.gz.sha256`; the installer refuses an archive whose SHA-256 does not match:
 
 ```bash
-gh api -H 'Accept: application/vnd.github.raw' \
-  repos/couplet-physical-ai/openyam-bench/contents/portal/install.sh | bash -s -- --host <robot-ip>
+curl -fsSL https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/install.sh | bash -s -- --host <robot-ip>
 ```
 
-Internal source archive, no GitHub account needed (served copy of `install.sh` with the archive URL stamped in):
-
-```bash
-curl -fsSL https://<internal-host>/install.sh | bash -s -- --host <robot-ip>
-```
+A copy of `install.sh` with no stamped URL (for example `portal/install.sh` from `main`) installs the latest release
+too; `--release v0.1.0` pins one, `--github [--ref REF]` installs any commit through the GitHub CLI (`gh auth login`
+first), and `--archive URL|FILE` installs a bundle you built yourself (below).
 
 From a local checkout:
 
@@ -39,7 +37,7 @@ them first with `--dry-run` (prints the plan and the unit files, changes nothing
 | `~/.local/lib/openyam-portal/current`, `previous` | symlinks to releases | swapped atomically |
 | `~/.local/share/openyam-portal/` | `operator.key` (0600), `bench.json`, `datasets/`, runtime files | kept; `bench.json` only changes with `--host`/`--scan` (doctor `--fix`) |
 | `~/.config/openyam-portal/portal.env` | installer settings (0600, `KEY=VALUE`, parsed, never sourced) | rewritten from flags + saved values; put back if the update fails |
-| `~/.config/openyam-portal/secrets.env` | optional, yours: `OPENYAM_JANE_GATEWAY_KEY` (0600), loaded by systemd | never written by the installer |
+| `~/.config/openyam-portal/secrets.env` | optional, yours: Jane's `JANE_LLM_*` settings and key (0600), loaded by systemd | never written by the installer |
 | `~/.config/systemd/user/openyam-portal.service` | portal service, `Restart=always` | rewritten; put back if the update fails |
 | `~/.config/systemd/user/openyam-portal-health.{service,timer}` | restart after 3 failed `/healthz` probes, every minute | rewritten; put back if the update fails |
 | `~/.local/state/openyam-portal/install.log`, `doctor-last.json` | installer log (no secrets), last doctor result | appended / replaced |
@@ -108,16 +106,25 @@ openyam-portal uninstall   # removes service and code, keeps recordings, key and
 `loginctl disable-linger $USER` if nothing else needs it. A reinstall right after `uninstall` reuses the kept
 `portal.env` (source, port, mode) and operator key.
 
-## Jane's gateway key
+## Jane's language model
 
-Jane's language-model layer needs `OPENYAM_JANE_GATEWAY_KEY`. It lives only in a file you own,
-`~/.config/openyam-portal/secrets.env` (mode 0600), which systemd loads into the service
+Jane's language-model layer is off until it is configured, and then calls only the endpoint you name. The settings
+live in a file you own, `~/.config/openyam-portal/secrets.env` (mode 0600), which systemd loads into the service
 (`EnvironmentFile=-…`, the `-` makes it optional). Without it Jane answers from her fast layer only.
 
+| Variable | Meaning |
+|---|---|
+| `JANE_LLM_API` | `openai` (OpenAI-compatible Chat Completions: OpenAI, vLLM, Ollama, a LiteLLM proxy ...) or `anthropic` (Anthropic Messages API). Unset: off |
+| `JANE_LLM_BASE_URL` | the API base, e.g. `https://api.openai.com/v1` or `http://127.0.0.1:11434/v1` (default: the provider's public endpoint) |
+| `JANE_LLM_API_KEY` | the key (`openyam-portal jane-key set` writes it); not needed for a local server |
+| `JANE_LLM_MODEL` | model id (default `claude-opus-5-5`, the model Jane runs on the floor) |
+| `JANE_LLM_EFFORT` | `high` (default) or `xhigh` |
+
 ```bash
+printf 'JANE_LLM_API=anthropic\nJANE_LLM_MODEL=claude-opus-5-5\n' >>~/.config/openyam-portal/secrets.env
 openyam-portal jane-key set       # paste the key (hidden), or: printf '%s\n' "$KEY" | openyam-portal jane-key set
 openyam-portal jane-key status    # set or not set; never prints the value
-openyam-portal jane-key clear     # removes the key line, keeps other lines (e.g. OPENYAM_JANE_GATEWAY_URL)
+openyam-portal jane-key clear     # removes the key line, keeps the other lines
 openyam-portal restart            # loads it; do this while the arms are idle
 ```
 
@@ -127,25 +134,28 @@ someone else, and tightens a group/world-readable one to 0600. A `--preview` uni
 preflight warns there: a preview has no operator key, so anyone who reaches it can make Jane's model calls.
 `--uninstall` keeps the file.
 
-## Building the GitHub-free bundle
+## Building the install bundle
 
 ```bash
-portal/ops/build-archive.sh --slim --out ./installer-bundle --base-url https://<internal-host>
+portal/ops/build-archive.sh --slim --out ./installer-bundle --base-url https://downloads.example.com/openyam
 ```
 
 writes `bench.tar.gz` (git archive of `HEAD`, reproducible), `bench.tar.gz.sha256` and `install.sh` with the
-archive URL stamped in. Serve the three files from the same HTTPS directory. `--worktree` packs the working tree
+archive URL stamped in. Serve the three files from the same HTTPS directory, or copy them to a machine without
+internet access and run `bash install.sh --archive bench.tar.gz`. `.github/workflows/release.yml` runs the same
+command for every `v*` tag with `--base-url https://github.com/couplet-physical-ai/openyam-bench/releases/download/<tag>` and attaches the three files to the release. `--worktree` packs the working tree
 instead of a commit, with exactly the same path rules (`portal/ops/archive_select.py`):
 
 - Never shipped, in any mode: `.git`, environments, `renders/`, caches and byte code, and anything that looks
   like a credential or a log (`.env`, `*.env`, `*.key`, `*.pem`, ssh keys, `.netrc`, `.pgpass`, `*.log`,
-  `logs/` ...). Dropped paths are listed by name. The build also fails if any file holds the gateway key or
-  archive token configured on the build machine (`OPENYAM_JANE_GATEWAY_KEY`, `OPENYAM_ARCHIVE_TOKEN`, or
+  `logs/` ...). Dropped paths are listed by name. The build also fails if any file holds the model API key or
+  archive token configured on the build machine (`JANE_LLM_API_KEY`, `OPENYAM_ARCHIVE_TOKEN`, or
   your `secrets.env`).
 - `--slim` (recommended; about 46 MB instead of 84 MB) ships only what an installed portal runs from:
 
   | Path | Why |
   |---|---|
+  | `LICENSE`, `NOTICE`, `LICENSES/`, `REUSE.toml` | licences and attributions |
   | `pyproject.toml`, `docs/quickstart.md` | the editable install (`readme` must exist) |
   | `openyam_bench/` | the portal, SDK, Jane runtime and the MuJoCo twin's scene, textures and render meshes |
   | `portal/install.sh`, `portal/ops/` | installer and operations CLI |
@@ -155,9 +165,11 @@ instead of a commit, with exactly the same path rules (`portal/ops/archive_selec
   | `portal-assets/jane/`, `tools/portal_jane_bundle.py` | Jane's pinned assets, and the tool that rebuilds her extension on other CPUs |
 
   Docs, tests, scenes, OrbLang, Isaac and kit assets, research notes and acceptance tooling stay home.
-- Jane: every file `portal-assets/jane/MANIFEST.json` pins must be in the archive with its pinned sha256.
-  The private repository includes both compiled libraries and the weights. For revisions missing a binary,
-  a local copy must match its pin; a missing, changed or unpinned asset fails the build. `--no-jane` omits Jane.
+- Jane: every file `portal-assets/jane/MANIFEST.json` pins must be in the archive with its pinned sha256, except
+  the large files the manifest lists under `large_files` (her compiled library and the ResNet-18 weights), which
+  are not in git: a matching copy in the worktree is included, otherwise they are left out with a note and the
+  installed portal gets them with `tools/portal_jane_bundle.py fetch-weights` and `build-ext` (see
+  `portal-assets/jane/README.md`). A changed or unpinned asset fails the build. `--no-jane` omits Jane.
 
 `--python PATH` picks the interpreter for the build helpers (default: python3.12, 3.11, 3.10, 3.13, then python3 on `PATH`; CI images may have no `/usr/bin/python3`).
 `--wheels --python-version 3.12` adds a wheelhouse so hosts without a package index can install with `--offline`.

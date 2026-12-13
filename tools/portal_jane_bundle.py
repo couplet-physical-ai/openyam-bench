@@ -2,6 +2,7 @@
 """Jane's portal assets: stage the pinned seed, build the extension for this machine, verify, pack and install.
 
     python tools/portal_jane_bundle.py stage   --inputs BUILD_INPUTS --agent-md FILE --agent-source TEXT
+    python tools/portal_jane_bundle.py fetch-weights [--from FILE.pth]
     python tools/portal_jane_bundle.py build-ext [--work DIR] [--jobs 2]
     python tools/portal_jane_bundle.py verify  [--root portal-assets/jane]
     python tools/portal_jane_bundle.py pack    --out DIR [--vendor CARGO_VENDOR_DIR]
@@ -11,8 +12,10 @@
 build-inputs directory into ``portal-assets/jane`` after checking every file against the build's own pin lists, and
 writes MANIFEST.json. ``build-ext`` compiles ``jl-py`` (the PyO3 shim) from the staged, pinned Rust sources in a scratch
 copy with an isolated CARGO_HOME and target dir (``cargo build --locked -p jl-py --release -j2``) and installs it as
-``ext/<platform>/jane_lib.abi3.so`` with a build.json; on x86_64 the champion's own pinned build is used and nothing is
-compiled. ``pack`` writes one tarball of the whole asset tree (+ optional vendored crates for offline rebuilds) with
+``ext/<platform>/jane_lib.abi3.so`` with a build.json; on x86_64 the champion's own pinned build is used when it is
+present (the public repository does not ship it, so there ``build-ext`` builds one). ``fetch-weights`` downloads
+torchvision's ResNet-18 (download.pytorch.org), checks its sha256 and writes the checker backbone as safetensors,
+checked against its MANIFEST.json pin. ``pack`` writes one tarball of the whole asset tree (+ optional vendored crates for offline rebuilds) with
 a sha256 file; ``install`` checks the sha256, unpacks without links or absolute paths, and verifies every pin.
 
 Every subprocess has a timeout; nothing prompts; nothing here touches git.
@@ -153,7 +156,8 @@ def cmd_build_ext(a) -> int:
     root = Path(a.root)
     tag = A.platform_tag()
     m = A.load_manifest(root)
-    if tag == "linux-x86_64" and not a.force:
+    pinned = root / A.LIBRARY_DIR / (m["champion"].get("x86_64_extension") or {}).get("path", "library/jane_lib.abi3.so")
+    if tag == "linux-x86_64" and pinned.is_file() and not a.force:
         print("x86_64: the champion's own pinned jane_lib is used; nothing to build (--force builds anyway)")
         return 0
     rust = root / "seed-library/rust"
@@ -231,6 +235,32 @@ def cmd_build_ext(a) -> int:
                                 "build_json_sha256": A.sha256_file(out_dir / "build.json")}
         _write_json(root / A.MANIFEST, m)
     print(json.dumps(build, indent=1))
+    return 0
+
+
+def cmd_fetch_weights(a) -> int:
+    """seed-library/models/resnet18.safetensors from torchvision's published weights, checked against its pin."""
+    root = Path(a.root)
+    m = A.load_manifest(root)
+    rel = "models/resnet18.safetensors"
+    want = (m["champion"].get("files") or {}).get(rel)
+    dst = root / A.LIBRARY_DIR / rel
+    if dst.is_file() and A.sha256_file(dst) == want:
+        print(f"{dst}: already present and matches its pin")
+        return 0
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".part")
+    cmd = [sys.executable, str(ROOT / "tools" / "fetch_backbone.py"), str(tmp)] + (["--from", a.src] if a.src else [])
+    r = subprocess.run(cmd, timeout=1800, check=False)
+    if r.returncode != 0:
+        tmp.unlink(missing_ok=True)
+        return r.returncode
+    if A.sha256_file(tmp) != want:
+        tmp.unlink(missing_ok=True)
+        print(f"refused: the converted weights do not match MANIFEST.json ({rel})", file=sys.stderr)
+        return 2
+    os.replace(tmp, dst)
+    print(f"{dst}: written and verified")
     return 0
 
 
@@ -338,6 +368,8 @@ def main(argv=None) -> int:
                    "gate builds x86_64); default: a plain cargo build for this machine's glibc")
     b.add_argument("--force", action="store_true")
     b.add_argument("--pin", action="store_true", help="record this build as the bundle's reference build")
+    w = sub.add_parser("fetch-weights")
+    w.add_argument("--from", dest="src", help="a local copy of resnet18-f37072fd.pth instead of downloading it")
     sub.add_parser("verify")
     p = sub.add_parser("pack")
     p.add_argument("--out", required=True)
@@ -346,8 +378,8 @@ def main(argv=None) -> int:
     i.add_argument("tarball")
     i.add_argument("--sha256")
     a = ap.parse_args(argv)
-    return {"stage": cmd_stage, "build-ext": cmd_build_ext, "verify": cmd_verify, "pack": cmd_pack,
-            "install": cmd_install}[a.cmd](a)
+    return {"stage": cmd_stage, "build-ext": cmd_build_ext, "fetch-weights": cmd_fetch_weights, "verify": cmd_verify,
+            "pack": cmd_pack, "install": cmd_install}[a.cmd](a)
 
 
 if __name__ == "__main__":

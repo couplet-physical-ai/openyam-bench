@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the GitHub-free install bundle for the portal: bench.tar.gz, bench.tar.gz.sha256 and install.sh.
+# Build the portal's install bundle (what release.yml attaches to a GitHub Release): bench.tar.gz,
+# bench.tar.gz.sha256 and install.sh.
 #
 #   portal/ops/build-archive.sh --out DIR [--src CHECKOUT] [--ref REF | --worktree] [--slim] [--no-jane]
 #                               [--base-url https://host/path] [--python PATH]
@@ -10,7 +11,8 @@
 # The archive is reproducible for a given commit (git archive + gzip -n). Both modes use the same rules
 # (portal/ops/archive_select.py): renders/, caches, environments, credentials and logs never ship; --slim
 # keeps only what an installed portal runs from (package, installer, specs, URDF/MJCF/meshes, Jane's pinned
-# assets, licenses). Jane's binaries must match MANIFEST.json, including any fallback from the worktree.
+# assets, licenses). Jane's pinned files must match MANIFEST.json; her large binaries (not in git) are left out
+# unless a matching copy is in the worktree.
 set -Eeuo pipefail
 export GIT_TERMINAL_PROMPT=0 PIP_NO_INPUT=1
 
@@ -105,7 +107,7 @@ if [[ $WHEELS -eq 1 ]]; then
     -r "$STAGE/requirements.txt" -d "$TREE/wheels"
 fi
 
-# Never ship a configured gateway key or archive token, whatever file it hides in.
+# Never ship a configured model API key or archive token, whatever file it hides in.
 "$PY" "$SELECT" scan "$TREE"
 
 # Reproducible tarball: sorted names, fixed owner and mtime, gzip without name/time.

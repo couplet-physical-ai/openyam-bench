@@ -80,7 +80,7 @@ def test_reach_left_runs_through_the_guarded_bench(rig):
     j = _wait_job(c)
     assert j["status"] == "succeeded", j
     ev = j.get("evidence") or {}
-    assert ev["champion"]["files_sha"] == "3c8b1959" and len(ev["motion"]["moves"]) == 2
+    assert ev["champion"]["files_sha"] in ("493ea8b6", None) and len(ev["motion"]["moves"]) == 2
     assert all(m["tcp_error_m"] < 0.015 for m in ev["motion"]["moves"])
     assert np.allclose(rt.b.refresh().left.q, q0, atol=2e-3)
     assert any("champion" in line for line in j["log"])

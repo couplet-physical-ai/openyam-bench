@@ -65,8 +65,8 @@ switch for every first motion.</p>
 
 <section class="step">
   <h2><span class="n">3</span>Install the portal on the Devbox</h2>
-  <p>As a normal user (<code>gh auth login</code> first). <code>--host</code> is where the Anvil web app runs:</p>
-  <pre>curl -fsSL https://raw.githubusercontent.com/couplet-physical-ai/openyam-bench/main/portal/install.sh \
+  <p>As a normal user. <code>--host</code> is where the Anvil web app runs:</p>
+  <pre>curl -fsSL https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/install.sh \
   | bash -s -- --host 127.0.0.1</pre>
   <p>Add <code>--check</code> for the read-only preflight. Day to day:
     <code>openyam-portal status</code>, <code>link</code>, <code>doctor</code>, <code>logs -n 200</code>,

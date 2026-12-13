@@ -907,12 +907,23 @@ def test_archive_with_path_traversal_is_refused(env: Env, tmp_path: Path):
 
 
 def test_piped_one_liner_reads_whole_script(env: Env, tmp_path: Path):
-    """`gh api ... | bash -s -- ARGS` / `curl ... | bash -s -- ARGS`: stdin is the script itself."""
+    """`curl ... | bash -s -- ARGS`: stdin is the script itself; with no source anywhere it installs the latest
+    GitHub Release's archive."""
     cmd = f"cat {INSTALL} | bash -s -- --dry-run --python {REAL_PY} --port {env.port} --mode mock"
     r = subprocess.run(["bash", "-c", cmd], env=env.env(), capture_output=True, text=True, timeout=120)
-    assert r.returncode == 0, r.stderr
-    assert "github.com/couplet-physical-ai/openyam-bench@main via gh" in r.stderr
+    # (the stub curl reaches nothing, so the preflight reports the release unreachable; the plan is still printed)
+    assert ("fetch archive https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/bench.tar.gz"
+            in r.stderr)
     assert "keep the newest 3 releases" in r.stderr and env.files() == set()
+
+
+def test_release_flag_picks_that_release(env: Env, tmp_path: Path):
+    cmd = f"cat {INSTALL} | bash -s -- --dry-run --python {REAL_PY} --port {env.port} --mode mock --release v1.2.3"
+    r = subprocess.run(["bash", "-c", cmd], env=env.env(), capture_output=True, text=True, timeout=120)
+    assert "https://github.com/couplet-physical-ai/openyam-bench/releases/download/v1.2.3/bench.tar.gz" in r.stderr
+    bad = subprocess.run(["bash", "-c", f"cat {INSTALL} | bash -s -- --dry-run --release 'v1;x'"], env=env.env(),
+                         capture_output=True, text=True, timeout=120)
+    assert bad.returncode != 0 and "--release expects a tag name" in bad.stderr
 
 
 def test_github_source_uses_gh_tarball(env: Env, tmp_path: Path):
@@ -922,7 +933,7 @@ def test_github_source_uses_gh_tarball(env: Env, tmp_path: Path):
         tf.add(src, arcname="example-org-openyam-bench-0123456")
     piped = tmp_path / "piped-install.sh"  # as if fetched with gh api ... | bash (not inside a checkout)
     shutil.copy(INSTALL, piped)
-    r = env.run("--python", REAL_PY, "--port", str(env.port), "--health-timeout", "5", "--mode", "mock",
+    r = env.run("--github", "--python", REAL_PY, "--port", str(env.port), "--health-timeout", "5", "--mode", "mock",
                 script=piped, STUB_TARBALL=str(tarball))
     assert r.returncode == 0, r.stderr
     calls = env.calls()
@@ -991,14 +1002,14 @@ def test_jane_key_secrets_file(env: Env, tmp_path: Path):
 
     # set through the ops CLI from stdin: 0600, value never echoed; other lines survive set and clear
     secrets.parent.mkdir(parents=True, exist_ok=True)
-    secrets.write_text("OPENYAM_JANE_GATEWAY_URL=https://llm.example.internal/v1/chat/completions\n")
+    secrets.write_text("JANE_LLM_BASE_URL=https://llm.example.com/v1\n")
     secrets.chmod(0o600)
     r = _cli(env, "jane-key", "set", stdin=JANE_KEY + "\n")
     assert r.returncode == 0, r.stderr
     assert JANE_KEY not in r.stdout + r.stderr
     assert stat.S_IMODE(secrets.stat().st_mode) == 0o600
     lines = secrets.read_text().splitlines()
-    assert f"OPENYAM_JANE_GATEWAY_KEY={JANE_KEY}" in lines and lines[0].startswith("OPENYAM_JANE_GATEWAY_URL=")
+    assert f"JANE_LLM_API_KEY={JANE_KEY}" in lines and lines[0].startswith("JANE_LLM_BASE_URL=")
     r = _cli(env, "jane-key", "status")
     assert r.returncode == 0 and "set in" in r.stdout and JANE_KEY not in r.stdout
     r = _cli(env, "status")
@@ -1013,7 +1024,7 @@ def test_jane_key_secrets_file(env: Env, tmp_path: Path):
     assert stat.S_IMODE(secrets.stat().st_mode) == 0o644  # dry run changed nothing
     r = env.run("--health-timeout", "5", "--no-link")
     assert r.returncode == 0, r.stderr
-    assert "OPENYAM_JANE_GATEWAY_KEY set in" in r.stderr
+    assert "JANE_LLM_API_KEY set in" in r.stderr
     assert stat.S_IMODE(secrets.stat().st_mode) == 0o600
     log = (env.home / ".local/state/openyam-portal/install.log").read_text()
     places = [r.stdout, r.stderr, log, env.conf.read_text(), env.calls()]
@@ -1041,7 +1052,7 @@ def test_jane_key_secrets_file(env: Env, tmp_path: Path):
 
     r = _cli(env, "jane-key", "clear")
     assert r.returncode == 0, r.stderr
-    assert JANE_KEY not in secrets.read_text() and "OPENYAM_JANE_GATEWAY_URL=" in secrets.read_text()
+    assert JANE_KEY not in secrets.read_text() and "JANE_LLM_BASE_URL=" in secrets.read_text()
 
     # uninstall keeps the secrets file with the rest of the configuration
     assert env.run("--uninstall").returncode == 0
@@ -1053,7 +1064,7 @@ def test_foreign_secrets_file_is_refused(env: Env, tmp_path: Path):
     src = make_source(tmp_path / "src")
     secrets = env.home / ".config/openyam-portal/secrets.env"
     secrets.parent.mkdir(parents=True)
-    secrets.write_text(f"OPENYAM_JANE_GATEWAY_KEY={JANE_KEY}\n")
+    secrets.write_text(f"JANE_LLM_API_KEY={JANE_KEY}\n")
     secrets.chmod(0o600)
     os.chown(secrets, 65534, 65534)
     r = env.install(src, "--check")
@@ -1097,7 +1108,7 @@ def make_bench_source(path: Path) -> Path:
         "portal/acceptance/acc_api.py": "",
         "openyam_bench/models/mujoco/bench_scene.xml": "<mujoco/>", "openyam_bench/portal/web/index.html": "<html>",
         # credentials and logs: never shipped
-        ".env": "OPENYAM_JANE_GATEWAY_KEY=x", "openyam_bench/portal/operator.key": "k", "docs/id_ed25519": "k",
+        ".env": "JANE_LLM_API_KEY=x", "openyam_bench/portal/operator.key": "k", "docs/id_ed25519": "k",
         "specs/.netrc": "machine x", ".pgpass": "*:*:*:*:pw", "logs/run.txt": "log", "openyam_bench/debug.log": "log",
         "portal/ops/secrets.env": "K=v", "openyam_bench/creds/aws-credentials.json": "{}",
     }
@@ -1187,8 +1198,18 @@ def test_archive_refuses_bad_jane_assets(env: Env, tmp_path: Path):
     r = _build(src, tmp_path / "o1", "--slim", env=env)
     assert r.returncode != 0 and "does not match" in r.stderr and not (tmp_path / "o1" / "bench.tar.gz").exists()
     lib.unlink()
+    # a large file (MANIFEST.json large_files) that is not there is left out with a note, never invented
     r = _build(src, tmp_path / "o2", "--slim", env=env)
-    assert r.returncode != 0 and "jane_lib.abi3.so is missing" in r.stderr
+    assert r.returncode == 0 and "not included (seed-library/library/jane_lib.abi3.so)" in r.stderr
+    with tarfile.open(tmp_path / "o2" / "bench.tar.gz") as tf:
+        assert not any(n.endswith("seed-library/library/jane_lib.abi3.so") for n in tf.getnames())
+    # any other pinned file must be there
+    notes = next(p for p in (jane / "notes").iterdir() if p.is_file())
+    keep = notes.read_bytes()
+    notes.unlink()
+    r = _build(src, tmp_path / "o2b", "--slim", env=env)
+    assert r.returncode != 0 and f"{notes.name} is missing" in r.stderr
+    notes.write_bytes(keep)
     lib.write_bytes(JANE_FILES["seed-library/library/jane_lib.abi3.so"])
     (jane / "seed-library/library/extra.py").write_text("")
     r = _build(src, tmp_path / "o3", "--slim", env=env)
@@ -1200,13 +1221,13 @@ def test_archive_refuses_bad_jane_assets(env: Env, tmp_path: Path):
 def test_archive_refuses_a_configured_key_in_the_source(env: Env, tmp_path: Path):
     src = make_bench_source(tmp_path / "src")
     (src / "openyam_bench/portal/settings_note.py").write_text(f'KEY = "{JANE_KEY}"\n')
-    r = _build(src, tmp_path / "o", "--slim", env=env, OPENYAM_JANE_GATEWAY_KEY=JANE_KEY)
+    r = _build(src, tmp_path / "o", "--slim", env=env, JANE_LLM_API_KEY=JANE_KEY)
     assert r.returncode != 0 and "settings_note.py contains a credential value" in r.stderr
     assert JANE_KEY not in r.stdout + r.stderr and not (tmp_path / "o" / "bench.tar.gz").exists()
     # the builder's own secrets.env counts as configured too
     secrets = env.home / ".config/openyam-portal/secrets.env"
     secrets.parent.mkdir(parents=True)
-    secrets.write_text(f"OPENYAM_JANE_GATEWAY_KEY={JANE_KEY}\n")
+    secrets.write_text(f"JANE_LLM_API_KEY={JANE_KEY}\n")
     r = _build(src, tmp_path / "o", "--slim", env=env)
     assert r.returncode != 0 and "contains a credential value" in r.stderr
 

@@ -52,9 +52,16 @@ Without MuJoCo, the stand-in simulator needs nothing:
 python -m openyam_bench.portal --mode mock
 ```
 
-Both modes are simulation only. On the real bench the portal runs on the Devbox with `--mode anvil`; install it there
-with `portal/install.sh` (see [Bring up the real bench](docs/guides/integration.md) and
-[`portal/ops/README.md`](portal/ops/README.md)).
+Both modes are simulation only. On the real bench the portal runs on the Devbox as a user service with
+`--mode anvil`, installed from the latest GitHub Release:
+
+```bash
+curl -fsSL https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/install.sh | bash -s -- --host 127.0.0.1
+```
+
+See [Bring up the real bench](docs/guides/integration.md) and [`portal/ops/README.md`](portal/ops/README.md).
+Jane's model layer is optional and provider-neutral (`JANE_LLM_API`, `JANE_LLM_BASE_URL`, `JANE_LLM_API_KEY`,
+`JANE_LLM_MODEL`); without it she answers from her fast layer.
 
 ## Drive the bench from Python
 

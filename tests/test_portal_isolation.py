@@ -6,7 +6,7 @@ from openyam_bench.portal import runtime
 
 
 def test_spawn_environment_is_opt_in(monkeypatch, tmp_path):
-    sensitive = ["LLM_API_KEY", "OPENYAM_JANE_GATEWAY_KEY", "OPENYAM_OPERATOR_KEY", "PYTHON_TEST_SECRET",
+    sensitive = ["LLM_API_KEY", "JANE_LLM_API_KEY", "OPENYAM_OPERATOR_KEY", "PYTHON_TEST_SECRET",
                  "MUJOCO_TOKEN", "AUTH_COOKIE", "NOTIFY_SOCKET", "OPENYAM_SOMETHING_NEW", "UNRECOGNIZED",
                  "HTTP_PROXY", "HTTPS_PROXY", "AWS_SESSION_TOKEN"]
     for name in sensitive:

@@ -13,7 +13,7 @@ Devboxes on Anvil's current software (the Anvil web app on port 8026, since late
 Bring those up with the OpenYAM portal instead, installed on the Devbox with one command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/couplet-physical-ai/openyam-bench/main/portal/install.sh \
+curl -fsSL https://github.com/couplet-physical-ai/openyam-bench/releases/latest/download/install.sh \
   | bash -s -- --host 127.0.0.1
 ```
 

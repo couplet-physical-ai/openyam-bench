@@ -45,7 +45,7 @@ def bench():
 
 @pytest.fixture(autouse=True)
 def _no_llm(monkeypatch):
-    for k in (H.KEY_ENV, H.URL_ENV, H.MODEL_ENV, H.EFFORT_ENV):
+    for k in (H.API_ENV, H.KEY_ENV, H.URL_ENV, H.MODEL_ENV, H.EFFORT_ENV):
         monkeypatch.delenv(k, raising=False)
 
 
@@ -75,11 +75,12 @@ def _run(b, task, cancelled=_never):
 def test_assets_reproduce_the_seed_identities():
     v = A.verify()
     assert v["ok"], v["problems"]
-    assert v["library"]["files_sha"] == "3c8b1959" and v["library"]["files"] == 85
+    assert v["library"]["files_sha"] in ("493ea8b6", None) and v["library"]["files"] == 85
     assert v["harness"]["files_sha"] == "55be0610" and v["harness"]["files"] == 4
     assert v["notes"] == {"AGENT.md": True, "veil-vocabulary.txt": True}
     m = v["manifest"]["champion"]
-    assert m["sources_sha256"].startswith("e76c31e8") and m["lock_sha256"].startswith("0473e50f")
+    # public copy: three edited files (licence field, two comments) give new sources; the seed's were e76c31e8
+    assert m["sources_sha256"].startswith("cd548d4d") and m["lock_sha256"].startswith("0473e50f")
     assert m["x86_64_extension"]["sha256"].startswith("0104adf0")
     assert A.sources_sha(A.assets_root() / "seed-library/rust") == m["sources_sha256"]
 
@@ -99,7 +100,7 @@ def test_verify_reports_missing_changed_and_extra_files(tmp_path, monkeypatch):
     (tmp_path / A.MANIFEST).write_text(json.dumps(man))
     v = A.verify(tmp_path, tag="linux-x86_64")
     assert v["library"]["ok"] and v["harness"]["ok"]
-    assert any("x86_64 jane_lib is missing" in p for p in v["problems"])   # no extension: not ok, and says why
+    assert any("no jane_lib for linux-x86_64" in p for p in v["problems"])   # no extension: not ok, and says why
     time.sleep(0.01)
     (lib / "library/r1.py").write_text("x = 2\n")
     (harn / "extra.txt").write_text("?")
@@ -128,7 +129,7 @@ def test_bundle_tool_verify_cli():
                        text=True, timeout=120, check=False)
     assert r.returncode == 0, r.stderr
     out = json.loads(r.stdout)
-    assert out["ok"] and out["library"]["files_sha"] == "3c8b1959"
+    assert out["ok"] and out["library"]["files_sha"] in ("493ea8b6", None)
 
 
 def test_bundle_install_refuses_bad_members(tmp_path):
@@ -165,7 +166,8 @@ def test_unavailable_assets_are_reported_not_faked(tmp_path):
 
 @needs_champion
 def test_a_checkout_without_the_payload_says_what_is_missing(tmp_path):
-    """A partial copy missing the three pinned binaries must not claim that Jane is ready."""
+    """A partial copy missing the pinned binaries must not claim that Jane is ready. The pinned x86_64 build may be
+    absent (a rebuild under ext/ replaces it); the weights may not."""
     import shutil
 
     root = A.assets_root()
@@ -175,8 +177,10 @@ def test_a_checkout_without_the_payload_says_what_is_missing(tmp_path):
     for tag in ("linux-x86_64", "linux-aarch64"):
         v = A.verify(dst, tag=tag)
         assert not v["ok"] and v["harness"]["ok"] and all(v["notes"].values())
-        assert sorted(v["library"]["missing"]) == ["library/jane_lib.abi3.so", "models/resnet18.safetensors"]
-        assert v["problems"][0].startswith("library 3c8b1959: 2 missing")
+        assert v["library"]["missing"] == ["models/resnet18.safetensors"]
+        assert v["library"]["absent"] == ["library/jane_lib.abi3.so"]
+        assert v["problems"][0].startswith("library 493ea8b6: 1 missing")
+        assert "build-ext" in v["extension"]["detail"]
 
 
 # ---------------------------------------------------------------------------------------------------- identity
@@ -187,7 +191,7 @@ def test_identity_and_catalog():
     assert ident["ready"] is True
     assert ident["library"] == "jhlib_3c8b1959.library.r6" and ident["harness"] == "55be0610"
     assert ident["build"].startswith("generic-rs-3+")
-    assert "3c8b1959" in ident["detail"] and "language model off" in ident["detail"]
+    assert "493ea8b6" in ident["detail"] and "language model off" in ident["detail"]
     cat = jane.catalog()
     assert [t["id"] for t in cat] == ["clear-check", "reach-left", "reach-right"]
     for t in cat:
@@ -222,7 +226,7 @@ def test_clear_check_on_mock(bench, monkeypatch):
     assert len(mons) >= 6 and all(d["who"] == "champion" and d["answer"]["confident"] for d in mons)
     assert all(d["frames"]["top"]["w"] == 640 for d in mons)
     assert ev["motion"]["commanded"] == [] and ev["motion"]["max_joint_drift_rad"] < 1e-6
-    assert ev["champion"]["files_sha"] == "3c8b1959" and ev["harness"]["files_sha"] == "55be0610"
+    assert ev["champion"]["files_sha"] in ("493ea8b6", None) and ev["harness"]["files_sha"] == "55be0610"
     assert "operator-provided" in ev["routine"]["author"]
     assert ev["shift"]["harness"]["calls"] == 0 and "off" in ev["shift"]["harness"]["llm"]
     assert any("champion" in m for m in log)
@@ -393,8 +397,9 @@ def gateway(monkeypatch):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _FakeGateway)
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
+    monkeypatch.setenv(H.API_ENV, "openai")
     monkeypatch.setenv(H.KEY_ENV, "test-key-not-a-secret")
-    monkeypatch.setenv(H.URL_ENV, f"http://127.0.0.1:{srv.server_address[1]}/v1/chat/completions")
+    monkeypatch.setenv(H.URL_ENV, f"http://127.0.0.1:{srv.server_address[1]}/v1")
     yield _FakeGateway
     srv.shutdown()
 
@@ -456,6 +461,7 @@ def test_veil_vocabulary_is_pinned_and_fails_closed(monkeypatch):
     assert veil.lint("generic:reach/no_ik:regrasp after 1/3 s at 12/12") == []
     assert veil.scrub_text("withheld:T1.retry: no ball found in /srv/x/y/z.png") == "no ball found in z.png"
     rt = H.Realtime(H.load(), H.Gateway())
+    monkeypatch.setenv(H.API_ENV, "openai")
     monkeypatch.setenv(H.KEY_ENV, "k")
     out = rt.ask("the arm is in the simulation", [], H.DECIDE_ACTIONS)
     assert out["skipped"] == "veil" and out["veil"] == ["simulat"] and rt.n_calls == 0

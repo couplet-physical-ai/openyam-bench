@@ -29,7 +29,7 @@ SDK versions the doctor prints, and what the Anvil web app's header shows. Never
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `curl: (6) Could not resolve host` or a timeout on `raw.githubusercontent.com` | the Devbox has no internet access | copy `install.sh` and an archive built by `portal/ops/build-archive.sh` to the Devbox and run `bash install.sh --archive bench.tar.gz --host 127.0.0.1` |
+| `curl: (6) Could not resolve host` or a timeout on `github.com` | the Devbox has no internet access | copy `install.sh` and an archive built by `portal/ops/build-archive.sh` to the Devbox and run `bash install.sh --archive bench.tar.gz --host 127.0.0.1` |
 | `curl` gets HTML, or `bash` reports a syntax error on `<!DOCTYPE` | a proxy or captive-portal page came back instead of the script | check the URL and the network |
 | `archive checksum mismatch` | the archive changed while it downloaded, or a proxy altered it | run the command again; if it repeats, open an issue on the repository |
 | `gh: ... 404` or `HTTP 403` from `gh api` | `gh` is not signed in, or the ref does not exist | `gh auth status`; check `--ref` |
@@ -119,7 +119,7 @@ SDK versions the doctor prints, and what the Anvil web app's header shows. Never
 | Jane panel: "no jane_lib built for <platform>" | a CPU architecture the bundle has no build for | run the portal on the Devbox (x86_64), or build the extension with `tools/portal_jane_bundle.py build-ext` |
 | A reach fails at once: "not started: the left arm is ... rad from Anvil's ready pose" | the reach starts only within 0.35 rad of Anvil's ready pose and never homes the arm | Home the arm in the portal, then Run task |
 | A task stops with a give-up | the champion decided the stage cannot succeed (for example a hand stayed in the work area) | read the task log and Evidence; clear the area; run again |
-| Chat says no language model is configured | no gateway key | `openyam-portal jane-key set`, then `openyam-portal restart` while idle; without the key, chat answers from the portal state |
+| Chat says no language model is configured | `JANE_LLM_API` or `JANE_LLM_API_KEY` not set | `openyam-portal jane-key set`, then `openyam-portal restart` while idle; without the key, chat answers from the portal state |
 | "A Jane task is running. Cancel it first." | jog, home and gripper wait for the task | Cancel task or Stop |
 
 ## Recording and export

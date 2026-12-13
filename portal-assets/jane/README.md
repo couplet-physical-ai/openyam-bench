@@ -1,19 +1,26 @@
 # Jane on the OpenYAM portal: pinned assets
 
 This directory holds what the portal needs to run Jane: the **lineage-14 champion library** and its **harness**,
-copied from the frozen seed. Everything is checked against `MANIFEST.json` before it loads, and nothing here was
-edited. The code that uses these files is `openyam_bench/jane/`. The bundle tool is `tools/portal_jane_bundle.py`.
+copied from the frozen seed. Everything is checked against `MANIFEST.json` before it loads. The code that uses these
+files is `openyam_bench/jane/`. The bundle tool is `tools/portal_jane_bundle.py`.
+
+**Public copy.** Three files differ from the private seed: the Rust workspace's `Cargo.toml` (licence field
+`Apache-2.0`, authors) and two source comments (`jl-py/src/lib.rs`, `jl-r1/src/transfer.rs`), the same edits as the
+public [jane-lib](https://github.com/couplet-physical-ai/jane-lib). No code changed, but the identities change with
+the bytes: this copy's library `files_sha` is **493ea8b6** (the seed's was 3c8b1959; the import name stays
+`jhlib_3c8b1959`), and `sources_sha256` and the champion's file pins in `MANIFEST.json` are recomputed. The two large
+files are not in git: see [Get the large files](#get-the-large-files).
 
 ## 1. What this is (provenance)
 
 | item | identity | where it came from |
 |---|---|---|
-| champion library (L1, Jane's fast layer) | `files_sha` **3c8b1959**, 85 files, loaded as `jhlib_3c8b1959.library.r6` | Gate 5 rehearsal `build-inputs/seed-library`, read only, every file checked against `pins/seed-library.SHA256SUMS` (sha256 `d07f2cf0…`) |
+| champion library (L1, Jane's fast layer) | `files_sha` **493ea8b6** in this public copy (seed: 3c8b1959), 85 files, loaded as `jhlib_3c8b1959.library.r6` | Gate 5 rehearsal `build-inputs/seed-library`, read only, every file checked against `pins/seed-library.SHA256SUMS` (sha256 `d07f2cf0…`) |
 | harness | `files_sha` **55be0610**, 4 files (`settings.json`, `skills/realtime/SKILL.md`, `skills/crystallizer/{SKILL.md,recipe.json}`) | `…/build-inputs/seed-harness`, read only, checked against `pins/seed-harness.SHA256SUMS` (`7efdf69a…`) |
 | Jane's identity notes | `notes/AGENT.md`, sha256 `ce0e774d…` | jane-hegemon `5c107cd4:jane/AGENT.md`, git blob `ee075725`. This is the checkout lineage 14 ran from, and the blob is unchanged on origin/main `13332111` |
 | Veil vocabulary | `notes/veil-vocabulary.txt`, sha256 `3275a9a6…` | jane-hegemon origin/main `13332111:veil/vocabulary.txt`, blob `ddd1780b` |
-| x86_64 `jane_lib` | `seed-library/library/jane_lib.abi3.so`, sha256 `0104adf0…`, glibc 2.28, abi3 py310, x86-64-v3 | part of the seed. Its own `build.json` binds it to sources `e76c31e8…` and `Cargo.lock` `0473e50f…`, the same values we recompute from `seed-library/rust` here |
-| aarch64 `jane_lib` | `ext/linux-aarch64/jane_lib.abi3.so`, sha256 `10c8d8a9…`, glibc floor 2.28, stripped | built on a workstation from the pinned sources (section 4). `ext/linux-aarch64/build.json` |
+| x86_64 `jane_lib` | `seed-library/library/jane_lib.abi3.so`, sha256 `0104adf0…`, glibc 2.28, abi3 py310, x86-64-v3 | part of the seed, not in this repository. Where it is absent the portal uses a build from the pinned sources ([below](#get-the-large-files)) |
+| checker weights | `seed-library/models/resnet18.safetensors`, sha256 `0f8bfa1e…` | torchvision's ResNet-18 (IMAGENET1K_V1, `resnet18-f37072fd.pth`) without the classifier, as safetensors; not in this repository: `tools/portal_jane_bundle.py fetch-weights` makes the identical file ([below](#get-the-large-files)) |
 
 **Why this is the champion.** Lineage 14 seeded from library 3c8b1959 and harness 55be0610. The operator seed
 override at the L14 freeze records the .so as `0104adf0`. After generation 1 the driver kept the seed as
@@ -24,7 +31,22 @@ commit `6f41865a`), and `build-inputs/INPUTS-REVIEW.md` sections 2–3 (sha256 `
 
 **Re-check it yourself:** `python tools/portal_jane_bundle.py verify` recomputes `files_sha` with jane-hegemon's own
 recipe (`stage/round.py`) and the Rust `sources_sha256` with `night/jlbuild.py`'s recipe, and checks every file
-against the manifest. Expected output: `"ok": true`, library `3c8b1959`, harness `55be0610`.
+against the manifest. Expected output: `"ok": true`, library `493ea8b6` (or `null` with `absent:
+["library/jane_lib.abi3.so"]` when a local build replaces the champion's x86_64 binary), harness `55be0610`.
+
+## Get the large files
+
+From a checkout or an installed release (`~/.local/lib/openyam-portal/current`), with its Python:
+
+```bash
+python tools/portal_jane_bundle.py fetch-weights   # torchvision resnet18-f37072fd.pth from download.pytorch.org,
+                                                   # sha256-checked, converted without torch, checked against the pin
+python tools/portal_jane_bundle.py build-ext       # jane_lib from seed-library/rust into ext/<platform>/ (Rust 1.99.0)
+python tools/portal_jane_bundle.py verify          # "ok": true
+```
+
+`build-ext` needs a Rust toolchain (`rustup`; the tool selects 1.99.0) and crates.io, or `--vendor DIR` offline; see
+section 4 for the glibc-floor build. Restart the portal afterwards (`openyam-portal restart`).
 
 ## 2. What answers what on the portal (actual scope)
 
@@ -34,7 +56,7 @@ against the manifest. Expected output: `"ok": true`, library `3c8b1959`, harness
 | Is it clear again? (`hold`, every 1/3 s while the arm waits, until 2 clear votes in a row, at most 8 s) | **champion** | the live `top` frame |
 | What next, after a failed attempt? (`decide`) | **champion**: failure taxonomy → recovery ladder → typed step (`RETRY_STAGE`, `REGRASP`, `REPLAN_TO_OBSERVED`, `WAIT_CLEAR`, `GIVE_UP`), or its `default_decide` when it has no answer | the routine's failure text, attempt history, sensors, frames |
 | Should Jane herself be asked? | **harness** `settings.json`: the fast layer gives no answer, gives up, is unsure, or the same failure family repeats (`repeat_family_after` 2). Budget: 6 calls per job | the champion's answer |
-| Jane's step when asked | **Jane** (Claude Opus 5.5, effort high, system prompt = `AGENT.md` + `skills/realtime/SKILL.md`) when a gateway key is set; otherwise the champion's step stands and the evidence records `skipped: no_key` | the decide state plus up to 3 JPEG frames (512 px) |
+| Jane's step when asked | **Jane** (Claude Opus 5.5 on the floor; any model you configure here, effort high, system prompt = `AGENT.md` + `skills/realtime/SKILL.md`) when a model is configured (section 6); otherwise the champion's step stands and the evidence records `skipped: no_key` | the decide state plus up to 3 JPEG frames (512 px) |
 | The motion | **operator-provided bench routines** in `openyam_bench/jane/routines.py`, labeled as such in every result. Neither the champion nor Jane plans motion here | the SDK (`ik`, `move_joints`, `refresh`) |
 
 Tasks: `clear-check` (no motion, 10 s watch), `reach-left` and `reach-right` (the arm goes from near Anvil's ready
@@ -96,8 +118,8 @@ identical frame (`reuse=exact`).
 
 | platform | `jane_lib` used | needs |
 |---|---|---|
-| Linux x86_64 (tower, hosted preview) | the champion's own build `0104adf0`, byte-identical to the seed | glibc ≥ 2.28 and a CPU with x86-64-v3 (AVX2, BMI2, FMA, …). Without v3 the portal reports Jane unavailable with the missing flags, never a crash. `build-ext --force` then makes a generic build in `ext/linux-x86_64/` |
-| Linux aarch64 (devbox) | `ext/linux-aarch64` (`10c8d8a9…`) built from the pinned sources | glibc ≥ 2.28 |
+| Linux x86_64 | the champion's own build `0104adf0` when present (it needs a CPU with x86-64-v3: AVX2, BMI2, FMA, …), else `ext/linux-x86_64/` built from the pinned sources | glibc ≥ 2.28 |
+| Linux aarch64 | `ext/linux-aarch64/` built from the pinned sources | glibc ≥ 2.28 |
 | any | Python ≥ 3.10 (abi3), numpy, pillow (already in the bench's dependencies); no other Python packages | the language model is optional: stdlib `urllib` |
 
 **Build (any Linux, about 2 minutes at `-j2`, nothing heavy):**
@@ -121,8 +143,7 @@ python tools/portal_jane_bundle.py install openyam-jane-l14-3c8b1959-55be0610.ta
 python tools/portal_jane_bundle.py pack --out DIR [--vendor VENDOR_DIR]                  # maintainers
 ```
 
-The private checkout and installer include both `jane_lib.abi3.so` builds and `models/resnet18.safetensors`.
-No separate download is needed. For a standalone bundle, `install` checks its sha256, refuses links and absolute
+For a standalone bundle, `install` checks its sha256, refuses links and absolute
 or `..` members, unpacks, and verifies every pin. `OPENYAM_JANE_ASSETS=/path` points the portal at another copy
 of this tree.
 
@@ -130,12 +151,14 @@ of this tree.
 
 | variable | meaning | default |
 |---|---|---|
-| `OPENYAM_JANE_GATEWAY_KEY` | gateway key, read per call; never logged, stored or returned | unset: Jane's model is off, escalations are recorded as `skipped: no_key` |
-| `OPENYAM_JANE_GATEWAY_URL` | OpenAI-style chat completions URL | `https://llm.example.internal/v1/chat/completions` |
-| `OPENYAM_JANE_MODEL` | model id or alias (`opus` where the gateway allowlists the alias) | `claude-opus-5-5` |
-| `OPENYAM_JANE_EFFORT` | `high` or `xhigh` | `high`, as on the floor |
+| `JANE_LLM_API` | `openai` (OpenAI-compatible Chat Completions, `POST {base}/chat/completions`) or `anthropic` (Anthropic Messages API, `POST {base}/v1/messages`) | unset: Jane's model is off, escalations are recorded as `skipped: no_key` |
+| `JANE_LLM_BASE_URL` | the API base URL | `https://api.openai.com/v1` / `https://api.anthropic.com` |
+| `JANE_LLM_API_KEY` | key, read per call; never logged, stored or returned. Not needed for a local server that takes none | unset |
+| `JANE_LLM_MODEL` | model id | `claude-opus-5-5` (Jane's model on the floor) |
+| `JANE_LLM_EFFORT` | `high` or `xhigh` | `high`, as on the floor |
 
-Request, reply parsing and the HTTP-400 switch to the native effort form follow jane-hegemon `floor/realtime.py`.
+These are the same names the other Jane repositories use. Request, reply parsing and the HTTP-400 switch to the
+native effort form follow jane-hegemon `floor/realtime.py`.
 Timeout is 45 s per decide, and an error, timeout or unparsable reply leaves the champion's step in place.
 
 **The Veil.** Jane is never told whether the bench is simulated. Every Jane-facing message is scrubbed and then
@@ -156,8 +179,9 @@ the raw portal state. The operator's UI and the job evidence keep honest labels 
 4. **Routines never home an arm.** A reach starts only within 0.35 rad of Anvil's ready pose, and otherwise says
    "not started … home it". The routine adds no joint, velocity or effort limit, clamp, workspace bound or rate limit:
    0.5 rad/s is the routine's planned speed, and 15 mm is its success check.
-5. **The private repository includes the pinned binaries.** A clean checkout runs the same champion in CI and on
-   the tower. Locally rebuilt extensions for other platforms stay outside git.
+5. **The pinned binaries are not in git.** The weights are re-made byte for byte from torchvision's published file;
+   the library is rebuilt from the pinned sources, and the portal accepts a build only when its `build.json` names
+   those sources and that `Cargo.lock`. Local builds stay outside git.
 6. **The aarch64 build is pinned to glibc 2.28** (like the champion's x86_64 build), so it loads on older aarch64
    systems too.
 
@@ -165,7 +189,7 @@ the raw portal state. The operator's UI and the job evidence keep honest labels 
 
 | state | `identity().ready` / task result | detail starts with |
 |---|---|---|
-| payload not installed | not ready; tasks unavailable | `Jane is not available: … 3 missing (first: library/jane_lib.abi3.so)` |
+| payload not installed | not ready; tasks unavailable | `Jane is not available: library 493ea8b6: 1 missing (first: models/resnet18.safetensors)` |
 | a file changed | not ready | `… 1 changed (first: …)` |
 | no build for this platform | not ready | `no jane_lib built for linux-…: run tools/portal_jane_bundle.py build-ext` |
 | x86_64 CPU without v3 | not ready | `the champion's x86_64 build needs x86-64-v3 (this CPU lacks …)` |
