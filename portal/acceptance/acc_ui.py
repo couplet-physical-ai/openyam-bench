@@ -107,6 +107,31 @@ JS_CHIP = """(sel) => {
 }"""
 
 
+# Latch every state the connection chip renders, so a short outage the page did show is not missed between samples:
+# JS_WATCH_CHIP installs a MutationObserver that records each data-state / text; JS_WATCHED reads them back.
+JS_WATCH_CHIP = """(sel) => {
+  const el = document.querySelector(sel);
+  window.__oyChip = [];
+  if (!el) return false;
+  const rec = () => window.__oyChip.push({state: el.dataset.state || '',
+                                          text: (el.innerText || el.textContent || '').trim().slice(0, 200)});
+  if (window.__oyChipObs) window.__oyChipObs.disconnect();
+  window.__oyChipObs = new MutationObserver(rec);
+  window.__oyChipObs.observe(el, {attributes: true, childList: true, subtree: true, characterData: true});
+  rec();
+  return true;
+}"""
+JS_WATCHED = """() => { const v = window.__oyChip || []; if (window.__oyChipObs) window.__oyChipObs.disconnect(); return v; }"""
+
+
+def watch_connection(page) -> bool:
+    return bool(page.evaluate(JS_WATCH_CHIP, tid(CONNECTION)))
+
+
+def connection_history(page) -> list[dict]:
+    return page.evaluate(JS_WATCHED) or []
+
+
 JS_ATTR = """([sel, attr]) => { const el = document.querySelector(sel); return el ? (el.getAttribute(attr) || '') : null; }"""
 
 

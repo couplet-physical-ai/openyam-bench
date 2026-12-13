@@ -831,7 +831,7 @@ class Scenario:
             return False
         self.rec.event("jane-cpu-unsupported", missing=missing, detail=detail[:300])
         self.check("Jane not run: this CPU lacks x86-64-v3 (" + ", ".join(missing) + ")", True,
-                   "the pinned champion build needs x86-64-v3; the tower and the hosted preview check this at startup")
+                   "the pinned champion build needs x86-64-v3; the portal checks this at startup")
         self.check("Jane unavailable is shown with its reason", jane.get("ready") is False and bool(detail), detail[:200])
         run_off = self.wait_ui(lambda: self.page.locator(U.tid(U.JANE_RUN)).first.is_disabled(), self.T["ui"],
                                "the Jane Run button to be disabled")
@@ -902,8 +902,14 @@ class Scenario:
             sq = mv.get("start_q")
             self.check("Jane evidence matches the measured start", bool(sq) and A.max_dev(sq, q0l if side == "left" else q0r) < 0.01,
                        f"evidence start_q {sq}, measured {[round(v, 4) for v in (q0l if side == 'left' else q0r)]}")
+        champ_ev = ev.get("champion") or {}
+        # the champion's identity holds when files_sha is the pinned one, or, where the pinned x86_64 binary is not
+        # shipped (public repository), when only that file is absent and a build from the pinned sources stands in
+        champ_ok = champ_ev.get("files_sha") == pinned or (
+            champ_ev.get("files_sha") is None and champ_ev.get("absent") == ["library/jane_lib.abi3.so"]
+            and (champ_ev.get("extension") or {}).get("origin") == "rebuilt")
         self.check("Jane evidence: task, champion pinned, routine labelled",
-                   ev.get("task") == task and bool(pinned) and (ev.get("champion") or {}).get("files_sha") == pinned
+                   ev.get("task") == task and bool(pinned) and champ_ok
                    and "operator-provided" in str((ev.get("routine") or {}).get("author", "")),
                    f"task {ev.get('task')}, champion {(ev.get('champion') or {}).get('files_sha')} (pinned {pinned}), "
                    f"routine {(ev.get('routine') or {}).get('id')}")
@@ -993,6 +999,7 @@ class Scenario:
         wj = self.workers()
         old_cams = {c: (wj.get("cameras") or {}).get(c) for c in U.CAMERAS}
         old_cam_info = {c: P.read_proc(p) for c, p in old_cams.items() if isinstance(p, int)}
+        watching = U.watch_connection(self.page)   # every state the chip renders from now on
         res = self.kill_worker("backend")
         t_kill = self.sampler.now()
         wall_kill = res["killed_at"]
@@ -1018,6 +1025,8 @@ class Scenario:
         outage = up["t"] - t_kill
         self.check("backend recovered with a new epoch", True, f"pid {res['pid']} -> {new_pid}, epoch {epoch0} -> {up['epoch']}, "
                    f"outage {outage:.1f} s")
+        if watching and any(not U.connected_from({**h, "visible": True}) for h in U.connection_history(self.page)):
+            ui["down"] = True
         self.check("page showed the disconnect", ui["down"] or outage < 1.0, f"outage {outage:.1f} s; page showed it: {ui['down']}")
         self.check("page showed disarmed", ui["disarmed_ui"], "")
         gone = {c: P.wait_gone(p, 10, start_ticks=old_cam_info[c].start_ticks if old_cam_info.get(c) else None)

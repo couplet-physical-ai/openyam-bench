@@ -199,6 +199,9 @@ def run(task: str, bench, frame: Callable, cancelled: Callable[[], bool], emit: 
         "routine": {"id": routine.routine_id, "author": AUTHOR, "motion": t.motion, "procedure": t.procedure,
                     "family_seen_by_library": "other"},
         "champion": {"module": champ.module, "files_sha": champ.files_sha, "label": "g0-jane-harness-seed (L14)",
+                     # files_sha is None when the pinned x86_64 binary is absent and a build from the pinned sources
+                     # stands in (every other file still matched its pin): "absent" names it
+                     "absent": list((check.get("library") or {}).get("absent") or []),
                      "extension": {k: check["extension"].get(k) for k in ("sha256", "origin", "detail")},
                      "platform": A.platform_tag(), "build_info": None},
         "harness": {"files_sha": harness.files_sha, "settings": harness.raw_settings},
