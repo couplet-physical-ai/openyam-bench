@@ -22,7 +22,7 @@ Python 3.10 or newer (3.12 is what CI runs). From a clone:
 
 ```bash
 git clone https://github.com/couplet-physical-ai/openyam-bench && cd openyam-bench
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[portal,twin,dev]'
 ```
 
