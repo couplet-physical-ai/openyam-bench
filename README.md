@@ -87,7 +87,9 @@ MUJOCO_GL=egl python -m pytest -q          # or MUJOCO_GL=osmesa; no GPU needed
 ```
 
 The Isaac regression suite (`-m isaac`) runs only on a GPU box with Isaac Sim. Tests that need Jane's compiled library
-and weights skip when those files are absent (see [`portal-assets/jane/README.md`](portal-assets/jane/README.md)).
+and weights skip when those files are absent; get them with `python tools/portal_jane_bundle.py fetch-weights` and
+`python tools/portal_jane_bundle.py build-ext` (needs `rustup`; see
+[`portal-assets/jane/README.md`](portal-assets/jane/README.md#get-the-large-files)).
 The browser acceptance suite for the portal is in [`portal/acceptance/`](portal/acceptance/README.md):
 
 ```bash

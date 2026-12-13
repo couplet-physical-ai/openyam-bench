@@ -17,6 +17,11 @@ against a fake of the Anvil web app's API, not by this suite.
 | First acceptance, twin | MuJoCo twin: both arms, three rendered 640×480 cameras on the CPU, 5 fps recording | **315 of 315 passed** | 152 s | 2026-12-12 03:43 |
 | Reconnect and re-arm | mock | **25 of 25 passed** | 14 s | 2026-12-12 03:48 |
 | Reconnect and re-arm | MuJoCo twin | **25 of 25 passed** | 15 s | 2026-12-12 03:49 |
+| Public repository, before the first push | mock, aarch64, Jane from the public path (weights fetched, `jane_lib` built from the pinned sources) | **279 of 279 passed** | 95 s | 2026-12-13 |
+| Public repository, before the first push | MuJoCo twin, same machine | **303 of 303 passed** | 103 s | 2026-12-13 |
+
+CI (`.github/workflows/ci.yml`) runs both suites on every push and pull request, after building Jane's two large files
+the same way.
 
 The two full runs used the development tree of 2026-12-12, before the portal landed on `main`. The reconnect runs used
 `main` at `803a5ed` (private history). CI runs the mock suite on every push (`.github/workflows/ci.yml`).
@@ -63,8 +68,9 @@ simulated benches.
 
 ## Run it yourself
 
-From a checkout with the `portal`, `twin` and `dev` extras and Playwright (`uv pip install playwright` then
-`python -m playwright install chromium`):
+From a checkout with the `portal`, `twin` and `dev` extras, Playwright (`pip install playwright==1.66.0` then
+`python -m playwright install chromium`) and Jane's two large files (`tools/portal_jane_bundle.py fetch-weights` and
+`build-ext`; without them the Jane phase fails with the reason):
 
 ```bash
 .venv/bin/python portal/acceptance/run.py --ci --out <out-dir>/acc-mock     # mock, about 90 s

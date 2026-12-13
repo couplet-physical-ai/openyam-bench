@@ -37,7 +37,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mode", choices=MODES, default="mock",
                    help="mock (stand-in sim), mujoco (CPU twin) or anvil (the real bench). Default: mock")
     p.add_argument("--preview", action="store_true",
-                   help="public preview: simulator only, no hardware discovery, no operator key (put it behind an internal service)")
+                   help="public preview: simulator only, no hardware discovery, no operator key (put your own access control in front of it)")
     p.add_argument("--host", default="127.0.0.1", help="bind address (default 127.0.0.1)")
     p.add_argument("--port", type=int, default=8787, help="HTTP port (default 8787)")
     p.add_argument("--root", type=Path, default=DEFAULT_ROOT,

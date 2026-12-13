@@ -70,7 +70,7 @@ the effective RTX settings.
 
 ### Bench stills
 
-The settings below gave good 4K stills of the empty bench (rendered on 2026-11-11 from the private repo, in the office
+The settings below gave good 4K stills of the empty bench (rendered on 2026-11-11, before the public release, in the office
 room the bench stood in then; the stills are not in the repository).
 
 | Setting | RT | PT |

@@ -11,7 +11,7 @@ late (looked up when used) so each can land, fail or be missing on its own:
 Motion only goes through :mod:`openyam_bench.portal.controls`. Security model:
 
 - ``--preview`` runs the simulator only (never ``anvil``), never discovers hardware and needs
-  no operator key (it sits behind an internal service).
+  no operator key (run it behind your own access control).
 - Otherwise a non-loopback bind or ``anvil`` mode needs the local operator key, from
   ``--token-file`` or ``root/operator.key`` (created 0600 on first use). ``POST /api/login``
   exchanges it for an HttpOnly, SameSite=Strict cookie; ``Authorization: Bearer <key>``
