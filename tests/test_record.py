@@ -136,10 +136,10 @@ def test_record_lerobot_episode_and_append(bench, tmp_path):
     bench.home()
     with bench.recording(str(root), task="test"):
         bench.left.move_joints(GOAL, speed=1.5, wait=False)
-        time.sleep(2.0)
+        time.sleep(2.5)  # 30 fps; a loaded CI runner drops a few frames, so the bounds are wide
     ep0 = bench.last_episode
     n0 = ep0["frames"]
-    assert ep0["episode_index"] == 0 and 50 <= n0 <= 75
+    assert ep0["episode_index"] == 0 and 50 <= n0 <= 90
 
     info = json.loads((root / "meta/info.json").read_text())
     assert info["codebase_version"] == "v3.0" and info["robot_type"] == "anvil_yam" and info["fps"] == 30

@@ -417,8 +417,7 @@ def test_reconnect_is_a_gap_and_a_new_episode_never_filled(tmp_path):
         assert cap.snapshot()["frames"] == frames_during  # nothing recorded while disconnected
         src.boot()  # a new server process: new state seq, new sim clock
         t_back = time.time()
-        time.sleep(1.0)
-        assert cap.snapshot()["frames"] > frames_during
+        _wait(lambda: cap.snapshot()["frames"] > frames_during, 10, "frames after the reconnect")
         cap.stop()
         assert cap.wait_idle(60)
         e = _only(cap)
